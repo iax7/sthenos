@@ -24,21 +24,25 @@ const pendingDelete = ref(null) // { idx, score, date, parts }
 function newEntry() {
   router.push('/exercise/new')
 }
-function onViewTest(i) {
-  router.push(`/exercise/${i}`)
+function onViewTest(id) {
+  router.push(`/exercise/${id}`)
 }
-function onEditTest(i) {
-  router.push({ name: 'exercise-edit', params: { index: i }, query: { from: 'tests' } })
+function onEditTest(id) {
+  router.push({ name: 'exercise-edit', params: { id }, query: { from: 'tests' } })
 }
 function onDeleteTest(payload) {
   pendingDelete.value = payload
   deleteModalOpen.value = true
 }
-function confirmDelete() {
-  const ok = deleteTest(pendingDelete.value.idx)
-  if (ok) {
-    pushToast(t('dashboard.deleteSuccess'), 'success')
-  } else {
+async function confirmDelete() {
+  try {
+    const ok = await deleteTest(pendingDelete.value.id)
+    if (ok) {
+      pushToast(t('dashboard.deleteSuccess'), 'success')
+    } else {
+      pushToast(t('dashboard.deleteFailure'), 'error')
+    }
+  } catch {
     pushToast(t('dashboard.deleteFailure'), 'error')
   }
   pendingDelete.value = null

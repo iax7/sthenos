@@ -4,6 +4,12 @@ import HomeView from '@/views/HomeView.vue'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 
 const routes = [
+  {
+    path: '/auth',
+    name: 'auth',
+    component: () => import('@/views/AuthView.vue'),
+    meta: { public: true, noProfile: true },
+  },
   { path: '/', name: 'home', component: HomeView },
   { path: '/tests', name: 'tests', component: () => import('@/views/TestsView.vue') },
   {
@@ -30,13 +36,18 @@ const routes = [
     component: () => import('@/views/ExerciseEdit.vue'),
   },
   {
-    path: '/exercise/:index/edit',
+    path: '/exercise/new',
+    name: 'exercise-new',
+    component: () => import('@/views/ExerciseEdit.vue'),
+  },
+  {
+    path: '/exercise/:id/edit',
     name: 'exercise-edit',
     component: () => import('@/views/ExerciseEdit.vue'),
     props: true,
   },
   {
-    path: '/exercise/:index',
+    path: '/exercise/:id',
     name: 'exercise-view',
     component: () => import('@/views/ExerciseView.vue'),
     props: true,
@@ -49,12 +60,20 @@ const router = createRouter({
   routes,
 })
 
-// Simple guard: if no stored profile, redirect protected routes to profile form
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   try {
     const store = useProfileStore()
-    const { profile } = storeToRefs(store)
+    await store.initialize()
+    const { profile, isAuthenticated } = storeToRefs(store)
     const hasProfile = !!profile.value && !!profile.value.name
+
+    if (!to.meta.public && !isAuthenticated.value) {
+      return { name: 'auth' }
+    }
+
+    if (to.name === 'auth' && isAuthenticated.value) {
+      return hasProfile ? { name: 'home' } : { name: 'profile' }
+    }
 
     if (to.meta.noProfile || hasProfile) {
       return
@@ -62,7 +81,7 @@ router.beforeEach((to) => {
 
     return { name: 'profile' }
   } catch {
-    return { name: 'profile' }
+    return { name: 'auth' }
   }
 })
 

@@ -119,7 +119,7 @@ export function calculateTotalScore(test, cooperLevel) {
 export function getCooperLevel(test, profile) {
   if (!test || !profile) return null
   if (!test.cooper || test.cooper <= 0) return null
-  const genderKey = profile.gender?.toLowerCase() || 'm'
+  const genderKey = (profile.sex || profile.gender || 'm').toLowerCase()
   const age = ageAtDate(profile.dob, test.date)
   const meters = toMeters(test.cooper || 0)
   return evaluateCooper(meters, age, genderKey)

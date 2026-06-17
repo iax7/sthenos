@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import App from '@/App.vue'
 import router from '@/router'
+import { useProfileStore } from '@/stores/useProfileStore.js'
 
 import en from '@/locales/en.json'
 import es from '@/locales/es.json'
@@ -18,9 +19,19 @@ const i18n = createI18n({
 })
 
 const app = createApp(App)
+const pinia = createPinia()
 
-app.use(createPinia())
+app.use(pinia)
 app.use(router)
 app.use(i18n)
 
-app.mount('#app')
+const store = useProfileStore(pinia)
+
+store
+  .initialize()
+  .catch((error) => {
+    console.error('[main] Failed to initialize profile store:', error)
+  })
+  .finally(() => {
+    app.mount('#app')
+  })

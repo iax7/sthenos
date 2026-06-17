@@ -20,7 +20,7 @@ const { t } = useI18n()
 
 const props = defineProps({
   mode: { type: String, default: 'create' }, // 'create' | 'edit'
-  index: { type: Number, default: null }, // required for edit
+  testId: { type: String, default: null }, // required for edit
   test: { type: Object, default: null },
 })
 const emit = defineEmits(['done', 'cancel'])
@@ -101,42 +101,50 @@ const canSave = computed(() => {
 
 const dateConflict = computed(() => {
   if (!date.value) return false
-  return tests.value.some((t, i) => {
-    if (props.mode === 'edit' && i === props.index) return false
+  return tests.value.some((t) => {
+    if (props.mode === 'edit' && t.id === props.testId) return false
     return t.date === date.value
   })
 })
 
-function save() {
+async function save() {
   if (!canSave.value) {
     if (dateConflict.value) pushToast(t('exercise.editor.duplicateDate'), 'error')
     return
   }
-  const payload = {
-    date: date.value,
-    pullup: createTestMetric(pullUps.value, pullUpsVersion.value),
-    pushup: createTestMetric(pushUps.value, pushUpsVersion.value),
-    squats: createTestMetric(squats.value, squatsVersion.value),
-    vups: createTestMetric(vups.value, vupsVersion.value),
-    burpees: createTestMetric(burpees.value, burpeesVersion.value),
-    cooper: Number(laps.value) || 0,
-  }
-  if (props.mode === 'edit') {
-    const updated = updateTest(props.index, payload)
-    if (updated) {
-      pushToast('Test updated', 'success')
-    } else {
-      pushToast('Failed to update test', 'error')
+  try {
+    const payload = {
+      date: date.value,
+      pullup: createTestMetric(pullUps.value, pullUpsVersion.value),
+      pushup: createTestMetric(pushUps.value, pushUpsVersion.value),
+      squats: createTestMetric(squats.value, squatsVersion.value),
+      vups: createTestMetric(vups.value, vupsVersion.value),
+      burpees: createTestMetric(burpees.value, burpeesVersion.value),
+      cooper: Number(laps.value) || 0,
     }
-  } else {
-    const created = appendTest(payload)
-    if (created) {
-      pushToast('Test created', 'success')
+    if (props.mode === 'edit') {
+      const updated = await updateTest(props.testId, payload)
+      if (updated) {
+        pushToast('Test updated', 'success')
+      } else {
+        pushToast('Failed to update test', 'error')
+      }
     } else {
-      pushToast('Failed to create test', 'error')
+      const created = await appendTest(payload)
+      if (created) {
+        pushToast('Test created', 'success')
+      } else {
+        pushToast('Failed to create test', 'error')
+      }
+    }
+    emit('done')
+  } catch (error) {
+    if (error?.code === 'DUPLICATE_DATE') {
+      pushToast(t('exercise.editor.duplicateDate'), 'error')
+    } else {
+      pushToast(error?.message || 'Failed to save test', 'error')
     }
   }
-  emit('done')
 }
 </script>
 

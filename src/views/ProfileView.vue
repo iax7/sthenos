@@ -11,6 +11,7 @@ import AppCard from '@/components/ui/AppCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
+import SexToggle from '@/components/ui/SexToggle.vue'
 import ImportConfirmModal from '@/components/ImportConfirmModal.vue'
 import QrScannerOverlay from '@/components/QrScannerOverlay.vue'
 import { UserCircleIcon, QrCodeIcon } from '@heroicons/vue/24/outline'
@@ -24,7 +25,7 @@ const { saveProfile, importProfile, saveLastImportUrl } = store
 
 // Reactive state
 const name = ref('')
-const gender = ref('')
+const sex = ref('')
 const email = ref('')
 const dob = ref('')
 const isEditing = ref(false)
@@ -37,10 +38,9 @@ const importModalOpen = ref(false)
 // Initialize from store
 if (profile.value) {
   name.value = profile.value.name
-  gender.value = profile.value.gender
+  sex.value = profile.value.sex
   email.value = profile.value.email || ''
   dob.value = profile.value.dob || ''
-  isEditing.value = true
 }
 
 const MIN_AGE = 11
@@ -56,18 +56,18 @@ const dobError = computed(() => {
 })
 
 const canSave = computed(
-  () =>
-    name.value.trim() &&
-    (gender.value === 'M' || gender.value === 'F') &&
-    dob.value &&
-    !dobError.value,
+  () => name.value.trim() && (sex.value === 'M' || sex.value === 'F') && dob.value && !dobError.value,
 )
 
-function save() {
+async function save() {
   if (!canSave.value) return
-  saveProfile({ name: name.value, gender: gender.value, email: email.value, dob: dob.value })
-  pushToast(t(isEditing.value ? 'profile.updateSuccess' : 'profile.saveSuccess'), 'success')
-  router.push('/')
+  try {
+    await saveProfile({ name: name.value, sex: sex.value, email: email.value, dob: dob.value })
+    pushToast(t('profile.updateSuccess'), 'success')
+    router.push('/')
+  } catch (error) {
+    pushToast(error?.message || t('nav.importFailed'), 'error')
+  }
 }
 
 function cancel() {
@@ -143,29 +143,12 @@ function onImportConfirmed() {
           />
         </div>
 
-        <!-- Gender -->
+        <!-- Sex -->
         <div>
           <label class="mb-2 block text-sm font-medium text-ink-soft">
-            {{ t('profile.gender') }}
+            {{ t('profile.sex') }}
           </label>
-          <div class="inline-flex w-full rounded-lg bg-surface-subtle p-1">
-            <label class="flex-1 cursor-pointer">
-              <input type="radio" class="peer sr-only" value="M" v-model="gender" required />
-              <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong dark:peer-checked:bg-surface-strong"
-              >
-                {{ t('profile.male') }}
-              </span>
-            </label>
-            <label class="flex-1 cursor-pointer">
-              <input type="radio" class="peer sr-only" value="F" v-model="gender" required />
-              <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong dark:peer-checked:bg-surface-strong"
-              >
-                {{ t('profile.female') }}
-              </span>
-            </label>
-          </div>
+          <SexToggle v-model="sex" />
         </div>
 
         <!-- Date of Birth -->
@@ -179,11 +162,11 @@ function onImportConfirmed() {
 
         <!-- Actions -->
         <div class="flex justify-end gap-3 pt-2">
-          <BaseButton v-if="isEditing" type="button" variant="secondary" @click="cancel">
+          <BaseButton type="button" variant="secondary" @click="cancel">
             {{ t('app.cancel') }}
           </BaseButton>
           <BaseButton type="submit" :disabled="!canSave">
-            {{ isEditing ? t('app.update') : t('app.save') }}
+            {{ t('app.update') }}
           </BaseButton>
         </div>
       </form>

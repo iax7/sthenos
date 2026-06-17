@@ -15,8 +15,8 @@ const store = useProfileStore()
 const { tests } = storeToRefs(store)
 
 const isEdit = route.name === 'exercise-edit'
-const index = isEdit ? Number(route.params.index) : null
-const test = isEdit && tests.value[index] ? { ...tests.value[index] } : null
+const testId = isEdit ? String(route.params.id) : null
+const test = isEdit ? tests.value.find((entry) => entry.id === testId) : null
 
 function goBack() {
   router.back()
@@ -24,8 +24,8 @@ function goBack() {
 
 function goToSource() {
   const source = route.query.from
-  if (source === 'view' && index !== null) {
-    router.replace({ name: 'exercise-view', params: { index } })
+  if (source === 'view' && testId !== null) {
+    router.replace({ name: 'exercise-view', params: { id: testId } })
   } else if (source === 'tests') {
     router.replace({ name: 'tests' })
   } else if (source === 'home') {
@@ -36,8 +36,8 @@ function goToSource() {
 }
 
 function viewTest() {
-  if (isEdit && index !== null) {
-    router.replace({ name: 'exercise-view', params: { index } })
+  if (isEdit && testId) {
+    router.replace({ name: 'exercise-view', params: { id: testId } })
   }
 }
 </script>
@@ -68,7 +68,7 @@ function viewTest() {
     <ExerciseForm
       v-if="isEdit && test"
       mode="edit"
-      :index="index"
+      :test-id="testId"
       :test="test"
       @done="goToSource"
       @cancel="goBack"

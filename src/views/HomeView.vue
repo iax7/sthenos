@@ -19,14 +19,17 @@ const { profile, tests } = storeToRefs(store)
 const dashboardSummary = computed(() => calculateDashboardSummary(tests.value, profile.value))
 
 const lastTestIndex = computed(() => tests.value.length - 1)
+const lastTestId = computed(() => tests.value[lastTestIndex.value]?.id || null)
 
 function editLastTest(e) {
   e.preventDefault()
-  router.push({
-    name: 'exercise-edit',
-    params: { index: lastTestIndex.value },
-    query: { from: 'home' },
-  })
+  if (lastTestId.value) {
+    router.push({
+      name: 'exercise-edit',
+      params: { id: lastTestId.value },
+      query: { from: 'home' },
+    })
+  }
 }
 const { t, locale } = useI18n()
 

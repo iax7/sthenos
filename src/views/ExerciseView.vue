@@ -24,7 +24,7 @@ import {
 } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
-  index: { type: [String, Number], required: true },
+  id: { type: [String, Number], required: true },
 })
 
 const { t } = useI18n()
@@ -32,10 +32,10 @@ const router = useRouter()
 const store = useProfileStore()
 const { profile, tests } = storeToRefs(store)
 
-const testIndex = computed(() => parseInt(props.index, 10))
-const test = computed(() => tests.value[testIndex.value])
+const testIndex = computed(() => tests.value.findIndex((entry) => entry.id === String(props.id)))
+const test = computed(() => (testIndex.value >= 0 ? tests.value[testIndex.value] : null))
 const testCount = computed(() => tests.value.length)
-const genderKey = profile.value?.gender?.toLowerCase() || 'm'
+const genderKey = profile.value?.sex?.toLowerCase() || 'm'
 
 const exerciseData = computed(() => {
   if (!test.value) return null
@@ -89,11 +89,8 @@ function goBack() {
 }
 
 function editTest() {
-  router.replace({
-    name: 'exercise-edit',
-    params: { index: testIndex.value },
-    query: { from: 'view' },
-  })
+  if (!test.value?.id) return
+  router.replace({ name: 'exercise-edit', params: { id: test.value.id }, query: { from: 'view' } })
 }
 
 const isFirstTest = computed(() => testIndex.value === 0)
@@ -101,13 +98,15 @@ const isLastTest = computed(() => testIndex.value === tests.value.length - 1)
 
 function goToPreviousTest() {
   if (!isFirstTest.value) {
-    router.replace({ name: 'exercise-view', params: { index: testIndex.value - 1 } })
+    const previous = tests.value[testIndex.value - 1]
+    router.replace({ name: 'exercise-view', params: { id: previous.id } })
   }
 }
 
 function goToNextTest() {
   if (!isLastTest.value) {
-    router.replace({ name: 'exercise-view', params: { index: testIndex.value + 1 } })
+    const next = tests.value[testIndex.value + 1]
+    router.replace({ name: 'exercise-view', params: { id: next.id } })
   }
 }
 

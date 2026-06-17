@@ -1,17 +1,27 @@
 <script setup>
 import { ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useToasts } from '@/composables/useToasts.js'
+import { useProfileStore } from '@/stores/useProfileStore.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import {
+  ArrowRightStartOnRectangleIcon,
   Bars3Icon,
-  XMarkIcon,
   CogIcon,
   HomeIcon,
   InformationCircleIcon,
   RectangleStackIcon,
+  UserCircleIcon,
+  XMarkIcon,
 } from '@heroicons/vue/24/outline'
 
 const { t } = useI18n()
+const router = useRouter()
+const { pushToast } = useToasts()
+const store = useProfileStore()
+const { isAuthenticated } = storeToRefs(store)
 
 const menuOpen = ref(false)
 
@@ -21,6 +31,16 @@ function toggleMenu() {
 
 function closeMenu() {
   menuOpen.value = false
+}
+
+async function onSignOut() {
+  try {
+    await store.signOut()
+    closeMenu()
+    router.replace({ name: 'auth' })
+  } catch (error) {
+    pushToast(error?.message || t('auth.failure'), 'error')
+  }
 }
 </script>
 
@@ -76,12 +96,29 @@ function closeMenu() {
             </RouterLink>
             <hr class="my-1 border-line" />
             <RouterLink
+              :to="{ name: 'profile' }"
+              class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              @click="closeMenu"
+            >
+              <UserCircleIcon class="h-5 w-5 shrink-0" /><span>{{ t('profile.title') }}</span>
+            </RouterLink>
+            <RouterLink
               :to="{ name: 'settings' }"
               class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <CogIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.settings') }}</span>
             </RouterLink>
+            <button
+              v-if="isAuthenticated"
+              type="button"
+              class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-surface-subtle"
+              @click="onSignOut"
+            >
+              <ArrowRightStartOnRectangleIcon class="h-5 w-5 shrink-0" /><span>{{
+                t('auth.signOutAction')
+              }}</span>
+            </button>
           </div>
         </Transition>
       </div>
@@ -141,12 +178,32 @@ function closeMenu() {
           </li>
           <li>
             <RouterLink
+              :to="{ name: 'profile' }"
+              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              @click="closeMenu"
+            >
+              <UserCircleIcon class="h-6 w-6 shrink-0" /><span>{{ t('profile.title') }}</span>
+            </RouterLink>
+          </li>
+          <li>
+            <RouterLink
               :to="{ name: 'settings' }"
               class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <CogIcon class="h-6 w-6 shrink-0" /><span>{{ t('nav.settings') }}</span>
             </RouterLink>
+          </li>
+          <li v-if="isAuthenticated">
+            <button
+              type="button"
+              class="flex w-full items-center gap-3 px-5 py-4 text-left text-base font-medium hover:bg-surface-muted active:bg-surface-subtle"
+              @click="onSignOut"
+            >
+              <ArrowRightStartOnRectangleIcon class="h-6 w-6 shrink-0" /><span>{{
+                t('auth.signOutAction')
+              }}</span>
+            </button>
           </li>
         </ul>
       </div>

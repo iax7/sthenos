@@ -71,7 +71,7 @@ function buildExerciseContext() {
 
 function formatTestEntry(test, profile) {
   const age = ageAtDate(profile.dob, test.date)
-  const genderKey = profile.gender?.toLowerCase() || 'm'
+  const genderKey = profile.sex?.toLowerCase() || 'm'
   const lines = []
 
   lines.push(`### Test ${test.date} (Age: ${age})`)
@@ -213,8 +213,8 @@ export function generateLLMPrompt(profile, tests, locale) {
   const sortedTests = [...(tests || [])].sort((a, b) =>
     String(a.date || '').localeCompare(String(b.date || '')),
   )
-  const genderLabel = profile.gender === 'F' ? 'Female' : 'Male'
-  const genderKey = profile.gender?.toLowerCase() || 'm'
+  const genderLabel = profile.sex === 'F' ? 'Female' : 'Male'
+  const genderKey = profile.sex?.toLowerCase() || 'm'
   const language = getLanguageName(locale)
 
   const sections = []
