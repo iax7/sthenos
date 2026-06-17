@@ -17,7 +17,7 @@ const props = defineProps({
 })
 
 const genderLabel = computed(() => {
-  const g = props.profile?.gender
+  const g = props.profile?.sex
   if (g === 'M') return t('profile.male')
   if (g === 'F') return t('profile.female')
   return ''
@@ -39,7 +39,7 @@ const currentAge = computed(() => {
 })
 
 const avatarClass = computed(() =>
-  props.profile?.gender === 'F'
+  props.profile?.sex === 'F'
     ? 'bg-gradient-to-br from-pink-400 to-pink-600'
     : 'bg-gradient-to-br from-blue-500 to-indigo-600',
 )

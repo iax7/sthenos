@@ -3,7 +3,7 @@ import { generateLLMPrompt } from '@/services/promptGenerator.js'
 
 const profile = {
   name: 'Carlos',
-  gender: 'M',
+  sex: 'M',
   dob: '1994-06-15',
 }
 
@@ -217,7 +217,7 @@ describe('generateLLMPrompt', () => {
   })
 
   it('handles female profile', () => {
-    const femaleProfile = { ...profile, gender: 'F' }
+    const femaleProfile = { ...profile, sex: 'F' }
     const prompt = generateLLMPrompt(femaleProfile, [], 'en')
     expect(prompt).toContain('Female')
   })

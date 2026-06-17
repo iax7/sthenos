@@ -31,7 +31,7 @@ const groupedByYear = computed(() => {
   const mapped = props.tests.slice().map((r, idx) => {
     const totalScore = getTestScore(r, profile.value)
     const parts = parseDateParts(r.date)
-    return { ...r, _score: totalScore, _idx: idx, _parts: parts }
+    return { ...r, _score: totalScore, _idx: idx, _id: r.id, _parts: parts }
   })
 
   // Group keeping original order, new year label before first entry of each year
@@ -85,7 +85,7 @@ const groupedByYear = computed(() => {
             ? 'border-b border-line-faint px-4 py-1.5 text-center text-xs font-bold tracking-widest text-ink-faint uppercase'
             : 'group flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-surface-muted active:bg-surface-subtle'
         "
-        @click="item.type === 'row' && $emit('view', item.data._idx)"
+        @click="item.type === 'row' && $emit('view', item.data._id)"
       >
         <!-- Year separator -->
         <template v-if="item.type === 'year'">{{ item.year }}</template>
@@ -120,7 +120,7 @@ const groupedByYear = computed(() => {
               variant="icon"
               class="text-accent-muted hover:border-accent-line hover:bg-accent-soft hover:text-accent-text"
               :aria-label="t('dashboard.table.actions.edit')"
-              @click="$emit('edit', item.data._idx)"
+              @click="$emit('edit', item.data._id)"
             >
               <PencilIcon class="size-5" />
             </BaseButton>
@@ -130,7 +130,7 @@ const groupedByYear = computed(() => {
               :aria-label="t('dashboard.table.actions.delete')"
               @click="
                 $emit('delete', {
-                  idx: item.data._idx,
+                  id: item.data._id,
                   score: item.data._score,
                   date: item.data.date,
                   parts: item.data._parts,

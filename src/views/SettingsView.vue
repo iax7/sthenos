@@ -139,37 +139,45 @@ function showImportConfirm(parsed, source) {
 /**
  * Execute the actual import after user confirms.
  */
-function onImportConfirmed() {
+async function onImportConfirmed() {
   const parsed = pendingImportData.value
   const source = pendingImportSource.value
   pendingImportData.value = null
   pendingImportSource.value = null
   if (!parsed) return
 
-  const result = importProfile(parsed)
-  if (result.ok) {
-    if (source === 'url') {
-      const rawUrl = (url.value || '').trim()
-      saveLastImportUrl(rawUrl)
-      try {
-        loadProfile()
-      } catch (e) {
-        void e
+  try {
+    const result = await importProfile(parsed)
+    if (result.ok) {
+      if (source === 'url') {
+        const rawUrl = (url.value || '').trim()
+        saveLastImportUrl(rawUrl)
+        try {
+          await loadProfile()
+        } catch (e) {
+          void e
+        }
       }
+      pushToast(t('nav.profileImported'), 'success')
+      if (router.currentRoute.value.path !== '/') {
+        router.replace('/')
+      }
+    } else {
+      pushToast(result.error || t('nav.importFailed'), 'error')
     }
-    pushToast(t('nav.profileImported'), 'success')
-    if (router.currentRoute.value.path !== '/') {
-      router.replace('/')
-    }
-  } else {
-    pushToast(result.error || t('nav.importFailed'), 'error')
+  } catch (error) {
+    pushToast(error?.message || t('nav.importFailed'), 'error')
   }
 }
 
-function onClearConfirmed() {
-  clearProfile()
-  pushToast(t('nav.localDataCleared'), 'success')
-  router.push('/profile')
+async function onClearConfirmed() {
+  try {
+    await clearProfile()
+    pushToast(t('nav.localDataCleared'), 'success')
+    router.push('/profile')
+  } catch (error) {
+    pushToast(error?.message || t('nav.importFailed'), 'error')
+  }
 }
 
 /**
