@@ -5,6 +5,7 @@ import AppNavbar from '@/components/AppNavbar.vue'
 import AppFooter from '@/components/ui/AppFooter.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
 import ReloadPrompt from '@/components/ReloadPrompt.vue'
+import OfflineBanner from '@/components/ui/OfflineBanner.vue'
 
 const { locale } = useI18n()
 
@@ -22,6 +23,7 @@ watch(
   <div class="flex min-h-screen w-full flex-col">
     <AppNavbar />
     <main class="flex flex-1 flex-col gap-4 px-4 pt-4 pb-6 md:items-center">
+      <OfflineBanner />
       <router-view />
     </main>
     <AppFooter />

@@ -1,7 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
 import { useProfileStore, ageAtDate, todayISO } from '@/stores/useProfileStore.js'
@@ -15,7 +14,6 @@ const router = useRouter()
 const { t } = useI18n()
 const { pushToast } = useToasts()
 const store = useProfileStore()
-const { offline } = storeToRefs(store)
 
 const email = ref('')
 const password = ref('')
@@ -122,22 +120,10 @@ async function submit() {
     loading.value = false
   }
 }
-async function retryConnection() {
-  await store.retry()
-  router.replace('/')
-}
 </script>
 
 <template>
   <ViewContainer class="max-w-md">
-    <div v-if="offline"
-      class="mb-4 flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm">
-      <span class="text-amber-800">{{ t('auth.offline') }}</span>
-      <BaseButton variant="secondary" type="button" @click="retryConnection">
-        {{ t('auth.retry') }}
-      </BaseButton>
-    </div>
-
     <AppCard>
       <h1 class="text-2xl font-bold text-gray-900 mb-4">
         {{ isSignUp ? t('auth.signUpTitle') : t('auth.signInTitle') }}
