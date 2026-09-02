@@ -2,7 +2,7 @@
 
 [Live Site](https://iax7.github.io/sthenos/)
 
-Sthenos is a lightweight single-page app for tracking a fitness profile (name, gender, date of birth) and a series of exercise test entries (pull-ups, push-ups, squats, v-ups, burpees, Cooper laps).
+Sthenos is a lightweight single-page app for tracking a fitness profile (name, sex, date of birth) and a series of exercise test entries (pull-ups, push-ups, squats, v-ups, burpees, Cooper laps).
 
 Data is persisted in Supabase (Auth + Postgres + RLS). Existing local data is migrated once on first authenticated session.
 
@@ -20,7 +20,7 @@ Profile data is accessed via the `useProfileStore` composable:
 ```js
 {
   name: String,
-  gender: 'M' | 'F',
+  sex: 'M' | 'F',   // legacy `gender` is normalised to `sex` on read
   dob: String,     // ISO date: 'YYYY-MM-DD' (replaces legacy `age` field; migrated on load)
   email: String,   // optional
   tests: [

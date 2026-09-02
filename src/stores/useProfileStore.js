@@ -25,6 +25,17 @@ export function createTestMetric(reps, version) {
   return { reps: repetitions, version: ver }
 }
 
+function pickTestFields(partial) {
+  return {
+    pullup: partial.pullup,
+    pushup: partial.pushup,
+    squats: partial.squats,
+    vups: partial.vups,
+    burpees: partial.burpees,
+    cooper: Number(partial.cooper) || 0,
+  }
+}
+
 function readJSON(key) {
   try {
     const raw = localStorage.getItem(key)
@@ -155,6 +166,11 @@ export const useProfileStore = defineStore('userStore', () => {
     localStorage.setItem(MIGRATION_STORAGE_KEY, 'done')
   }
 
+  async function syncOnline() {
+    await migrateLocalDataIfNeeded()
+    await loadRemoteData()
+  }
+
   async function initialize() {
     if (initialized.value) return
     try {
@@ -166,16 +182,14 @@ export const useProfileStore = defineStore('userStore', () => {
       session.value = currentSession
 
       if (session.value?.user) {
-        await migrateLocalDataIfNeeded()
-        await loadRemoteData()
+        await syncOnline()
       }
 
       const { data } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
         session.value = nextSession
         try {
           if (nextSession?.user) {
-            await migrateLocalDataIfNeeded()
-            await loadRemoteData()
+            await syncOnline()
           } else {
             profile.value = null
             tests.value = []
@@ -228,8 +242,7 @@ export const useProfileStore = defineStore('userStore', () => {
       session.value = authData.session
       // Reset migration flag so the local profile + tests are picked up for this new account
       localStorage.removeItem(MIGRATION_STORAGE_KEY)
-      await migrateLocalDataIfNeeded()
-      await loadRemoteData()
+      await syncOnline()
       // Seed the form profile only when migration brought nothing in
       if (profileData && !profile.value?.name) {
         await saveProfile({ ...profileData, email })
@@ -278,12 +291,12 @@ export const useProfileStore = defineStore('userStore', () => {
   async function appendTest(partial) {
     const entry = {
       date: typeof partial.date === 'string' ? partial.date : new Date().toISOString().slice(0, 10),
-      pullup: partial.pullup,
-      pushup: partial.pushup,
-      squats: partial.squats,
-      vups: partial.vups,
-      burpees: partial.burpees,
-      cooper: partial.cooper,
+      ...pickTestFields(partial),
+    }
+    if (tests.value.some((t) => t.date === entry.date)) {
+      const err = new Error('A Test already exists for this date.')
+      err.code = 'DUPLICATE_DATE'
+      throw err
     }
     const inserted = await insertRemoteTest(requireUserId(), entry)
     tests.value.push(inserted)
@@ -297,12 +310,7 @@ export const useProfileStore = defineStore('userStore', () => {
     if (!target) return null
     const updatedPayload = {
       date: typeof partial.date === 'string' ? partial.date : target.date,
-      pullup: partial.pullup,
-      pushup: partial.pushup,
-      squats: partial.squats,
-      vups: partial.vups,
-      burpees: partial.burpees,
-      cooper: partial.cooper,
+      ...pickTestFields(partial),
     }
     const updated = await updateRemoteTest(requireUserId(), target.id, updatedPayload)
     const index = tests.value.findIndex((t) => t.id === target.id)
@@ -339,12 +347,7 @@ export const useProfileStore = defineStore('userStore', () => {
     const importedTests = Array.isArray(data.tests)
       ? data.tests.map((t) => ({
         date: typeof t.date === 'string' ? t.date : new Date().toISOString().slice(0, 10),
-        pullup: t.pullup,
-        pushup: t.pushup,
-        squats: t.squats,
-        vups: t.vups,
-        burpees: t.burpees,
-        cooper: Number(t.cooper) || 0,
+        ...pickTestFields(t),
       }))
       : []
 
