@@ -276,6 +276,21 @@ describe('useProfileStore (Supabase)', () => {
       expect.objectContaining({ name: 'Ana', sex: 'F', dob: '1990-01-01' }),
     )
   })
+
+  it('throws DUPLICATE_DATE when appending a Test on an existing date', async () => {
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
+    serviceMocks.fetchRemoteTests.mockResolvedValue([{ id: '1', date: '2025-01-15' }])
+
+    const store = useProfileStore()
+    await store.initialize()
+
+    await expect(
+      store.appendTest({ date: '2025-01-15', pullup: { reps: 5, version: 'c' }, cooper: 0 }),
+    ).rejects.toMatchObject({ code: 'DUPLICATE_DATE' })
+  })
 })
 
 describe('profile normalization helpers', () => {
