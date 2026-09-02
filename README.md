@@ -56,3 +56,19 @@ VITE_SUPABASE_KEY=...
 ```
 
 The app requires authentication and redirects unauthenticated users to `/auth`.
+
+### Verified email (optional)
+
+Account sign-up requires a confirmed email so that unverified accounts don't pile up. Instead of Supabase's quota-limited built-in email service, point confirmation mail at a custom SMTP — [Resend](https://resend.com) is a good fit (free tier, ~100 emails/day):
+
+1. In the [Resend](https://resend.com) dashboard create an API key (a dedicated SMTP credential works too).
+2. In the **Supabase dashboard**, open **Auth → Email → SMTP Settings** and set:
+   - Host: `smtp.resend.com`
+   - Port: `465` (SSL) or `587`
+   - Username: `resend`
+   - Password: your Resend API key
+3. Keep **Confirm email** enabled in **Auth → Providers → Email**.
+
+This is a dashboard-only step: the app code and repo hold no secret. The only env value the app needs is the publishable Supabase key above; the SMTP credential lives in the Supabase dashboard.
+
+The app handles no secrets. See ADR-0001.

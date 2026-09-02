@@ -6,7 +6,7 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
 
 ## Project Overview
 
-- **Sthenos** is a Vue 3 + Vite SPA for tracking fitness profiles and exercise test entries. All data is stored in browser `localStorage`. There is no backend or API.
+- **Sthenos** is a Vue 3 + Vite SPA for tracking fitness profiles and exercise test entries, backed by Supabase (Postgres + auth + row-level security). It is an auth-gated, static PWA: no custom backend, no server-side secrets. `localStorage` is only the one-off source for migrating pre-account legacy data.
 - The app is structured around a single profile object plus a test list, both managed by the `useProfileStore` Pinia store.
 - Installable as a PWA (`vite-plugin-pwa`, `registerType: 'autoUpdate'`); `ReloadPrompt.vue` surfaces available updates.
 - Deployed to GitHub Pages at `https://iax7.github.io/sthenos/` via `.github/workflows/deploy.yml`. Vite base path is `/sthenos/`. The `VITE_ABSOLUTE_URL` env variable holds the absolute URL for the live site.
@@ -16,7 +16,7 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
 
 - **Single source of truth:** All profile and test data is accessed via the `useProfileStore` Pinia store. Never mutate state directly.
 - **Store** (`src/stores/`):
-  - `useProfileStore.js`: `defineStore('userStore', ...)` in setup syntax. Reactive profile/test state with full CRUD, JSON import/export, remote import over HTTP, and localStorage persistence. Also exports the standalone helpers `createTestMetric`, `migrateProfile`, `normalizeProfile`, `todayISO`, and `ageAtDate(dob, testDate)`.
+  - `useProfileStore.js`: `defineStore('userStore', ...)` in setup syntax. Reactive profile/test state with full CRUD, JSON import/export, remote import over HTTP, Supabase persistence, an offline flag with `retry()`, and a one-time migration of legacy `localStorage` data. Also exports the standalone helpers `createTestMetric`, `migrateProfile`, `normalizeProfile`, `normalizeLegacyProfile`, `todayISO`, and `ageAtDate(dob, testDate)`.
   - Profile and tests persist under **separate** keys (`user_profile_v1`, `user_tests_v1`), deliberately independent to ease a future Supabase migration. `profile_import_url` remembers the last remote import URL.
 - **Composables** (`src/composables/`):
   - `useToasts.js`: Ephemeral toast notification system (`useToasts`, `toastError`).

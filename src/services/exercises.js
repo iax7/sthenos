@@ -113,22 +113,22 @@ export function calculateTotalScore(test, cooperLevel) {
  * profile's age/gender bands. Returns null when there are no laps or the data
  * is missing. This is the single source of truth for the Cooper derivation.
  * @param {Object} test - Test object containing a cooper lap count and date.
- * @param {Object} profile - User profile with dob and gender.
+ * @param {Object} profile - User profile with dob and sex.
  * @returns {number|null} Cooper fitness level 1-5, or null.
  */
 export function getCooperLevel(test, profile) {
   if (!test || !profile) return null
   if (!test.cooper || test.cooper <= 0) return null
-  const genderKey = (profile.sex || profile.gender || 'm').toLowerCase()
+  const sexKey = (profile.sex || 'm').toLowerCase()
   const age = ageAtDate(profile.dob, test.date)
   const meters = toMeters(test.cooper || 0)
-  return evaluateCooper(meters, age, genderKey)
+  return evaluateCooper(meters, age, sexKey)
 }
 
 /**
  * Calculate total score for a test given a profile (handles Cooper level calculation).
  * @param {Object} test - Test object containing exercise data
- * @param {Object} profile - User profile with dob and gender
+ * @param {Object} profile - User profile with dob and sex
  * @returns {number} Total score
  */
 export function getTestScore(test, profile) {

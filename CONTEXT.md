@@ -1,6 +1,6 @@
 # Sthenos
 
-A client-side fitness tracker: a single profile plus a list of exercise test entries, scored locally and stored in the browser.
+A fitness tracker: a single profile plus a list of exercise test entries, owned by an authenticated account, scored locally and persisted in Supabase.
 
 ## Language
 
@@ -25,8 +25,20 @@ The highest Score recorded across all Tests.
 _Avoid_: Max, personal record, peak
 
 **Fitness level**:
-The Cooper test's normalised rating for a Test — 1 (very bad) to 5 (very good) — derived from distance, age and gender.
+The Cooper test's normalised rating for a Test — 1 (very bad) to 5 (very good) — derived from distance, age and sex.
 _Avoid_: Cooper level number, category, band
+
+**Sex**:
+The athlete's binary category, ``M`` or ``F``, used to look up Cooper reference bands.
+_Avoid_: Gender
+
+**Account**:
+The authentication identity in Supabase (email/password). An Account owns exactly one Profile and its set of Tests.
+_Avoid_: User, login, auth (as a noun)
+
+**Profile**:
+The single athlete's identity data owned by an Account — name, Sex and date of birth. One per Account.
+_Avoid_: User, athlete record
 
 **Laps**:
 The Cooper test's input unit; multiplied by 320 m to give the distance used for scoring.

@@ -6,7 +6,7 @@ import {
   calculateDashboardSummary,
 } from '@/services/exerciseCollectionService.js'
 
-const profile = { gender: 'M', dob: '1994-06-15' }
+const profile = { sex: 'M', dob: '1994-06-15' }
 
 describe('filterTestsByTotalScore', () => {
   it('returns [] when tests or profile are missing', () => {

@@ -121,7 +121,7 @@ describe('calculateTotalScore', () => {
 })
 
 describe('getCooperLevel', () => {
-  const profile = { gender: 'M', dob: '1994-06-15' }
+  const profile = { sex: 'M', dob: '1994-06-15' }
 
   it('returns null when test or profile is missing', () => {
     expect(getCooperLevel(null, profile)).toBeNull()
@@ -139,7 +139,7 @@ describe('getCooperLevel', () => {
 })
 
 describe('getTestScore', () => {
-  const profile = { gender: 'M', dob: '1994-06-15' }
+  const profile = { sex: 'M', dob: '1994-06-15' }
 
   it('returns 0 when test or profile is missing', () => {
     expect(getTestScore(null, profile)).toBe(0)
@@ -156,9 +156,9 @@ describe('getTestScore', () => {
     expect(getTestScore(test, profile)).toBe(40)
   })
 
-  it('defaults to gender "m" when the profile has no gender', () => {
+  it('defaults to sex "m" when the profile has no sex', () => {
     const test = { date: '2025-01-15', cooper: 7 }
-    const noGenderProfile = { dob: '1994-06-15' }
-    expect(getTestScore(test, noGenderProfile)).toBe(getTestScore(test, profile))
+    const noSexProfile = { dob: '1994-06-15' }
+    expect(getTestScore(test, noSexProfile)).toBe(getTestScore(test, profile))
   })
 })
