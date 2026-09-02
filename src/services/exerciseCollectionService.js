@@ -8,7 +8,7 @@ import {
 /**
  * Maps test entries to total score values for trend visualization.
  * @param {Array<object>} tests - Array of test entry objects.
- * @param {object} profile - User profile with dob and gender.
+ * @param {object} profile - User profile with dob and sex.
  * @returns {Array<{date: string, value: number}>} Mapped score data.
  */
 export function filterTestsByTotalScore(tests, profile) {
@@ -74,7 +74,7 @@ export function calculateStats(data) {
  * count toward the total and the first year, but are ignored for best/improvement.
  *
  * @param {Array<object>} tests - Array of test entry objects.
- * @param {object} profile - User profile with dob and gender.
+ * @param {object} profile - User profile with dob and sex.
  * @returns {{testCount:number, firstYear:(number|null), best:(number|null), bestDate:(string|null), improvement:(number|null), cooperLevel:(number|null)}}
  */
 export function calculateDashboardSummary(tests, profile) {
@@ -120,7 +120,7 @@ export function calculateDashboardSummary(tests, profile) {
  * the derivation stays identical to the one behind the total score.
  *
  * @param {Array<object>} tests - Test entries that have a date.
- * @param {object} profile - User profile with dob and gender.
+ * @param {object} profile - User profile with dob and sex.
  * @returns {number|null} Cooper fitness level 1-5, or null.
  */
 function latestCooperLevel(tests, profile) {

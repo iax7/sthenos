@@ -202,7 +202,7 @@ function buildImprovementPotential(lastTest) {
 
 /**
  * Generate a structured prompt for any LLM to provide fitness recommendations.
- * @param {object} profile - User profile { name, gender, dob }
+ * @param {object} profile - User profile { name, sex, dob }
  * @param {Array<object>} tests - Array of test entries sorted by date
  * @param {string} locale - Browser locale (e.g., 'en', 'es')
  * @returns {string} Formatted prompt ready to paste into an LLM

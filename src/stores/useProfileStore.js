@@ -56,7 +56,9 @@ function migrateProfile(data) {
 export function normalizeProfile(data) {
   return {
     name: (typeof data.name === 'string' ? data.name : '').trim(),
-    sex: (typeof data.sex === 'string' ? data.sex : '').toUpperCase().trim(),
+    sex: (typeof data.sex === 'string' ? data.sex : typeof data.gender === 'string' ? data.gender : '')
+      .toUpperCase()
+      .trim(),
     email: (typeof data.email === 'string' ? data.email : '').trim(),
     dob: (typeof data.dob === 'string' ? data.dob : '').trim(),
     updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null,
@@ -77,11 +79,15 @@ function normalizeTests(input) {
   }))
 }
 
+export function normalizeLegacyProfile(data) {
+  return normalizeProfile(migrateProfile(data || {}))
+}
+
 function readLegacyLocalData() {
   const profileData = readJSON(PROFILE_STORAGE_KEY)
   const testsData = readJSON(TESTS_STORAGE_KEY)
 
-  const legacyProfile = profileData ? normalizeProfile(migrateProfile(profileData)) : null
+  const legacyProfile = profileData ? normalizeLegacyProfile(profileData) : null
   const fromSeparated = normalizeTests(testsData)
   const fromEmbedded = normalizeTests(profileData?.tests)
   const tests = fromSeparated.length > 0 ? fromSeparated : fromEmbedded
@@ -105,6 +111,7 @@ export const useProfileStore = defineStore('userStore', () => {
 
   const hasProfile = computed(() => profile.value !== null && !!profile.value.name)
   const isAuthenticated = computed(() => !!session.value?.user)
+  const offline = ref(false)
 
   let authSubscription = null
 
@@ -130,14 +137,18 @@ export const useProfileStore = defineStore('userStore', () => {
 
   async function migrateLocalDataIfNeeded() {
     if (localStorage.getItem(MIGRATION_STORAGE_KEY)) return
-    const { tests: localTests } = readLegacyLocalData()
-    if (localTests.length === 0) {
+    const { profile: localProfile, tests: localTests } = readLegacyLocalData()
+    if (localTests.length === 0 && !localProfile?.name) {
       localStorage.setItem(MIGRATION_STORAGE_KEY, 'done')
       return
     }
 
+    const userId = requireUserId()
+    if (localProfile?.name) {
+      await upsertRemoteProfile(userId, localProfile)
+    }
     for (const test of localTests) {
-      await upsertRemoteTestByDate(requireUserId(), test)
+      await upsertRemoteTestByDate(userId, test)
     }
 
     clearLocalData()
@@ -146,32 +157,51 @@ export const useProfileStore = defineStore('userStore', () => {
 
   async function initialize() {
     if (initialized.value) return
+    try {
+      const {
+        data: { session: currentSession },
+        error,
+      } = await supabase.auth.getSession()
+      if (error) throw error
+      session.value = currentSession
 
-    const {
-      data: { session: currentSession },
-      error,
-    } = await supabase.auth.getSession()
-    if (error) throw error
-    session.value = currentSession
-
-    if (session.value?.user) {
-      await migrateLocalDataIfNeeded()
-      await loadRemoteData()
-    }
-
-    const { data } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
-      session.value = nextSession
-      if (nextSession?.user) {
+      if (session.value?.user) {
         await migrateLocalDataIfNeeded()
         await loadRemoteData()
-      } else {
-        profile.value = null
-        tests.value = []
       }
-    })
 
-    authSubscription = data.subscription
-    initialized.value = true
+      const { data } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+        session.value = nextSession
+        try {
+          if (nextSession?.user) {
+            await migrateLocalDataIfNeeded()
+            await loadRemoteData()
+          } else {
+            profile.value = null
+            tests.value = []
+          }
+          offline.value = false
+        } catch {
+          offline.value = true
+        }
+      })
+
+      authSubscription = data.subscription
+      offline.value = false
+      initialized.value = true
+    } catch (err) {
+      // Fail-soft: record that the backend is unreachable so the UI can show an
+      // offline state and offer a retry, instead of a hard crash or blank screen.
+      offline.value = true
+      throw err
+    }
+  }
+
+  async function retry() {
+    dispose()
+    offline.value = false
+    initialized.value = false
+    await initialize()
   }
 
   function dispose() {
@@ -190,13 +220,14 @@ export const useProfileStore = defineStore('userStore', () => {
 
     if (authData.session) {
       session.value = authData.session
-      if (profileData) {
-        await saveProfile({ ...profileData, email })
-      }
-      // Reset migration flag so local tests are picked up for this new account
+      // Reset migration flag so the local profile + tests are picked up for this new account
       localStorage.removeItem(MIGRATION_STORAGE_KEY)
       await migrateLocalDataIfNeeded()
       await loadRemoteData()
+      // Seed the form profile only when migration brought nothing in
+      if (profileData && !profile.value?.name) {
+        await saveProfile({ ...profileData, email })
+      }
     }
   }
 
@@ -385,9 +416,11 @@ export const useProfileStore = defineStore('userStore', () => {
     tests,
     session,
     initialized,
+    offline,
     hasProfile,
     isAuthenticated,
     initialize,
+    retry,
     dispose,
     signIn,
     signUp,

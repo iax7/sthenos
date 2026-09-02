@@ -22,6 +22,8 @@
     "signupSuccess": "Cuenta creada exitosamente.",
     "networkFailure": "No se pudo conectar a Supabase. Verifica VITE_SUPABASE_URL y tu conexión de red.",
     "failure": "Falló la autenticación.",
+    "offline": "Parece que estás sin conexión. Verifica tu red y reintenta.",
+    "retry": "Reintentar",
     "strengthWeak": "Débil",
     "strengthFair": "Regular",
     "strengthGood": "Buena",

@@ -15,8 +15,8 @@
 
 <p align="center">
   A personal fitness test tracker: one profile, a series of scored test entries,
-  and a dashboard that reads the trend in plain language. No account, no server,
-  no cloud — everything stays in your browser.
+  and a dashboard that reads the trend in plain language. Data is persisted in
+  Supabase (Auth + Postgres + RLS).
 </p>
 
 <h3 align="center"><a href="#getting-started"><ins>Get started</ins></a> &nbsp;·&nbsp; <a href="https://iax7.github.io/sthenos/"><ins>Open the app →</ins></a> &nbsp;·&nbsp; <a href="CONTEXT.md"><ins>Vocabulary →</ins></a></h3>
@@ -80,15 +80,15 @@ The whole flow — list, detail, add, edit — is usable on a small screen, and 
 - **Themes**: light, dark, or follow the system — per device, never inside a Backup.
 - **Two languages**: English and Spanish, picked from the browser.
 - **Installable PWA**: offline after the first load, with an update prompt instead of a stale build.
-- **Small footprint**: Vue 3 + Vite + Tailwind, no backend and no API.
+- **Small footprint**: Vue 3 + Vite + Tailwind, with Supabase (Auth + Postgres + RLS).
 - **Tests**: unit tests with Vitest and end-to-end tests with Playwright, screenshots included.
 
 ---
 
 ## Requirements
 
-**Node 26** and **pnpm**. `mise` pins Node 26 and pnpm for the repo. There is
-no database and no environment file; data lives in `localStorage`.
+**Node 26** and **pnpm**. `mise` pins Node 26 and pnpm for the repo. Supabase
+holds the data; the app reads its URL and publishable key from `.env`.
 
 ## Getting started
 
@@ -98,7 +98,41 @@ pnpm dev
 ```
 
 The app runs at <http://localhost:5173/sthenos/> (Vite `base` matches the GitHub
-Pages path). The first run redirects to `/profile` until a profile exists.
+Pages path). Unauthenticated users are redirected to `/auth`.
+
+## Build
+
+```sh
+pnpm build     # outputs to dist/
+pnpm preview   # serve the production build locally
+```
+
+## Environment variables
+
+Create a `.env` file with:
+
+```bash
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_KEY=...
+```
+
+The app requires authentication and redirects unauthenticated users to `/auth`.
+
+### Verified email (optional)
+
+Account sign-up requires a confirmed email so that unverified accounts don't pile up. Instead of Supabase's quota-limited built-in email service, point confirmation mail at a custom SMTP — [Resend](https://resend.com) is a good fit (free tier, ~100 emails/day):
+
+1. In the [Resend](https://resend.com) dashboard create an API key (a dedicated SMTP credential works too).
+2. In the **Supabase dashboard**, open **Auth → Email → SMTP Settings** and set:
+   - Host: `smtp.resend.com`
+   - Port: `465` (SSL) or `587`
+   - Username: `resend`
+   - Password: your Resend API key
+3. Keep **Confirm email** enabled in **Auth → Providers → Email**.
+
+This is a dashboard-only step: the app code and repo hold no secret. The only env value the app needs is the publishable Supabase key above; the SMTP credential lives in the Supabase dashboard.
+
+The app handles no secrets. See ADR-0001.
 
 ## Build
 

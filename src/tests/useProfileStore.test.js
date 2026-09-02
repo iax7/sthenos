@@ -10,6 +10,8 @@ const authMocks = vi.hoisted(() => ({
   signOut: vi.fn(),
 }))
 
+let authHandler
+
 const serviceMocks = vi.hoisted(() => ({
   fetchRemoteProfile: vi.fn(),
   fetchRemoteTests: vi.fn(),
@@ -51,9 +53,10 @@ describe('useProfileStore (Supabase)', () => {
     vi.clearAllMocks()
 
     authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null })
-    authMocks.onAuthStateChange.mockImplementation(() => ({
-      data: { subscription: { unsubscribe: vi.fn() } },
-    }))
+    authMocks.onAuthStateChange.mockImplementation((callback) => {
+      authHandler = callback
+      return { data: { subscription: { unsubscribe: vi.fn() } } }
+    })
     authMocks.signInWithPassword.mockResolvedValue({ error: null })
     authMocks.signUp.mockResolvedValue({ error: null })
     authMocks.signOut.mockResolvedValue({ error: null })
@@ -171,6 +174,7 @@ describe('useProfileStore (Supabase)', () => {
   })
 
   it('caches the upload URL with its payload hash', () => {
+    const store = useProfileStore()
     store.saveImportCache('https://dpaste.com/ABC123', 'sha-of-payload')
     expect(store.getImportCache()).toMatchObject({
       url: 'https://dpaste.com/ABC123',
@@ -179,6 +183,53 @@ describe('useProfileStore (Supabase)', () => {
 
     store.clearLastImportUrl()
     expect(store.getImportCache()).toBeNull()
+  })
+
+  it('seeds the Account profile and tests from local legacy data on first login', async () => {
+    localStorage.setItem('user_profile_v1', JSON.stringify({ name: 'Ana', gender: 'M', age: 30 }))
+    localStorage.setItem('user_tests_v1', JSON.stringify([{ date: '2025-01-15', pullup: 10, cooper: 7 }]))
+
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
+
+    const store = useProfileStore()
+    await store.initialize()
+
+    expect(serviceMocks.upsertRemoteProfile).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({
+        name: 'Ana',
+        sex: 'M',
+        dob: `${new Date().getFullYear() - 30}-01-01`,
+      }),
+    )
+    expect(serviceMocks.upsertRemoteTestByDate).toHaveBeenCalled()
+    expect(localStorage.getItem('user_profile_v1')).toBeNull()
+    expect(localStorage.getItem('user_tests_v1')).toBeNull()
+  })
+
+  it('marks the store offline when auth is unavailable, and recovers on retry', async () => {
+    authMocks.getSession.mockRejectedValue(new Error('Network Error'))
+
+    const store = useProfileStore()
+    await expect(store.initialize()).rejects.toThrow('Network Error')
+    expect(store.offline).toBe(true)
+
+    authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    await store.retry()
+    expect(store.offline).toBe(false)
+    expect(store.initialized).toBe(true)
+  })
+
+  it('marks the store offline when the auth-state handler fails to load remote data', async () => {
+    const store = useProfileStore()
+    await store.initialize()
+
+    serviceMocks.fetchRemoteProfile.mockRejectedValue(new Error('Network Error'))
+    await authHandler('SIGNED_IN', { user: { id: 'u1' } })
+    expect(store.offline).toBe(true)
   })
 })
 
@@ -203,5 +254,11 @@ describe('profile normalization helpers', () => {
     expect(migrated).not.toHaveProperty('age')
     expect(migrated).not.toHaveProperty('tests')
     expect(migrated.dob).toBe(`${new Date().getFullYear() - 30}-01-01`)
+  })
+
+  it('maps a legacy gender field to the canonical sex field', () => {
+    const normalized = normalizeProfile({ name: 'Ana', gender: 'M', dob: '1990-01-01' })
+    expect(normalized.sex).toBe('M')
+    expect(normalized).not.toHaveProperty('gender')
   })
 })
