@@ -47,11 +47,11 @@ const cooperResults = (value, [veryBad, bad, normal, good]) => {
 
 // console.log(evaluateCooper(2200, 25, 'm')); // 3
 // console.log(evaluateCooper(1800, 35, 'f')); // 3
-export const evaluateCooper = (distanceMeters, age, genderKey) => {
+export const evaluateCooper = (distanceMeters, age, sexKey) => {
   const ageIndex = getAgeIndex(age)
   if (ageIndex === null) return null
 
-  const ranges = COOPER_RANGES[genderKey][ageIndex]
+  const ranges = COOPER_RANGES[sexKey][ageIndex]
 
   return cooperResults(distanceMeters, ranges)
 }
@@ -65,13 +65,13 @@ export const toKilometers = (meters) => {
 }
 
 /**
- * Get Cooper reference ranges for a given age and gender.
+ * Get Cooper reference ranges for a given age and sex.
  * @param {number} age
- * @param {string} genderKey - 'm' or 'f'
+ * @param {string} sexKey - 'm' or 'f'
  * @returns {number[]|null} Array of 4 thresholds [veryBad, bad, normal, good] in meters, or null
  */
-export const getCooperRanges = (age, genderKey) => {
+export const getCooperRanges = (age, sexKey) => {
   const ageIndex = getAgeIndex(age)
   if (ageIndex === null) return null
-  return COOPER_RANGES[genderKey]?.[ageIndex] || null
+  return COOPER_RANGES[sexKey]?.[ageIndex] || null
 }

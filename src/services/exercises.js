@@ -110,7 +110,7 @@ export function calculateTotalScore(test, cooperLevel) {
 
 /**
  * Compute the Cooper fitness level (1-5) for a test, from its laps and the
- * profile's age/gender bands. Returns null when there are no laps or the data
+ * profile's age/sex bands. Returns null when there are no laps or the data
  * is missing. This is the single source of truth for the Cooper derivation.
  * @param {Object} test - Test object containing a cooper lap count and date.
  * @param {Object} profile - User profile with dob and sex.

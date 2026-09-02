@@ -132,7 +132,7 @@ describe('getCooperLevel', () => {
     expect(getCooperLevel({ date: '2025-01-15', cooper: 0 }, profile)).toBeNull()
   })
 
-  it('returns the level for the test date age/gender', () => {
+  it('returns the level for the test date age/sex', () => {
     const test = { date: '2025-01-15', cooper: 1 } // age 30 -> male 30-39 [1500,1900,2300,2700]; 320m < 1500 -> 1
     expect(getCooperLevel(test, profile)).toBe(1)
   })
@@ -146,7 +146,7 @@ describe('getTestScore', () => {
     expect(getTestScore({ date: '2025-01-15' }, null)).toBe(0)
   })
 
-  it('computes the cooper level from age/gender and scores the full test', () => {
+  it('computes the cooper level from age/sex and scores the full test', () => {
     const test = {
       date: '2025-01-15', // age 30 at test date -> male 30-39 bracket [1500, 1900, 2300, 2700]
       pullup: { reps: 10, version: 'c' },

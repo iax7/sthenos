@@ -40,7 +40,7 @@ function clearLocalData() {
   localStorage.removeItem(TESTS_STORAGE_KEY)
 }
 
-function migrateProfile(data) {
+export function migrateProfile(data) {
   const migrated = { ...data }
   if ((!migrated.dob || typeof migrated.dob !== 'string') && migrated.age) {
     const rawAge = Number(migrated.age)
@@ -265,10 +265,6 @@ export const useProfileStore = defineStore('userStore', () => {
   }
 
   function resolveTest(identifier) {
-    if (typeof identifier === 'number') {
-      if (identifier < 0 || identifier >= tests.value.length) return null
-      return tests.value[identifier]
-    }
     const id = String(identifier)
     return tests.value.find((t) => t.id === id) || null
   }
@@ -464,5 +460,3 @@ export function ageAtDate(dob, testDate) {
   if (m < 0 || (m === 0 && test.getUTCDate() < birth.getUTCDate())) age--
   return age < 0 ? 0 : age
 }
-
-export { migrateProfile }

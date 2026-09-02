@@ -71,7 +71,7 @@ function buildExerciseContext() {
 
 function formatTestEntry(test, profile) {
   const age = ageAtDate(profile.dob, test.date)
-  const genderKey = profile.sex?.toLowerCase() || 'm'
+  const sexKey = profile.sex?.toLowerCase() || 'm'
   const lines = []
 
   lines.push(`### Test ${test.date} (Age: ${age})`)
@@ -102,7 +102,7 @@ function formatTestEntry(test, profile) {
   if (cooperLaps && cooperLaps > 0) {
     const meters = toMeters(cooperLaps)
     const km = toKilometers(meters)
-    const level = evaluateCooper(meters, age, genderKey)
+    const level = evaluateCooper(meters, age, sexKey)
     const levelLabel = level ? `${level} (${COOPER_LEVEL_LABELS[level]})` : 'N/A'
     lines.push(
       `| Cooper | ${cooperLaps} laps (${meters}m / ${km.toFixed(2)}km) | Level: ${levelLabel} | — |`,
@@ -213,8 +213,8 @@ export function generateLLMPrompt(profile, tests, locale) {
   const sortedTests = [...(tests || [])].sort((a, b) =>
     String(a.date || '').localeCompare(String(b.date || '')),
   )
-  const genderLabel = profile.sex === 'F' ? 'Female' : 'Male'
-  const genderKey = profile.sex?.toLowerCase() || 'm'
+  const sexLabel = profile.sex === 'F' ? 'Female' : 'Male'
+  const sexKey = profile.sex?.toLowerCase() || 'm'
   const language = getLanguageName(locale)
 
   const sections = []
@@ -225,7 +225,7 @@ export function generateLLMPrompt(profile, tests, locale) {
 This fitness evaluation uses 5 bodyweight exercises and a Cooper cardio test (12-minute run).
 Each exercise may have different execution versions with point multipliers:
 ${buildExerciseContext()}
-- Cooper Test: 12-minute run measured in laps (1 lap = 320m). Fitness levels 1–5 (Very Bad to Very Good) based on age/gender reference tables.
+- Cooper Test: 12-minute run measured in laps (1 lap = 320m). Fitness levels 1–5 (Very Bad to Very Good) based on age/sex reference tables.
 
 Important: A value of 0 or missing data for any exercise means that exercise was NOT performed on that test date. Do not interpret it as a failed attempt with zero reps — simply omit it from your analysis.`)
 
@@ -244,14 +244,14 @@ Important: A value of 0 or missing data for any exercise means that exercise was
 
   sections.push(`## User Profile
 - Name: ${profile.name}
-- Gender: ${genderLabel}
+- Sex: ${sexLabel}
 - Date of Birth: ${profile.dob}
 - Current Age: ${currentAge} years`)
 
-  const ranges = getCooperRanges(currentAge, genderKey)
+  const ranges = getCooperRanges(currentAge, sexKey)
   if (ranges) {
     const [veryBad, bad, normal, good] = ranges
-    sections.push(`## Cooper Scoring Reference (${genderLabel}, age ${currentAge})
+    sections.push(`## Cooper Scoring Reference (${sexLabel}, age ${currentAge})
 - Level 1 (Very Bad): < ${veryBad}m
 - Level 2 (Bad): ${veryBad}–${bad - 1}m
 - Level 3 (Normal): ${bad}–${normal - 1}m
