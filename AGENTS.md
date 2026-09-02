@@ -82,10 +82,10 @@ pnpm playwright test tests/e2e/chart.spec.js --project=chromium
 ## Data Model
 
 ```js
-// localStorage key: "user_profile_v1"
+// localStorage key: "user_profile_v1" (legacy data migrated to the Account on sign-up)
 {
   name: String,
-  gender: 'M' | 'F',
+  sex: 'M' | 'F',   // legacy `gender` is normalised to `sex` on read
   dob: String,   // ISO date: 'YYYY-MM-DD' (replaces legacy `age` field; migrated on load)
   email: String, // optional
 }

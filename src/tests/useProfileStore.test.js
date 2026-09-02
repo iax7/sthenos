@@ -231,6 +231,36 @@ describe('useProfileStore (Supabase)', () => {
     await authHandler('SIGNED_IN', { user: { id: 'u1' } })
     expect(store.offline).toBe(true)
   })
+
+  it('returns { ok: false, error } when a remote import fails', async () => {
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
+    const store = useProfileStore()
+    await store.initialize()
+
+    serviceMocks.upsertRemoteProfile.mockRejectedValue(new Error('Boom'))
+    const result = await store.importProfile({ name: 'Ana', sex: 'M', dob: '1990-01-01' })
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe('Boom')
+  })
+
+  it('imports a legacy profile that only carries gender', async () => {
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
+    const store = useProfileStore()
+    await store.initialize()
+
+    const result = await store.importProfile({ name: 'Ana', gender: 'M', dob: '1990-01-01' })
+    expect(result.ok).toBe(true)
+    expect(serviceMocks.upsertRemoteProfile).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({ sex: 'M' }),
+    )
+  })
 })
 
 describe('profile normalization helpers', () => {

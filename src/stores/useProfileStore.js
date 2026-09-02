@@ -98,7 +98,7 @@ function readLegacyLocalData() {
 function isValidProfileShape(data) {
   if (!data || typeof data !== 'object') return false
   if (typeof data.name !== 'string') return false
-  if (!VALID_SEXES.includes(String(data.sex).toUpperCase())) return false
+  if (!VALID_SEXES.includes(String(data.sex || data.gender).toUpperCase())) return false
   if (data.tests && !Array.isArray(data.tests)) return false
   return true
 }
@@ -350,13 +350,16 @@ export const useProfileStore = defineStore('userStore', () => {
     const normalized = normalizeProfile(migrated)
     normalized.updatedAt = new Date().toISOString()
 
-    const savedProfile = await upsertRemoteProfile(requireUserId(), normalized)
-    for (const test of importedTests) {
-      await upsertRemoteTestByDate(requireUserId(), test)
+    try {
+      const savedProfile = await upsertRemoteProfile(requireUserId(), normalized)
+      for (const test of importedTests) {
+        await upsertRemoteTestByDate(requireUserId(), test)
+      }
+      await loadRemoteData()
+      return { ok: true, profile: savedProfile, isOlder: !!isOlder }
+    } catch (error) {
+      return { ok: false, error: error?.message || 'Failed to import profile' }
     }
-
-    await loadRemoteData()
-    return { ok: true, profile: savedProfile, isOlder: !!isOlder }
   }
 
   async function importProfileFromUrl(url) {
@@ -372,6 +375,10 @@ export const useProfileStore = defineStore('userStore', () => {
     } catch (err) {
       return { ok: false, error: err.message || 'Failed to fetch profile' }
     }
+  }
+
+  function getLegacyProfile() {
+    return readLegacyLocalData().profile
   }
 
   function saveLastImportUrl(url) {
@@ -434,6 +441,7 @@ export const useProfileStore = defineStore('userStore', () => {
     exportProfile,
     importProfile,
     importProfileFromUrl,
+    getLegacyProfile,
     saveLastImportUrl,
     getLastImportUrl,
     clearLastImportUrl,

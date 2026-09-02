@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
-import { useProfileStore, normalizeLegacyProfile, ageAtDate, todayISO } from '@/stores/useProfileStore.js'
+import { useProfileStore, ageAtDate, todayISO } from '@/stores/useProfileStore.js'
 import AppCard from '@/components/ui/AppCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -25,18 +25,13 @@ const dob = ref('')
 const loading = ref(false)
 const mode = ref('signin') // signin | signup
 
-// Pre-fill from local profile if available, applying the same migration rules as the store.
-try {
-  const local = JSON.parse(localStorage.getItem('user_profile_v1') || 'null')
-  if (local) {
-    const migrated = normalizeLegacyProfile(local)
-    if (migrated.name) {
-      name.value = migrated.name
-      sex.value = migrated.sex
-      dob.value = migrated.dob
-    }
-  }
-} catch { /* ignore corrupt data */ }
+// Pre-fill from the store's migrated local profile, if any.
+const legacyProfile = store.getLegacyProfile()
+if (legacyProfile?.name) {
+  name.value = legacyProfile.name
+  sex.value = legacyProfile.sex
+  dob.value = legacyProfile.dob
+}
 
 const isSignUp = computed(() => mode.value === 'signup')
 
