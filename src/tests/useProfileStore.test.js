@@ -261,6 +261,21 @@ describe('useProfileStore (Supabase)', () => {
       expect.objectContaining({ sex: 'M' }),
     )
   })
+
+  it('seeds the Account from the sign-up form once the email is confirmed', async () => {
+    authMocks.signUp.mockResolvedValue({ data: { session: null }, error: null })
+    const store = useProfileStore()
+    await store.initialize()
+
+    await store.signUp('ana@test.com', 'secret123', { name: 'Ana', sex: 'F', dob: '1990-01-01' })
+    expect(serviceMocks.upsertRemoteProfile).not.toHaveBeenCalled()
+
+    await authHandler('SIGNED_IN', { user: { id: 'u1' } })
+    expect(serviceMocks.upsertRemoteProfile).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({ name: 'Ana', sex: 'F', dob: '1990-01-01' }),
+    )
+  })
 })
 
 describe('profile normalization helpers', () => {

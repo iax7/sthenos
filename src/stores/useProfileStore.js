@@ -218,6 +218,12 @@ export const useProfileStore = defineStore('userStore', () => {
     const { data: authData, error } = await supabase.auth.signUp({ email, password })
     if (error) throw error
 
+    // Persist the sign-up profile so it seeds the Account once a session is
+    // available — immediately on autoconfirm, or when email confirmation fires.
+    if (profileData?.name) {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData))
+    }
+
     if (authData.session) {
       session.value = authData.session
       // Reset migration flag so the local profile + tests are picked up for this new account
