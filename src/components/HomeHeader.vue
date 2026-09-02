@@ -16,7 +16,7 @@ const props = defineProps({
   profile: { type: Object, default: () => null },
 })
 
-const genderLabel = computed(() => {
+const sexLabel = computed(() => {
   const g = props.profile?.sex
   if (g === 'M') return t('profile.male')
   if (g === 'F') return t('profile.female')
@@ -88,7 +88,7 @@ watchEffect((onCleanup) => {
         {{ profile?.name }}
       </h1>
       <p class="text-sm text-ink-subtle" v-if="profile">
-        {{ genderLabel
+        {{ sexLabel
         }}<template v-if="currentAge !== null">
           · {{ t('profile.age') }}: {{ currentAge }}</template
         >

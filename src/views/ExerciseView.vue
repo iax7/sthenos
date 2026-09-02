@@ -35,14 +35,14 @@ const { profile, tests } = storeToRefs(store)
 const testIndex = computed(() => tests.value.findIndex((entry) => entry.id === String(props.id)))
 const test = computed(() => (testIndex.value >= 0 ? tests.value[testIndex.value] : null))
 const testCount = computed(() => tests.value.length)
-const genderKey = profile.value?.sex?.toLowerCase() || 'm'
+const sexKey = profile.value?.sex?.toLowerCase() || 'm'
 
 const exerciseData = computed(() => {
   if (!test.value) return null
 
   const age = ageAtDate(profile.value?.dob, test.value.date)
   const meters = toMeters(test.value.cooper || 0)
-  const level = evaluateCooper(meters, age, genderKey)
+  const level = evaluateCooper(meters, age, sexKey)
 
   const exercises = {}
   getExerciseKeys().forEach((key) => {
