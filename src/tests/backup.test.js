@@ -1,0 +1,70 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { decodeBackup, encodeBackup, fetchBackup } from '@/services/backup'
+
+const backup = { name: 'Taylor', gender: 'F', dob: '1994-03-15', tests: [] }
+
+function mockFetch(body, { ok = true, status = 200 } = {}) {
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok,
+    status,
+    statusText: 'OK',
+    text: async () => body,
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+describe('backup encoding', () => {
+  it('round-trips non-latin1 text through base64', () => {
+    const text = JSON.stringify({ name: 'Ñandú', note: 'fuerza' })
+    expect(decodeBackup(encodeBackup(text))).toBe(text)
+  })
+})
+
+describe('fetchBackup', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('reads a base64 backup from a paste', async () => {
+    mockFetch(encodeBackup(JSON.stringify(backup)))
+    const result = await fetchBackup('https://dpaste.com/ABC123')
+    expect(result).toEqual({ ok: true, data: backup })
+  })
+
+  it('reads a plain JSON backup', async () => {
+    mockFetch(JSON.stringify(backup))
+    const result = await fetchBackup('https://example.com/backup.json')
+    expect(result).toEqual({ ok: true, data: backup })
+  })
+
+  it('requests the raw text form of a dpaste page', async () => {
+    const fetchMock = mockFetch(JSON.stringify(backup))
+    await fetchBackup('https://dpaste.com/ABC123')
+    expect(fetchMock).toHaveBeenCalledWith('https://dpaste.com/ABC123.txt')
+  })
+
+  it('fails on HTTP errors', async () => {
+    mockFetch('', { ok: false, status: 404 })
+    const result = await fetchBackup('https://dpaste.com/missing')
+    expect(result.ok).toBe(false)
+  })
+
+  it('fails on a payload without a profile', async () => {
+    mockFetch(JSON.stringify({ tests: [] }))
+    const result = await fetchBackup('https://dpaste.com/ABC123')
+    expect(result.ok).toBe(false)
+  })
+
+  it('fails on invalid JSON', async () => {
+    mockFetch('not json')
+    const result = await fetchBackup('https://dpaste.com/ABC123')
+    expect(result.ok).toBe(false)
+  })
+
+  it('fails on network errors', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    const result = await fetchBackup('https://example.com/backup.json')
+    expect(result.ok).toBe(false)
+  })
+})

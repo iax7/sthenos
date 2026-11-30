@@ -23,6 +23,21 @@
     "dobTooOld": "Age cannot exceed 120 years.",
     "dobTooYoung": "Age must be at least 11 years."
   },
+  "transfer": {
+    "title": "Transfer",
+    "description": "Send this profile to another device: generate a QR code and scan it there with the Sthenos app.",
+    "generateButton": "Generate QR",
+    "generating": "Generating...",
+    "qrFailed": "Could not generate the QR code",
+    "warning": "Anyone who scans this code can read your data.",
+    "scanButton": "Scan QR",
+    "scanHint": "New device? Transfer a backup from Settings with a file or URL.",
+    "scannerTitle": "Scan the QR code",
+    "scannerHint": "Point the camera at the code shown on the other device.",
+    "scannerLoadError": "Could not load the QR reader",
+    "cameraError": "Could not open the camera. Check the permission and try again.",
+    "invalidCode": "That code is not a Sthenos transfer code"
+  },
   "nav": {
     "title": "Performance Tests",
     "home": "Home",
@@ -69,6 +84,7 @@
     "importConfirmTests": "Tests",
     "importConfirmLastTest": "Last test",
     "importConfirmNoTests": "No tests",
+    "importConfirmConfirm": "Import",
     "exerciseVersions": "Exercise Versions",
     "exerciseVersionsDescription": "Point multipliers for each exercise variation. Your score is calculated as: reps × multiplier.",
     "cooperMaxScore": "Base Score",

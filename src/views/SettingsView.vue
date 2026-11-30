@@ -5,7 +5,7 @@
  * DATA ENCODING STRATEGY:
  * - Online backups: Base64 encoded for light obfuscation
  *   → Prevents search engine indexing of sensitive data
- *   → See: encodeToBase64() and decodeFromBase64()
+ *   → See: encodeBackup() and fetchBackup() in services/backup.js
  *   → Current provider: dpaste.com (easy to migrate if needed)
  *
  * - Local file export/import: Plain JSON (human-readable)
@@ -21,12 +21,14 @@ import { useToasts } from '@/composables/useToasts.js'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { generateLLMPrompt } from '@/services/promptGenerator.js'
+import { encodeBackup, fetchBackup } from '@/services/backup.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import AppCard from '@/components/ui/AppCard.vue'
 import AppVersion from '@/components/AppVersion.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
+import ImportConfirmModal from '@/components/ImportConfirmModal.vue'
 import {
   ArrowLeftIcon,
   ArrowDownTrayIcon,
@@ -35,6 +37,7 @@ import {
   LinkIcon,
   CloudArrowUpIcon,
   ClipboardDocumentIcon,
+  QrCodeIcon,
   TrashIcon,
   SparklesIcon,
 } from '@heroicons/vue/24/outline'
@@ -62,6 +65,8 @@ const importModalOpen = ref(false)
 const pendingImportData = ref(null)
 const pendingImportSource = ref(null) // 'url' or 'file'
 const fileInput = ref(null)
+const qrCode = ref('')
+const generatingQr = ref(false)
 
 const url = ref(getLastImportUrl() || '')
 const uploading = ref(false)
@@ -80,62 +85,12 @@ async function copyLLMPrompt() {
   }
 }
 
-/**
- * Encode string to base64 (UTF-8 safe).
- * Used for light obfuscation to prevent search engine indexing of sensitive data.
- * DO NOT REMOVE: This is intentional obfuscation, not security.
- *
- * @param {string} str - Plain text string to encode
- * @returns {string} Base64 encoded string
- */
-function encodeToBase64(str) {
-  try {
-    // Modern approach: convert string to Uint8Array, then to base64
-    const bytes = new TextEncoder().encode(str)
-    const binString = Array.from(bytes, (byte) => String.fromCodePoint(byte)).join('')
-    return btoa(binString)
-  } catch {
-    // Fallback: use simple btoa (may fail for non-latin1)
-    return btoa(str)
-  }
-}
-
-/**
- * Decode base64 string to plain text (UTF-8 safe).
- * Counterpart to encodeToBase64 for retrieving obfuscated data.
- * DO NOT REMOVE: Required to read base64-encoded backups.
- *
- * @param {string} base64Str - Base64 encoded string
- * @returns {string} Decoded plain text string
- */
-function decodeFromBase64(base64Str) {
-  try {
-    // Modern approach: decode base64 to Uint8Array, then to string
-    const binString = atob(base64Str)
-    const bytes = Uint8Array.from(binString, (char) => char.charCodeAt(0))
-    return new TextDecoder().decode(bytes)
-  } catch {
-    // Fallback to atob only
-    return atob(base64Str)
-  }
-}
-
 function goBack() {
   router.back()
 }
 
 function confirmClear() {
   clearModalOpen.value = true
-}
-
-/**
- * Extract preview info from parsed profile data for the confirmation dialog.
- */
-function importPreview(data) {
-  const tests = Array.isArray(data.tests) ? data.tests : []
-  const sorted = [...tests].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
-  const lastDate = sorted.length > 0 ? sorted[sorted.length - 1].date : null
-  return { name: data.name || '—', testCount: tests.length, lastTestDate: lastDate }
 }
 
 /**
@@ -185,13 +140,14 @@ function onClearConfirmed() {
 
 /**
  * Upload profile backup to online paste service.
+ * @returns {Promise<string|null>} paste URL, or null when the upload failed
  */
 async function backupOnline() {
   try {
     uploading.value = true
     const json = exportProfile()
 
-    const encodedContent = encodeToBase64(json)
+    const encodedContent = encodeBackup(json)
 
     // Online paste service API (currently: dpaste.com) - supports CORS natively
     const resp = await fetch('https://dpaste.com/api/v2/', {
@@ -209,13 +165,13 @@ async function backupOnline() {
 
     if (!resp.ok) {
       pushToast(t('settings.uploadFailed') + ` ${resp.status} ${resp.statusText}`, 'error')
-      return
+      return null
     }
 
     const pasteUrl = (await resp.text()).trim()
     if (!pasteUrl) {
       pushToast(t('settings.uploadFailed'), 'error')
-      return
+      return null
     }
 
     url.value = pasteUrl
@@ -225,10 +181,29 @@ async function backupOnline() {
       // ignore
     }
     pushToast(t('settings.uploadSuccess'), 'success')
+    return pasteUrl
   } catch (err) {
     pushToast(err.message || t('settings.uploadFailed'), 'error')
+    return null
   } finally {
     uploading.value = false
+  }
+}
+
+/**
+ * Upload a fresh Backup and render its address as a QR code for a Transfer.
+ */
+async function generateTransferQr() {
+  generatingQr.value = true
+  try {
+    const pasteUrl = await backupOnline()
+    if (!pasteUrl) return
+    const { renderSVG } = await import('uqr')
+    qrCode.value = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderSVG(pasteUrl))}`
+  } catch {
+    pushToast(t('transfer.qrFailed'), 'error')
+  } finally {
+    generatingQr.value = false
   }
 }
 
@@ -239,52 +214,10 @@ async function fetchFromUrl() {
     return
   }
 
-  try {
-    // Convert dpaste.com URL to raw format if needed
-    let fetchUrl = rawUrl
-    try {
-      const u = new URL(rawUrl)
-      if (/dpaste\.com$/i.test(u.hostname)) {
-        // Ensure we're fetching the raw text version
-        if (!u.pathname.endsWith('.txt')) {
-          const pasteId = u.pathname.split('/').filter(Boolean).pop()
-          fetchUrl = `https://dpaste.com/${pasteId}.txt`
-        }
-      }
-    } catch {
-      // not a valid absolute URL — leave as-is, fetch may fail
-    }
-
-    const response = await fetch(fetchUrl)
-    if (!response.ok) {
-      pushToast(`${t('nav.importFailed')} (HTTP ${response.status})`, 'error')
-      return
-    }
-
-    const text = await response.text()
-
-    // Try to decode from base64 (obfuscated format), fallback to direct JSON
-    let jsonString = text
-    try {
-      // First, try decoding from base64 (new format with obfuscation)
-      jsonString = decodeFromBase64(text.trim())
-    } catch {
-      // If decode fails, assume it's plain JSON (legacy format or manual entry)
-      jsonString = text
-    }
-
-    // Parse the JSON and show confirmation dialog
-    try {
-      const parsed = JSON.parse(jsonString)
-      if (!parsed || typeof parsed !== 'object' || typeof parsed.name !== 'string') {
-        pushToast(t('nav.importFailed'), 'error')
-        return
-      }
-      showImportConfirm(parsed, 'url')
-    } catch {
-      pushToast(t('nav.importFailed'), 'error')
-    }
-  } catch {
+  const result = await fetchBackup(rawUrl)
+  if (result.ok) {
+    showImportConfirm(result.data, 'url')
+  } else {
     pushToast(t('nav.importFailed'), 'error')
   }
 }
@@ -415,6 +348,25 @@ function handleFileChange(e) {
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+        <QrCodeIcon class="size-5 text-gray-600" />
+        {{ t('transfer.title') }}
+      </h3>
+      <p class="text-sm text-gray-600">{{ t('transfer.description') }}</p>
+      <div class="mt-3 flex items-center">
+        <BaseButton :disabled="!hasProfile || generatingQr" @click.prevent="generateTransferQr">
+          <QrCodeIcon class="size-5 mr-1" />
+          {{ generatingQr ? t('transfer.generating') : t('transfer.generateButton') }}
+        </BaseButton>
+      </div>
+      <div v-if="qrCode" class="mt-4 flex flex-col items-center gap-2">
+        <img :src="qrCode" :alt="t('transfer.title')" class="size-56 rounded-md bg-white ring-1 ring-gray-200" />
+        <p class="w-full truncate text-center text-xs text-gray-500">{{ url }}</p>
+        <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
+      </div>
+    </AppCard>
+
+    <AppCard>
+      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
         <DocumentIcon class="size-5 text-gray-600" />
         {{ t('settings.fileActionsTitle') }}
       </h3>
@@ -468,21 +420,6 @@ function handleFileChange(e) {
       <template #cancel-label>{{ t('app.cancel') }}</template>
     </ConfirmModal>
 
-    <ConfirmModal v-model:open="importModalOpen" :title="t('settings.importConfirmTitle')" confirm-variant="primary"
-      :confirm-label="t('settings.fetchUrl')" @confirm="onImportConfirmed">
-      <template v-if="pendingImportData" #default>
-        <ul class="space-y-1">
-          <li><span class="font-medium">{{ t('settings.importConfirmName') }}:</span> {{
-            importPreview(pendingImportData).name }}</li>
-          <li><span class="font-medium">{{ t('settings.importConfirmTests') }}:</span> {{
-            importPreview(pendingImportData).testCount }}</li>
-          <li>
-            <span class="font-medium">{{ t('settings.importConfirmLastTest') }}:</span>
-            {{ importPreview(pendingImportData).lastTestDate || t('settings.importConfirmNoTests') }}
-          </li>
-        </ul>
-      </template>
-      <template #cancel-label>{{ t('app.cancel') }}</template>
-    </ConfirmModal>
+    <ImportConfirmModal v-model:open="importModalOpen" :data="pendingImportData" @confirm="onImportConfirmed" />
   </ViewContainer>
 </template>

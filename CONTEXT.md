@@ -31,3 +31,11 @@ _Avoid_: Cooper level number, category, band
 **Laps**:
 The Cooper test's input unit; multiplied by 320 m to give the distance used for scoring.
 _Avoid_: Coopers, metres (as input)
+
+**Backup**:
+The profile plus all Tests as a single payload — the unit that leaves the device to be restored later or on another device.
+_Avoid_: Export, save, snapshot, dump
+
+**Transfer**:
+Moving a Backup from one device to another so the receiving device ends up with the same profile and Tests.
+_Avoid_: Sync, pairing, share, login

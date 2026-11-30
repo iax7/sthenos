@@ -1,0 +1,87 @@
+// Backup transport: encode a Backup for a remote paste and fetch one back.
+// Base64 in transit is light obfuscation against indexing, not security.
+
+/**
+ * Encode a string to UTF-8 safe base64.
+ * @param {string} str - Plain text to encode
+ * @returns {string} Base64 encoded string
+ */
+export function encodeBackup(str) {
+  try {
+    const bytes = new TextEncoder().encode(str)
+    const binString = Array.from(bytes, (byte) => String.fromCodePoint(byte)).join('')
+    return btoa(binString)
+  } catch {
+    return btoa(str)
+  }
+}
+
+/**
+ * Decode a UTF-8 safe base64 string back to plain text.
+ * Throws when the input is not base64, so callers can fall back to plain text.
+ * @param {string} base64Str
+ * @returns {string}
+ */
+export function decodeBackup(base64Str) {
+  try {
+    const binString = atob(base64Str)
+    const bytes = Uint8Array.from(binString, (char) => char.charCodeAt(0))
+    return new TextDecoder().decode(bytes)
+  } catch {
+    return atob(base64Str)
+  }
+}
+
+/**
+ * Convert a paste page URL to its raw text form when the provider needs it.
+ * @param {string} rawUrl
+ * @returns {string}
+ */
+function toRawUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl)
+    if (/dpaste\.com$/i.test(url.hostname) && !url.pathname.endsWith('.txt')) {
+      const pasteId = url.pathname.split('/').filter(Boolean).pop()
+      return `https://dpaste.com/${pasteId}.txt`
+    }
+  } catch {
+    // not an absolute URL — let fetch fail on it
+  }
+  return rawUrl
+}
+
+/**
+ * Fetch a Backup and parse it, accepting base64 or plain JSON.
+ * @param {string} rawUrl
+ * @returns {Promise<{ok: true, data: Object} | {ok: false, error: string}>}
+ */
+export async function fetchBackup(rawUrl) {
+  let response
+  try {
+    response = await fetch(toRawUrl((rawUrl || '').trim()))
+  } catch {
+    return { ok: false, error: 'Network error' }
+  }
+  if (!response.ok) {
+    return { ok: false, error: `HTTP ${response.status}: ${response.statusText}` }
+  }
+
+  const text = await response.text()
+  let json = text
+  try {
+    json = decodeBackup(text.trim())
+  } catch {
+    // plain JSON, not base64
+  }
+
+  let data
+  try {
+    data = JSON.parse(json)
+  } catch {
+    return { ok: false, error: 'Invalid JSON' }
+  }
+  if (!data || typeof data !== 'object' || typeof data.name !== 'string') {
+    return { ok: false, error: 'Invalid profile structure' }
+  }
+  return { ok: true, data }
+}

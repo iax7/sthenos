@@ -23,6 +23,21 @@
     "dobTooOld": "La edad no puede ser mayor de 120 años.",
     "dobTooYoung": "La edad debe ser de al menos 11 años."
   },
+  "transfer": {
+    "title": "Transferir",
+    "description": "Envía este perfil a otro dispositivo: genera un código QR y escanéalo allí con la app Sthenos.",
+    "generateButton": "Generar QR",
+    "generating": "Generando...",
+    "qrFailed": "No se pudo generar el código QR",
+    "warning": "Cualquiera que escanee este código puede leer tus datos.",
+    "scanButton": "Escanear QR",
+    "scanHint": "¿Dispositivo nuevo? Transfiere un respaldo desde Ajustes con un archivo o URL.",
+    "scannerTitle": "Escanea el código QR",
+    "scannerHint": "Apunta la cámara al código que se muestra en el otro dispositivo.",
+    "scannerLoadError": "No se pudo cargar el lector de QR",
+    "cameraError": "No se pudo abrir la cámara. Revisa el permiso y vuelve a intentarlo.",
+    "invalidCode": "Ese código no es un código de transferencia de Sthenos"
+  },
   "nav": {
     "title": "Pruebas de Rendimiento",
     "home": "Inicio",
@@ -69,6 +84,7 @@
     "importConfirmTests": "Pruebas",
     "importConfirmLastTest": "Último test",
     "importConfirmNoTests": "Sin pruebas",
+    "importConfirmConfirm": "Importar",
     "exerciseVersions": "Versiones de Ejercicios",
     "exerciseVersionsDescription": "Multiplicadores de puntos para cada variación de ejercicio. Tu puntuación se calcula como: repeticiones × multiplicador.",
     "cooperMaxScore": "Puntaje Base",
