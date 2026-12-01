@@ -21,7 +21,7 @@ import { useToasts } from '@/composables/useToasts.js'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { generateLLMPrompt } from '@/services/promptGenerator.js'
-import { encodeBackup, fetchBackup } from '@/services/backup.js'
+import { encodeBackup, fetchBackup, hashBackup } from '@/services/backup.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import AppCard from '@/components/ui/AppCard.vue'
@@ -51,12 +51,17 @@ const {
   saveLastImportUrl,
   getLastImportUrl,
   clearLastImportUrl,
+  saveImportCache,
+  getImportCache,
   importProfile,
   loadProfile,
   clearProfile,
 } = store
 const { profile, tests } = storeToRefs(store)
 const { pushToast } = useToasts()
+
+// A pasted backup expires after 365 days; stop reusing it a month before.
+const PASTE_TTL_MS = 300 * 24 * 60 * 60 * 1000
 
 const hasTests = computed(() => tests.value && tests.value.length > 0)
 
@@ -140,12 +145,12 @@ function onClearConfirmed() {
 
 /**
  * Upload profile backup to online paste service.
+ * @param {string} [json] backup payload, defaults to the current one
  * @returns {Promise<string|null>} paste URL, or null when the upload failed
  */
-async function backupOnline() {
+async function backupOnline(json = exportProfile()) {
   try {
     uploading.value = true
-    const json = exportProfile()
 
     const encodedContent = encodeBackup(json)
 
@@ -177,6 +182,7 @@ async function backupOnline() {
     url.value = pasteUrl
     try {
       saveLastImportUrl(pasteUrl)
+      saveImportCache(pasteUrl, await hashBackup(json))
     } catch {
       // ignore
     }
@@ -192,12 +198,20 @@ async function backupOnline() {
 
 /**
  * Upload a fresh Backup and render its address as a QR code for a Transfer.
+ * Reuses the last upload while the payload is unchanged and the paste is recent.
  */
 async function generateTransferQr() {
   generatingQr.value = true
   try {
-    const pasteUrl = await backupOnline()
+    const json = exportProfile()
+    const hash = await hashBackup(json)
+    const cache = getImportCache()
+    const cached = hash && cache?.hash === hash && Date.now() - (cache.at || 0) < PASTE_TTL_MS
+
+    const pasteUrl = cached ? cache.url : await backupOnline(json)
     if (!pasteUrl) return
+
+    url.value = pasteUrl
     const { renderSVG } = await import('uqr')
     qrCode.value = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderSVG(pasteUrl))}`
   } catch {

@@ -208,6 +208,17 @@ describe('useProfileStore', () => {
     expect(store.getLastImportUrl()).toBeNull()
   })
 
+  it('caches the upload URL with its payload hash', () => {
+    store.saveImportCache('https://dpaste.com/ABC123', 'sha-of-payload')
+    expect(store.getImportCache()).toMatchObject({
+      url: 'https://dpaste.com/ABC123',
+      hash: 'sha-of-payload',
+    })
+
+    store.clearLastImportUrl()
+    expect(store.getImportCache()).toBeNull()
+  })
+
   it('saveProfile trims name and email', () => {
     const saved = store.saveProfile({
       ...createBaseProfile(),

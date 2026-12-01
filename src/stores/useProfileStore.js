@@ -30,6 +30,7 @@ import { defineStore } from 'pinia'
 const PROFILE_STORAGE_KEY = 'user_profile_v1'
 const TESTS_STORAGE_KEY = 'user_tests_v1'
 const URL_STORAGE_KEY = 'profile_import_url'
+const CACHE_STORAGE_KEY = 'profile_import_cache_v1'
 const VALID_GENDERS = ['M', 'F']
 
 /**
@@ -234,8 +235,7 @@ export const useProfileStore = defineStore('userStore', () => {
     // Check if incoming data is older than current
     const currentUpdatedAt = profile.value?.updatedAt || null
     const incomingUpdatedAt = data.updatedAt || null
-    const isOlder =
-      currentUpdatedAt && incomingUpdatedAt && incomingUpdatedAt < currentUpdatedAt
+    const isOlder = currentUpdatedAt && incomingUpdatedAt && incomingUpdatedAt < currentUpdatedAt
 
     const importedTests = Array.isArray(data.tests)
       ? data.tests.map((t) => ({
@@ -291,7 +291,27 @@ export const useProfileStore = defineStore('userStore', () => {
   function clearLastImportUrl() {
     if (typeof window !== 'undefined') {
       localStorage.removeItem(URL_STORAGE_KEY)
+      localStorage.removeItem(CACHE_STORAGE_KEY)
     }
+  }
+
+  /**
+   * Remember which Backup URL belongs to which payload, so an unchanged
+   * profile can be shared again without uploading it twice.
+   * @param {string} url
+   * @param {string|null} hash
+   */
+  function saveImportCache(url, hash) {
+    if (typeof window === 'undefined' || !url) return
+    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({ url, hash, at: Date.now() }))
+  }
+
+  /**
+   * @returns {{url: string, hash: string|null, at: number}|null}
+   */
+  function getImportCache() {
+    const cache = readJSON(CACHE_STORAGE_KEY)
+    return cache && typeof cache === 'object' && typeof cache.url === 'string' ? cache : null
   }
 
   return {
@@ -312,6 +332,8 @@ export const useProfileStore = defineStore('userStore', () => {
     saveLastImportUrl,
     getLastImportUrl,
     clearLastImportUrl,
+    saveImportCache,
+    getImportCache,
   }
 })
 

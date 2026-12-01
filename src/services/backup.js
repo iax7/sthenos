@@ -51,6 +51,18 @@ function toRawUrl(rawUrl) {
 }
 
 /**
+ * SHA-256 of a Backup payload, used to skip re-uploading unchanged data.
+ * Returns null outside a secure context, where crypto.subtle is unavailable.
+ * @param {string} json
+ * @returns {Promise<string|null>}
+ */
+export async function hashBackup(json) {
+  if (!globalThis.crypto?.subtle) return null
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(json))
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/**
  * Fetch a Backup and parse it, accepting base64 or plain JSON.
  * @param {string} rawUrl
  * @returns {Promise<{ok: true, data: Object} | {ok: false, error: string}>}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { decodeBackup, encodeBackup, fetchBackup } from '@/services/backup'
+import { decodeBackup, encodeBackup, fetchBackup, hashBackup } from '@/services/backup'
 
 const backup = { name: 'Taylor', gender: 'F', dob: '1994-03-15', tests: [] }
 
@@ -18,6 +18,15 @@ describe('backup encoding', () => {
   it('round-trips non-latin1 text through base64', () => {
     const text = JSON.stringify({ name: 'Ñandú', note: 'fuerza' })
     expect(decodeBackup(encodeBackup(text))).toBe(text)
+  })
+})
+
+describe('hashBackup', () => {
+  it('is stable for the same payload and follows data changes', async () => {
+    const first = await hashBackup(JSON.stringify(backup))
+    expect(first).toMatch(/^[0-9a-f]{64}$/)
+    expect(await hashBackup(JSON.stringify(backup))).toBe(first)
+    expect(await hashBackup(JSON.stringify({ ...backup, name: 'Other' }))).not.toBe(first)
   })
 })
 
