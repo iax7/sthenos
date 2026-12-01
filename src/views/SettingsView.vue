@@ -18,6 +18,7 @@ import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
+import { useTheme } from '@/composables/useTheme.js'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { generateLLMPrompt } from '@/services/promptGenerator.js'
@@ -40,6 +41,7 @@ import {
   QrCodeIcon,
   TrashIcon,
   SparklesIcon,
+  MoonIcon,
 } from '@heroicons/vue/24/outline'
 
 const router = useRouter()
@@ -59,6 +61,13 @@ const {
 } = store
 const { profile, tests } = storeToRefs(store)
 const { pushToast } = useToasts()
+const { theme, setTheme } = useTheme()
+
+const themeOptions = [
+  { value: 'system', labelKey: 'settings.themeSystem' },
+  { value: 'light', labelKey: 'settings.themeLight' },
+  { value: 'dark', labelKey: 'settings.themeDark' },
+]
 
 // A pasted backup expires after 365 days; stop reusing it a month before.
 const PASTE_TTL_MS = 300 * 24 * 60 * 60 * 1000
@@ -356,10 +365,11 @@ function handleFileChange(e) {
           <Transition enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
             enter-from-class="opacity-0 scale-95">
             <div v-if="qrCode" class="flex flex-col items-center gap-2 pt-4">
+              <!-- QR codes must stay dark-on-white to remain scannable in the dark theme. -->
               <img :src="qrCode" :alt="t('transfer.title')"
-                class="w-72 max-w-full rounded-md bg-surface ring-1 ring-line" />
+                class="w-72 max-w-full rounded-md bg-white ring-1 ring-line" />
               <p class="w-full truncate text-center text-xs text-ink-subtle">{{ url }}</p>
-              <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
+              <p class="text-xs font-medium text-warning">{{ t('transfer.warning') }}</p>
             </div>
           </Transition>
         </div>
@@ -372,7 +382,7 @@ function handleFileChange(e) {
         {{ t('settings.backupTitle') }}
       </h3>
       <p class="text-sm text-ink-muted">{{ t('settings.description') }}</p>
-      <p class="text-sm text-amber-600 mt-2 font-medium">{{ t('settings.expirationWarning') }}</p>
+      <p class="text-sm text-warning mt-2 font-medium">{{ t('settings.expirationWarning') }}</p>
 
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile" @click.prevent="backupOnline()">
@@ -396,7 +406,7 @@ function handleFileChange(e) {
       <div class="relative">
         <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-10" />
         <button v-if="url" type="button"
-          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-blue-700 transition-colors"
+          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
           @click="copyUrl" :title="t('settings.copyUrl')">
           <ClipboardDocumentIcon class="size-5" />
         </button>
@@ -446,8 +456,28 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard class="border-red-400">
-      <h3 class="mb-2 text-xl font-semibold text-red-600">
+    <AppCard>
+      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+        <MoonIcon class="size-5 text-ink-muted" />
+        {{ t('settings.themeTitle') }}
+      </h3>
+      <p class="text-sm text-ink-muted">{{ t('settings.themeDescription') }}</p>
+      <div role="group" :aria-label="t('settings.themeTitle')"
+        class="mt-3 inline-flex rounded-lg bg-surface-subtle p-1">
+        <button v-for="option in themeOptions" :key="option.value" type="button"
+          :aria-pressed="theme === option.value"
+          class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors"
+          :class="theme === option.value
+            ? 'bg-surface text-ink-strong shadow-sm'
+            : 'text-ink-muted hover:text-ink'"
+          @click="setTheme(option.value)">
+          {{ t(option.labelKey) }}
+        </button>
+      </div>
+    </AppCard>
+
+    <AppCard class="border-danger-line-strong">
+      <h3 class="mb-2 text-xl font-semibold text-danger">
         {{ t('settings.dangerZoneTitle') }}
       </h3>
       <p class="text-sm text-ink-muted">{{ t('settings.clearDataDescription') }}</p>

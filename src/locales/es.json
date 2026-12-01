@@ -94,6 +94,11 @@
     "llmPromptButton": "Copiar Prompt",
     "llmPromptCopied": "Prompt copiado al portapapeles",
     "llmPromptNoData": "Agrega al menos una prueba para generar el prompt",
+    "themeTitle": "Apariencia",
+    "themeDescription": "Elige cómo se ve Sthenos en este dispositivo.",
+    "themeSystem": "Sistema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
     "dangerZoneTitle": "Zona de Peligro",
     "clearDataDescription": "Elimina permanentemente todos los datos locales de perfil y pruebas. Esta acción no se puede deshacer.",
     "clearDataButton": "Borrar todos los datos"

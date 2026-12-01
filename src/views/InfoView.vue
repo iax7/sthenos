@@ -66,9 +66,9 @@ function goBack() {
           </h4>
           <div class="space-y-0">
             <div v-for="version in exercise.versions" :key="version.value"
-              class="flex items-center justify-between py-2 px-2 hover:bg-indigo-50 border-b border-line last:border-b-0 transition-colors">
+              class="flex items-center justify-between py-2 px-2 hover:bg-info-soft border-b border-line last:border-b-0 transition-colors">
               <span class="text-xs text-ink font-medium">{{ t(version.labelKey) }}</span>
-              <span class="font-bold text-indigo-600 text-xs tabular-nums">
+              <span class="font-bold text-info text-xs tabular-nums">
                 {{ Math.round(version.multiplier * 100) }}%
               </span>
             </div>
@@ -80,18 +80,18 @@ function goBack() {
           <h4 class="mb-2.5 font-semibold text-ink text-sm border-b border-line-strong pb-2">
             {{ t('exercise.editor.cooperTest') }}
           </h4>
-          <p class="mb-3 text-xs text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-md border border-indigo-100">
+          <p class="mb-3 text-xs text-info-ink bg-info-soft px-3 py-1.5 rounded-md border border-info-line">
             {{ t('settings.cooperMaxScore') }}: <span class="font-bold">{{ COOPER_MAX_SCORE }} pts</span>
           </p>
           <div class="space-y-0">
             <div v-for="level in cooperLevels" :key="level.level"
-              class="flex items-center justify-between py-2 px-2 hover:bg-indigo-50 border-b border-line last:border-b-0 transition-colors">
+              class="flex items-center justify-between py-2 px-2 hover:bg-info-soft border-b border-line last:border-b-0 transition-colors">
               <div class="flex items-center gap-2">
                 <CooperLevelDot :level="level.level" :size="16" />
                 <span class="text-xs text-ink font-medium">{{ t(level.labelKey) }}</span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="font-bold text-indigo-600 text-xs tabular-nums">
+                <span class="font-bold text-info text-xs tabular-nums">
                   {{ Math.round(level.multiplier * 100) }}%
                 </span>
                 <span

@@ -39,3 +39,7 @@ _Avoid_: Export, save, snapshot, dump
 **Transfer**:
 Moving a Backup from one device to another so the receiving device ends up with the same profile and Tests.
 _Avoid_: Sync, pairing, share, login
+
+**Theme**:
+How the interface looks on this device: light, dark, or following the operating system. Stored per device, never part of a Backup.
+_Avoid_: Skin, appearance mode, color scheme (as a setting name)

@@ -20,6 +20,7 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
   - Profile and tests persist under **separate** keys (`user_profile_v1`, `user_tests_v1`), deliberately independent to ease a future Supabase migration. `profile_import_url` remembers the last remote import URL.
 - **Composables** (`src/composables/`):
   - `useToasts.js`: Ephemeral toast notification system (`useToasts`, `toastError`).
+  - `useTheme.js`: Theme preference (`light` / `dark` / `system`) in the `user_theme_v1` key. Applies `.dark` on `<html>`, syncs `color-scheme` and the `theme-color` meta tag. Kept out of the profile store on purpose so it never travels inside a Backup.
 - **Views** (`src/views/`):
   - `HomeView.vue`: Dashboard — summary, chart, last test overview.
   - `TestsView.vue`: Full test history table with delete support.
@@ -68,7 +69,7 @@ pnpm test:e2e:headed  # Playwright in headed mode
 Node version is pinned via `mise.toml` (Node 24). Package manager is pnpm.
 
 **Unit tests** live in `src/tests/` (jsdom, setup in `src/tests/setup.js`); `tests/e2e/**` is excluded from Vitest.
-**E2E tests** live in `tests/e2e/` (Playwright), run against two projects: `chromium` and `mobile` (Pixel 5). The dev server starts automatically.
+**E2E tests** live in `tests/e2e/` (Playwright), run against two projects: `chromium` and `mobile` (Pixel 5). The dev server starts automatically. `visual.spec.js` holds screenshot baselines for both themes (desktop only); regenerate them with `--update-snapshots` only when a visual change is intended.
 
 Run a single test file or a single test:
 
@@ -95,6 +96,8 @@ pnpm playwright test tests/e2e/chart.spec.js --project=chromium
 // Each exercise (except cooper): { reps: Number, version: String }
 // cooper: Number (laps; `toMeters` converts at 320 m per lap)
 // `getReps` also tolerates a bare number per exercise, for backward compatibility.
+
+// localStorage key: "user_theme_v1" — 'light' | 'dark' | 'system' (per device, never in a Backup)
 ```
 
 ## Patterns & Conventions
@@ -113,6 +116,7 @@ pnpm playwright test tests/e2e/chart.spec.js --project=chromium
 - **Toasts:** `import { useToasts } from '@/composables/useToasts.js'` → `pushToast('message', 'success' | 'error')`.
 - **i18n:** Auto-detects browser language (English/Spanish fallback). `$t('key')` in templates; `const { t } = useI18n()` in `<script setup>`. Translations: `src/locales/en.json`, `src/locales/es.json`.
 - **Tailwind CSS:** Inline utility classes; minimal use of `@apply`.
+- **Theming:** Never write `bg-gray-*` / `text-gray-*` / `border-gray-*` / `bg-white`. Use the semantic tokens from `src/assets/main.css` (`page`, `surface*`, `line*`, `ink*`, `tooltip*`, and the `danger` / `success` / `warning` / `info` families); their dark values are defined once in `html.dark`. Use `dark:` variants only for one-off hues that have no token (e.g. `text-blue-600 dark:text-blue-400`). Canvas colors cannot read classes — use the `--chart-*` variables through `chartPalette()` from `src/services/chartColors.js`.
 - **Mutations:** Go through store actions; never assign to store state from a component.
 - **Icons:** Use `@heroicons/vue/24/outline` (e.g., `import { ArrowLeftIcon } from '@heroicons/vue/24/outline'`).
 - **Build-time globals:** `__BUILD_TIME__` and `__COMMIT_SHA__` are injected by `vite.config.js` (the latter from `git rev-parse`, falling back to `'unknown'`).
@@ -128,6 +132,7 @@ pnpm playwright test tests/e2e/chart.spec.js --project=chromium
 ## Key Files
 
 - `src/stores/useProfileStore.js`: Single source of truth
+- `src/assets/main.css`: Theme tokens (light + `html.dark`) and `--chart-*` variables
 - `src/services/exercises.js`: Scoring entry point (`getTestScore`)
 - `src/router/index.js`: All routes and navigation guard
 - `src/locales/en.json` + `es.json`: i18n strings

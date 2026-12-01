@@ -36,14 +36,14 @@ const improvementTheme = computed(() => {
   if (v == null) return { tileClass: 'border-line-strong', valueClass: '', sign: null }
   if (v > 0)
     return {
-      tileClass: 'border-green-400 bg-green-50',
-      valueClass: 'text-green-700',
+      tileClass: 'border-success-line-strong bg-success-soft',
+      valueClass: 'text-success',
       sign: ArrowUpIcon,
     }
   if (v < 0)
     return {
-      tileClass: 'border-red-400 bg-red-50',
-      valueClass: 'text-red-600',
+      tileClass: 'border-danger-line-strong bg-danger-soft',
+      valueClass: 'text-danger',
       sign: ArrowDownIcon,
     }
   return { tileClass: 'border-line-strong', valueClass: 'text-ink-soft', sign: MinusIcon }
@@ -52,9 +52,9 @@ const improvementTheme = computed(() => {
 const cooperTheme = computed(() => {
   const l = cooperLevel.value
   if (!l) return { tileClass: 'border-line-strong', valueClass: 'text-ink-soft' }
-  if (l <= 2) return { tileClass: 'border-red-300 bg-red-50', valueClass: 'text-red-600' }
+  if (l <= 2) return { tileClass: 'border-danger-line bg-danger-soft', valueClass: 'text-danger' }
   if (l === 3) return { tileClass: 'border-line-strong', valueClass: 'text-ink-soft' }
-  return { tileClass: 'border-green-400 bg-green-50', valueClass: 'text-green-700' }
+  return { tileClass: 'border-success-line-strong bg-success-soft', valueClass: 'text-success' }
 })
 </script>
 

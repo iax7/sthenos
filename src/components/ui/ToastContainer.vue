@@ -23,8 +23,8 @@ const { toasts, removeToast } = useToasts()
         :key="t.id"
         :class="[
           'pointer-events-auto px-4 py-3 rounded-md shadow-md border text-sm font-medium bg-surface text-ink flex items-center gap-3',
-          t.variant === 'success' ? 'border-green-300 bg-green-50 text-green-800' : '',
-          t.variant === 'error' ? 'border-red-300 bg-red-50 text-red-800' : '',
+          t.variant === 'success' ? 'border-success-line bg-success-soft text-success-ink' : '',
+          t.variant === 'error' ? 'border-danger-line bg-danger-soft text-danger-ink' : '',
         ]"
       >
         <span class="grow">{{ t.message }}</span>

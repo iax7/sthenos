@@ -111,7 +111,7 @@ function onImportConfirmed() {
   <ViewContainer class="max-w-md">
     <div class="mb-6">
       <div class="flex items-center gap-3">
-        <UserCircleIcon class="size-8 text-blue-600" />
+        <UserCircleIcon class="size-8 text-blue-600 dark:text-blue-400" />
         <h1 class="text-3xl font-bold text-ink-strong">{{ t('profile.title') }}</h1>
       </div>
     </div>
@@ -163,7 +163,7 @@ function onImportConfirmed() {
             {{ t('profile.dob') }}
           </label>
           <BaseInput v-model="dob" type="date" class="w-full" />
-          <p v-if="dobError" class="mt-1 text-sm text-red-600">{{ dobError }}</p>
+          <p v-if="dobError" class="mt-1 text-sm text-danger">{{ dobError }}</p>
         </div>
 
         <!-- Actions -->

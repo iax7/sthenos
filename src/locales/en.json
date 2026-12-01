@@ -94,6 +94,11 @@
     "llmPromptButton": "Copy Prompt",
     "llmPromptCopied": "Prompt copied to clipboard",
     "llmPromptNoData": "Add at least one test to generate a prompt",
+    "themeTitle": "Appearance",
+    "themeDescription": "Choose how Sthenos looks on this device.",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
     "dangerZoneTitle": "Danger Zone",
     "clearDataDescription": "Permanently delete all local profile and test data. This action cannot be undone.",
     "clearDataButton": "Clear all data"

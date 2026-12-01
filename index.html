@@ -34,6 +34,15 @@
 
   <meta name="theme-color" content="#0f172a">
   <meta name="background-color" content="#ffffff">
+  <!-- Apply the stored theme before first paint to avoid a flash of the wrong palette. -->
+  <script>
+    try {
+      var theme = localStorage.getItem('user_theme_v1');
+      var dark = theme === 'dark' || ((!theme || theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0b1120' : '#f3f4f6');
+    } catch (e) {}
+  </script>
 </head>
 
 <body>

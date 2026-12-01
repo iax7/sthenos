@@ -149,8 +149,8 @@ function save() {
           {{ t('exercise.editor.date') }}
         </label>
         <BaseInput v-model="date" type="date" required class="w-full"
-          :class="{ 'ring-2 ring-red-400': dateConflict }" />
-        <p v-if="dateConflict" class="mt-1 text-sm text-red-500">{{ t('exercise.editor.duplicateDate') }}</p>
+          :class="{ 'ring-2 ring-danger-line-strong': dateConflict }" />
+        <p v-if="dateConflict" class="mt-1 text-sm text-danger-bright">{{ t('exercise.editor.duplicateDate') }}</p>
       </div>
 
       <!-- Cooper Test -->

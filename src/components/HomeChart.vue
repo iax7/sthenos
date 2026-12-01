@@ -23,10 +23,20 @@ import {
 } from '@/services/exerciseCollectionService.js'
 import { EXERCISES, getExerciseType } from '@/services/exercises.js'
 import { useProfileStore } from '@/stores/useProfileStore.js'
-import { getGradientColors } from '@/services/chartColors.js'
+import { getGradientColors, chartPalette } from '@/services/chartColors.js'
+import { useTheme } from '@/composables/useTheme.js'
 
 const store = useProfileStore()
 const { tests, profile } = storeToRefs(store)
+
+const { resolvedTheme } = useTheme()
+
+// Re-read the CSS chart tokens whenever the theme flips. `useTheme` applies the
+// class synchronously, so the values are already updated here.
+const palette = computed(() => {
+  resolvedTheme.value
+  return chartPalette()
+})
 
 const CHART_METRICS = computed(() => [
   ...EXERCISES,
@@ -36,23 +46,21 @@ const CHART_METRICS = computed(() => [
 const crosshairPlugin = {
   id: 'crosshair',
   afterDraw: (chart) => {
-    if (chart.tooltip?._active?.length) {
-      const ctx = chart.ctx
-      const activePoint = chart.tooltip._active[0]
-      const x = activePoint.element.x
-      const topY = chart.scales.y.top
-      const bottomY = chart.scales.y.bottom
+    const color = chart.options.plugins?.crosshair?.color
+    if (!color || !chart.tooltip?._active?.length) return
 
-      ctx.save()
-      ctx.beginPath()
-      ctx.moveTo(x, topY)
-      ctx.lineTo(x, bottomY)
-      ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgba(107, 114, 128, 0.4)'
-      ctx.setLineDash([5, 5])
-      ctx.stroke()
-      ctx.restore()
-    }
+    const ctx = chart.ctx
+    const x = chart.tooltip._active[0].element.x
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(x, chart.scales.y.top)
+    ctx.lineTo(x, chart.scales.y.bottom)
+    ctx.lineWidth = 1
+    ctx.strokeStyle = color
+    ctx.setLineDash([5, 5])
+    ctx.stroke()
+    ctx.restore()
   },
 }
 
@@ -62,6 +70,8 @@ const yearDividerPlugin = {
   afterDraw: (chart) => {
     const yearBoundaries = chart.options.plugins?.yearDivider?.boundaries
     if (!yearBoundaries?.length) return
+    const labelColor = chart.options.plugins.yearDivider.labelColor
+    const lineColor = chart.options.plugins.yearDivider.lineColor
 
     const ctx = chart.ctx
     const xScale = chart.scales.x
@@ -78,12 +88,12 @@ const yearDividerPlugin = {
       ctx.moveTo(x, yScale.top)
       ctx.lineTo(x, yScale.bottom)
       ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgba(139, 92, 246, 0.35)'
+      ctx.strokeStyle = lineColor
       ctx.setLineDash([3, 3])
       ctx.stroke()
 
       // Draw year label
-      ctx.fillStyle = 'rgba(124, 58, 237, 0.5)'
+      ctx.fillStyle = labelColor
       ctx.font = 'bold 12px sans-serif'
       ctx.textAlign = 'left'
       ctx.fillText(year, x + 4, yScale.bottom - 6)
@@ -195,7 +205,7 @@ const chartData = computed(() => {
       pointRadius: 8,
       pointHoverRadius: 9,
       pointBackgroundColor: pointColor,
-      pointBorderColor: '#fff',
+      pointBorderColor: palette.value.pointBorder,
       pointBorderWidth: 2,
       datalabels: {
         anchor: 'end',
@@ -217,7 +227,7 @@ const chartData = computed(() => {
       label: `${t('dashboard.chart.movingAverage') || '3-point trend'}`,
       data: calculateMovingAverage(values, 3),
       order: 3,
-      borderColor: '#4b5563',
+      borderColor: palette.value.trend,
       backgroundColor: 'transparent',
       fill: false,
       tension: 0.4,
@@ -229,7 +239,7 @@ const chartData = computed(() => {
       datalabels: {
         anchor: 'end',
         align: 'end',
-        color: '#4b5563',
+        color: palette.value.trend,
         font: { weight: 'medium', size: 11 },
         formatter: (value) => (value != null ? value.toFixed(1) : ''),
         display: true,
@@ -269,7 +279,7 @@ const chartOptions = computed(() => {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        backgroundColor: palette.value.tooltip,
         padding: 12,
         cornerRadius: 8,
         titleFont: { size: 13, weight: 'bold' },
@@ -309,29 +319,34 @@ const chartOptions = computed(() => {
       },
       yearDivider: {
         boundaries: yearBoundaries.value,
+        labelColor: palette.value.year,
+        lineColor: palette.value.yearLine,
+      },
+      crosshair: {
+        color: palette.value.crosshair,
       },
     },
     scales: {
       y: {
         beginAtZero: false,
         grid: {
-          color: 'rgba(209, 213, 219, 0.2)',
+          color: palette.value.grid,
           lineWidth: 1,
         },
         ticks: {
           callback: (value) => (Number.isInteger(value) ? value : ''),
           stepSize: 1,
-          color: '#6b7280',
+          color: palette.value.axis,
           font: { size: 11 },
         },
       },
       x: {
         grid: {
           display: true,
-          color: 'rgba(209, 213, 219, 0.15)',
+          color: palette.value.gridX,
         },
         ticks: {
-          color: '#6b7280',
+          color: palette.value.axis,
           font: { size: 11 },
         },
       },
@@ -353,7 +368,7 @@ const chartOptions = computed(() => {
           :class="[
             'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
             selectedMetric === m.key
-              ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300'
+              ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300 dark:ring-blue-700'
               : 'border border-line text-ink-muted hover:bg-surface-muted',
           ]"
         >
@@ -382,7 +397,7 @@ const chartOptions = computed(() => {
           :class="[
             'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
             showMovingAverage
-              ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300'
+              ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300 dark:ring-blue-700'
               : 'border border-line text-ink-muted hover:bg-surface-muted',
           ]"
         >

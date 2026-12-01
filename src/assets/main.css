@@ -1,9 +1,15 @@
 @import 'tailwindcss';
 
 /*
- * Semantic color tokens. Values are the exact Tailwind v4 palette entries they
- * replace, so this layer is visually identical to the old literal classes.
- * Phase 2 (dark mode) overrides these same variables under `.dark`.
+ * Manual theme toggle: `dark:` utilities follow the `.dark` class on <html>
+ * instead of only the OS preference.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic color tokens. Light values are the exact Tailwind v4 palette
+ * entries they replace, so the light theme is unchanged by this layer.
+ * `html.dark` below overrides the same variables for the dark theme.
  */
 @theme {
   /* Surfaces */
@@ -27,9 +33,109 @@
   --color-ink-subtle: oklch(55.1% 0.027 264.364); /* gray-500 */
   --color-ink-faint: oklch(70.7% 0.022 261.325); /* gray-400 */
 
-  /* Inverted surface (tooltips), flips with the theme in phase 2 */
+  /* Inverted surface (tooltips) */
   --color-tooltip: oklch(27.8% 0.033 256.848); /* gray-800 */
   --color-tooltip-ink: oklch(96.7% 0.003 264.542); /* gray-100 */
+
+  /* Status tints: the light backgrounds and matching text that break on dark */
+  --color-danger: oklch(57.7% 0.245 27.325); /* red-600 */
+  --color-danger-bright: oklch(63.7% 0.237 25.331); /* red-500 */
+  --color-danger-soft: oklch(97.1% 0.013 17.38); /* red-50 */
+  --color-danger-soft-strong: oklch(93.6% 0.032 17.717); /* red-100 */
+  --color-danger-line: oklch(80.8% 0.114 19.571); /* red-300 */
+  --color-danger-line-strong: oklch(70.4% 0.191 22.216); /* red-400 */
+  --color-danger-ink: oklch(44.4% 0.177 26.899); /* red-800 */
+
+  --color-success: oklch(52.7% 0.154 150.069); /* green-700 */
+  --color-success-bright: oklch(62.7% 0.194 149.214); /* green-600 */
+  --color-success-soft: oklch(98.2% 0.018 155.826); /* green-50 */
+  --color-success-line: oklch(87.1% 0.15 154.449); /* green-300 */
+  --color-success-line-strong: oklch(79.2% 0.209 151.711); /* green-400 */
+  --color-success-ink: oklch(44.8% 0.119 151.328); /* green-800 */
+
+  --color-warning: oklch(66.6% 0.179 58.318); /* amber-600 */
+
+  --color-info: oklch(51.1% 0.262 276.966); /* indigo-600 */
+  --color-info-soft: oklch(96.2% 0.018 272.314); /* indigo-50 */
+  --color-info-line: oklch(93% 0.034 272.788); /* indigo-100 */
+  --color-info-ink: oklch(39.8% 0.195 277.366); /* indigo-800 */
+}
+
+:root {
+  color-scheme: light;
+
+  /*
+   * Chart palette. Canvas cannot read CSS classes, so these live here and are
+   * read with getComputedStyle. Authored as hex/rgba so the value handed to
+   * Chart.js is exactly the color above.
+   */
+  --chart-axis: #6b7280;
+  --chart-grid: #d1d5db33;
+  --chart-grid-x: #d1d5db26;
+  --chart-tooltip: #000000cc;
+  --chart-point-border: #ffffff;
+  --chart-trend: #4b5563;
+  --chart-crosshair: #6b728066;
+  --chart-year: #7c3aed80;
+  --chart-year-line: #8b5cf659;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* Slate-based ramp; `page` matches the PWA theme color. */
+  --color-page: #0b1120;
+  --color-surface: #151f32;
+  --color-surface-muted: #1b2739;
+  --color-surface-subtle: #223047;
+  --color-surface-strong: #2b3a52;
+  --color-surface-hover: #374a66;
+
+  --color-line-faint: #1f2b3d;
+  --color-line: #2b3a52;
+  --color-line-strong: #3d4f6b;
+
+  --color-ink-strong: #f1f5f9;
+  --color-ink: #e2e8f0;
+  --color-ink-soft: #cbd5e1;
+  --color-ink-muted: #a3b1c4;
+  --color-ink-subtle: #8b9bb1;
+  --color-ink-faint: #6f819a;
+
+  --color-tooltip: #e2e8f0;
+  --color-tooltip-ink: #0b1120;
+
+  --color-danger: #f87171;
+  --color-danger-bright: #f87171;
+  --color-danger-soft: #450a0a;
+  --color-danger-soft-strong: #7f1d1d;
+  --color-danger-line: #7f1d1d;
+  --color-danger-line-strong: #b91c1c;
+  --color-danger-ink: #fca5a5;
+
+  --color-success: #4ade80;
+  --color-success-bright: #4ade80;
+  --color-success-soft: #052e16;
+  --color-success-line: #14532d;
+  --color-success-line-strong: #166534;
+  --color-success-ink: #86efac;
+
+  --color-warning: #fbbf24;
+
+  --color-info: #a5b4fc;
+  --color-info-soft: #1e1b4b;
+  --color-info-line: #312e81;
+  --color-info-ink: #c7d2fe;
+
+  --chart-axis: #94a3b8;
+  --chart-grid: #47556966;
+  --chart-grid-x: #47556940;
+  --chart-tooltip: #334155ee;
+  --chart-point-border: #151f32;
+  --chart-trend: #94a3b8;
+  --chart-crosshair: #94a3b880;
+  --chart-year: #c4b5fdcc;
+  --chart-year-line: #c4b5fd59;
 }
 
 @layer base {
@@ -41,5 +147,3 @@
     @apply text-2xl font-semibold;
   }
 }
-
-@layer components {}

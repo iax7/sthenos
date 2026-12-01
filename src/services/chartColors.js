@@ -6,6 +6,35 @@ export const GRADIENT_COLORS = {
 }
 
 /**
+ * Theme-dependent chart colors. Canvas cannot inherit CSS classes, so the
+ * values live as custom properties in main.css and are read back here.
+ * Authored as hex/rgba, so what Chart.js receives is exactly that color.
+ */
+export const CHART_TOKENS = {
+  axis: '--chart-axis',
+  grid: '--chart-grid',
+  gridX: '--chart-grid-x',
+  tooltip: '--chart-tooltip',
+  pointBorder: '--chart-point-border',
+  trend: '--chart-trend',
+  crosshair: '--chart-crosshair',
+  year: '--chart-year',
+  yearLine: '--chart-year-line',
+}
+
+function readToken(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+/**
+ * @param {(name: string) => string} [read] token reader, injectable for tests
+ * @returns {Record<keyof typeof CHART_TOKENS, string>}
+ */
+export function chartPalette(read = readToken) {
+  return Object.fromEntries(Object.entries(CHART_TOKENS).map(([key, token]) => [key, read(token)]))
+}
+
+/**
  * Returns gradient colors based on percentage change
  * Green for positive trends (>5%), blue for slight positive, red for negative
  * @param {number|null} pct - Percentage change from first to last

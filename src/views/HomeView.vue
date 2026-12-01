@@ -84,20 +84,20 @@ const lastTest = computed(() => {
         <div class="flex items-center gap-3">
           <div class="flex flex-col items-end">
             <span class="text-xs uppercase tracking-wide text-ink-faint">⭐️ Score</span>
-            <span class="text-2xl font-bold text-blue-600"
+            <span class="text-2xl font-bold text-blue-600 dark:text-blue-400"
               >{{ lastTest.score }} <span class="text-sm font-medium text-blue-400">pts</span></span
             >
             <span
               v-if="lastTest.scoreDiff !== null"
               class="text-xs font-medium"
-              :class="lastTest.scoreDiff >= 0 ? 'text-green-600' : 'text-red-500'"
+              :class="lastTest.scoreDiff >= 0 ? 'text-success-bright' : 'text-danger-bright'"
             >
               {{ lastTest.scoreDiff >= 0 ? '+' : '' }}{{ lastTest.scoreDiff }} pts
             </span>
           </div>
           <button
             @click="editLastTest"
-            class="rounded-lg border border-line p-2.5 text-blue-400 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+            class="rounded-lg border border-line p-2.5 text-blue-400 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:border-blue-800 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-colors"
             :aria-label="t('exercise.edit')"
           >
             <PencilIcon class="size-5" />

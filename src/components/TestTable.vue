@@ -83,7 +83,7 @@ const groupedByYear = computed(() => {
           </div>
 
           <!-- Score -->
-          <div class="flex items-baseline gap-1 font-bold text-blue-600 text-xl tabular-nums shrink-0">
+          <div class="flex items-baseline gap-1 font-bold text-blue-600 dark:text-blue-400 text-xl tabular-nums shrink-0">
             {{ item.data._score }}<span class="text-sm font-medium text-blue-400 ml-0.5">pts</span>
           </div>
 
@@ -91,11 +91,11 @@ const groupedByYear = computed(() => {
 
           <!-- Actions -->
           <div class="flex items-center gap-1 shrink-0" @click.stop>
-            <BaseButton variant="icon" class="text-blue-400 hover:text-blue-600 hover:bg-blue-50 hover:border-blue-300"
+            <BaseButton variant="icon" class="text-blue-400 hover:text-blue-600 hover:bg-blue-50 hover:border-blue-300 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 dark:hover:border-blue-800"
               :aria-label="t('dashboard.table.actions.edit')" @click="$emit('edit', item.data._idx)">
               <PencilIcon class="size-5" />
             </BaseButton>
-            <BaseButton variant="icon" class="text-red-400 hover:text-red-600 hover:bg-red-50 hover:border-red-300"
+            <BaseButton variant="icon" class="text-red-400 hover:text-danger hover:bg-danger-soft hover:border-danger-line"
               :aria-label="t('dashboard.table.actions.delete')"
               @click="$emit('delete', { idx: item.data._idx, score: item.data._score, date: item.data.date, parts: item.data._parts })">
               <TrashIcon class="size-5" />
