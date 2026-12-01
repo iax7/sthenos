@@ -13,7 +13,7 @@ export default defineConfig([
   globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**', '**/public/**']),
 
   {
-    files: ['src/tests/**/*.{js,mjs,jsx}'],
+    files: ['src/tests/**/*.{js,mjs,jsx}', 'playwright.config.js'],
     languageOptions: {
       globals: {
         ...globals.node,
@@ -26,6 +26,7 @@ export default defineConfig([
       globals: {
         ...globals.browser,
         __BUILD_TIME__: 'readonly',
+        __COMMIT_SHA__: 'readonly',
       },
     },
   },

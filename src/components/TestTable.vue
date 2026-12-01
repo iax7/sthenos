@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia';
 import { useI18n } from "vue-i18n";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import { useProfileStore } from "@/stores/useProfileStore.js";
-import { PlusIcon, PencilIcon, TrashIcon, EyeIcon, ChevronRightIcon } from "@heroicons/vue/24/outline";
+import { PlusIcon, PencilIcon, TrashIcon, ChevronRightIcon } from "@heroicons/vue/24/outline";
 import { getTestScore } from "@/services/exercises.js";
 
 const props = defineProps({

@@ -4,15 +4,13 @@ test.describe('Chart Rendering', () => {
   test('should render chart with 2 exercises and correct stats', async ({ page }) => {
     await page.goto('/')
 
-    // No profile yet -> the router guard redirects to /profile
-    const nameInput = page.locator('input[type="text"]').first()
-    if (await nameInput.isVisible().catch(() => false)) {
-      await nameInput.fill('Test Athlete')
-      await page.locator('label', { has: page.locator('input[value="M"]') }).click()
-      await page.fill('input[type="date"]', '1994-05-15')
-      await page.click('button:has-text("Save")')
-      await expect(page).toHaveURL(/#\/?$/)
-    }
+    // Fresh context: the router guard always redirects to /profile.
+    // fill() waits for the lazy ProfileView chunk, isVisible() would not.
+    await page.fill('input[type="text"]', 'Test Athlete')
+    await page.locator('label', { has: page.locator('input[value="M"]') }).click()
+    await page.fill('input[type="date"]', '1994-05-15')
+    await page.click('button:has-text("Save")')
+    await expect(page).toHaveURL(/#\/?$/)
 
     const today = new Date().toISOString().split('T')[0]
     const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0]

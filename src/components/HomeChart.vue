@@ -247,7 +247,6 @@ const chartData = computed(() => {
 
 const chartOptions = computed(() => {
   if (!stats.value) return {}
-  const [baseColor] = getGradientColors(stats.value.pct)
   return {
     responsive: true,
     maintainAspectRatio: false,
