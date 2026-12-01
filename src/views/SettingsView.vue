@@ -342,10 +342,19 @@ function handleFileChange(e) {
           {{ generatingQr ? t('transfer.generating') : t('transfer.generateButton') }}
         </BaseButton>
       </div>
-      <div v-if="qrCode" class="mt-4 flex flex-col items-center gap-2">
-        <img :src="qrCode" :alt="t('transfer.title')" class="size-56 rounded-md bg-white ring-1 ring-gray-200" />
-        <p class="w-full truncate text-center text-xs text-gray-500">{{ url }}</p>
-        <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
+      <div class="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
+        :class="qrCode ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
+        <div class="overflow-hidden">
+          <Transition enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
+            enter-from-class="opacity-0 scale-95">
+            <div v-if="qrCode" class="flex flex-col items-center gap-2 pt-4">
+              <img :src="qrCode" :alt="t('transfer.title')"
+                class="size-56 rounded-md bg-white ring-1 ring-gray-200" />
+              <p class="w-full truncate text-center text-xs text-gray-500">{{ url }}</p>
+              <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
+            </div>
+          </Transition>
+        </div>
       </div>
     </AppCard>
 
