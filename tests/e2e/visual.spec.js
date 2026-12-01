@@ -62,7 +62,11 @@ for (const theme of ['light', 'dark']) {
     test('settings', async ({ page }) => {
       await page.goto('/#/settings')
       await expect(page.locator('h2')).toBeVisible()
-      await expect(page).toHaveScreenshot(`settings-${theme}.png`, { fullPage: true })
+      // Build time and commit sha change between runs: never compare them.
+      await expect(page).toHaveScreenshot(`settings-${theme}.png`, {
+        fullPage: true,
+        mask: [page.getByTestId('app-version')],
+      })
     })
   })
 }

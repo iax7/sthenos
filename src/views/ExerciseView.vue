@@ -207,9 +207,9 @@ const exercisesScore = computed(() => {
             {{ t('exercise.editor.cooperTest') }}
           </h2>
           <div class="text-right">
-            <p class="text-lg font-mono font-semibold text-blue-600 dark:text-blue-400">
+            <p class="text-lg font-mono font-semibold text-accent-text">
               {{ calculateCooperPoints(exerciseData.cooper.laps, exerciseData.cooper.level) }}<span
-                class="text-sm font-medium text-blue-400 ml-0.5">pts</span>
+                class="text-sm font-medium text-accent-muted ml-0.5">pts</span>
             </p>
           </div>
         </div>
@@ -220,7 +220,7 @@ const exercisesScore = computed(() => {
                 <p class="text-3xl font-bold text-ink-faint">{{ exerciseData.cooper.laps }} <span class="text-lg">{{
                   t('cooper.laps') }}</span></p>
                 <div class="w-px h-6 bg-line-strong self-center"></div>
-                <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">{{ exerciseData.cooper.km }} km</p>
+                <p class="text-3xl font-bold text-accent-text">{{ exerciseData.cooper.km }} km</p>
               </div>
               <div :hidden="exerciseData.cooper.laps <= 0">
                 <span class="rounded-lg px-4 py-2 text-sm font-bold uppercase tracking-wide shadow whitespace-nowrap"
@@ -241,8 +241,8 @@ const exercisesScore = computed(() => {
           <h2 class="text-xl font-semibold text-ink-soft">
             {{ t('dashboard.table.title') }}
           </h2>
-          <p class="text-lg font-mono font-semibold text-blue-600 dark:text-blue-400">{{ exercisesScore }}<span
-              class="text-sm font-medium text-blue-400 ml-0.5">pts</span></p>
+          <p class="text-lg font-mono font-semibold text-accent-text">{{ exercisesScore }}<span
+              class="text-sm font-medium text-accent-muted ml-0.5">pts</span></p>
         </div>
         <div class="rounded-lg overflow-hidden divide-y divide-line-faint border border-line-faint">
           <div v-for="(key, idx) in Object.keys(exerciseData.exercises)" :key="idx"
@@ -263,9 +263,9 @@ const exercisesScore = computed(() => {
               </span>
             </div>
             <div class="w-px h-4 bg-surface-strong shrink-0"></div>
-            <span class="w-14 text-right text-sm font-mono font-bold text-blue-600 dark:text-blue-400 tabular-nums shrink-0">{{
+            <span class="w-14 text-right text-sm font-mono font-bold text-accent-text tabular-nums shrink-0">{{
               exerciseData.exercises[key].points
-              }}<span class="text-xs font-medium text-blue-400 ml-0.5">pts</span></span>
+              }}<span class="text-xs font-medium text-accent-muted ml-0.5">pts</span></span>
           </div>
         </div>
       </AppCard>

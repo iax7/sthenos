@@ -77,7 +77,7 @@ watchEffect((onCleanup) => {
       <p class="text-sm text-ink-subtle" v-if="profile">
         {{ genderLabel }}<template v-if="currentAge !== null"> · {{ t("profile.age") }}: {{ currentAge }}</template> ·
         <router-link to="/profile"
-          class="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline-offset-4 hover:underline cursor-pointer select-none">{{
+          class="text-sm text-accent-text hover:text-accent-strong underline-offset-4 hover:underline cursor-pointer select-none">{{
             t("profile.edit") }}</router-link>
       </p>
     </div>

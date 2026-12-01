@@ -19,10 +19,10 @@ const sizes = {
     base,
     sizes[props.variant === 'icon' ? 'icon' : 'default'],
     {
-      'bg-blue-600 text-white hover:bg-blue-700': props.variant === 'primary',
+      'bg-accent text-accent-ink hover:bg-accent-strong': props.variant === 'primary',
       'bg-surface-strong text-ink-soft hover:bg-surface-hover': props.variant === 'secondary',
       'bg-red-600 text-white hover:bg-red-700': props.variant === 'danger',
-      'text-ink-subtle hover:text-ink-soft focus:ring-2 focus:ring-blue-500': props.variant === 'icon',
+      'text-ink-subtle hover:text-ink-soft focus:ring-2 focus:ring-accent-focus': props.variant === 'icon',
     },
     props.class
   ]">

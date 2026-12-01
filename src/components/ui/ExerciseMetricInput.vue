@@ -53,7 +53,7 @@ watch(
       <div v-if="versions.length"
         class="inline-flex rounded-md border border-line-strong overflow-hidden bg-surface shadow-sm w-full md:flex-1">
         <button v-for="v in versions" :key="typeof v === 'string' ? v : v.value" type="button"
-          class="flex-1 px-1 md:px-2 py-2 text-xs font-medium transition border-r border-line-strong last:border-r-0 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
+          class="flex-1 px-1 md:px-2 py-2 text-xs font-medium transition border-r border-line-strong last:border-r-0 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-focus"
           :class="versionValue === (typeof v === 'string' ? v : v.value)
             ? (typeof v === 'string' ? v : v.value) === 'c' ? 'bg-emerald-600 text-white' : 'bg-orange-500 text-white'
             : hasSingleVersion ? 'bg-surface text-ink-soft' : 'bg-surface text-ink-soft hover:bg-surface-muted'"

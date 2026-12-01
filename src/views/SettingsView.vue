@@ -349,6 +349,26 @@ function handleFileChange(e) {
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+        <MoonIcon class="size-5 text-ink-muted" />
+        {{ t('settings.themeTitle') }}
+      </h3>
+      <p class="text-sm text-ink-muted">{{ t('settings.themeDescription') }}</p>
+      <div role="group" :aria-label="t('settings.themeTitle')"
+        class="mt-3 inline-flex rounded-lg bg-surface-subtle p-1">
+        <button v-for="option in themeOptions" :key="option.value" type="button"
+          :aria-pressed="theme === option.value"
+          class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors"
+          :class="theme === option.value
+            ? 'bg-surface dark:bg-surface-strong text-ink-strong shadow-sm'
+            : 'text-ink-muted hover:text-ink'"
+          @click="setTheme(option.value)">
+          {{ t(option.labelKey) }}
+        </button>
+      </div>
+    </AppCard>
+
+    <AppCard>
+      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
         <QrCodeIcon class="size-5 text-ink-muted" />
         {{ t('transfer.title') }}
       </h3>
@@ -406,7 +426,7 @@ function handleFileChange(e) {
       <div class="relative">
         <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-10" />
         <button v-if="url" type="button"
-          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-accent-strong transition-colors"
           @click="copyUrl" :title="t('settings.copyUrl')">
           <ClipboardDocumentIcon class="size-5" />
         </button>
@@ -453,26 +473,6 @@ function handleFileChange(e) {
           <ClipboardDocumentIcon class="size-5 mr-1" />
           {{ t('settings.llmPromptButton') }}
         </BaseButton>
-      </div>
-    </AppCard>
-
-    <AppCard>
-      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
-        <MoonIcon class="size-5 text-ink-muted" />
-        {{ t('settings.themeTitle') }}
-      </h3>
-      <p class="text-sm text-ink-muted">{{ t('settings.themeDescription') }}</p>
-      <div role="group" :aria-label="t('settings.themeTitle')"
-        class="mt-3 inline-flex rounded-lg bg-surface-subtle p-1">
-        <button v-for="option in themeOptions" :key="option.value" type="button"
-          :aria-pressed="theme === option.value"
-          class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors"
-          :class="theme === option.value
-            ? 'bg-surface text-ink-strong shadow-sm'
-            : 'text-ink-muted hover:text-ink'"
-          @click="setTheme(option.value)">
-          {{ t(option.labelKey) }}
-        </button>
       </div>
     </AppCard>
 

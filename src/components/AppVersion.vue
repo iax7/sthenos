@@ -11,7 +11,7 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString('sv-SE', {
 </script>
 
 <template>
-  <div class="text-center py-4 border-t border-line">
+  <div class="text-center py-4 border-t border-line" data-testid="app-version">
     <p class="text-xs text-ink-faint font-mono">
       v{{ buildTime }}
     </p>

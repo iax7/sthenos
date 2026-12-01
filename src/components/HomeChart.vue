@@ -368,7 +368,7 @@ const chartOptions = computed(() => {
           :class="[
             'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
             selectedMetric === m.key
-              ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300 dark:ring-blue-700'
+              ? 'bg-accent text-accent-ink shadow-sm ring-2 ring-accent-line'
               : 'border border-line text-ink-muted hover:bg-surface-muted',
           ]"
         >
@@ -397,7 +397,7 @@ const chartOptions = computed(() => {
           :class="[
             'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
             showMovingAverage
-              ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300 dark:ring-blue-700'
+              ? 'bg-accent text-accent-ink shadow-sm ring-2 ring-accent-line'
               : 'border border-line text-ink-muted hover:bg-surface-muted',
           ]"
         >

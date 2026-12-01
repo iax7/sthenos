@@ -37,6 +37,17 @@
   --color-tooltip: oklch(27.8% 0.033 256.848); /* gray-800 */
   --color-tooltip-ink: oklch(96.7% 0.003 264.542); /* gray-100 */
 
+  /* Accent: one place to try a palette. Solid, text, muted and tint roles stay separate. */
+  --color-accent: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --color-accent-strong: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --color-accent-text: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --color-accent-muted: oklch(70.7% 0.165 254.624); /* blue-400 */
+  --color-accent-soft: oklch(97% 0.014 254.604); /* blue-50 */
+  --color-accent-soft-strong: oklch(93.2% 0.032 255.585); /* blue-100 */
+  --color-accent-line: oklch(80.9% 0.105 251.813); /* blue-300 */
+  --color-accent-focus: oklch(62.3% 0.214 259.815); /* blue-500 */
+  --color-accent-ink: #fff; /* text on accent surfaces */
+
   /* Status tints: the light backgrounds and matching text that break on dark */
   --color-danger: oklch(57.7% 0.245 27.325); /* red-600 */
   --color-danger-bright: oklch(63.7% 0.237 25.331); /* red-500 */
@@ -83,7 +94,7 @@
 html.dark {
   color-scheme: dark;
 
-  /* Slate-based ramp; `page` matches the PWA theme color. */
+  /* Slate ramp; `page` matches the PWA theme color. */
   --color-page: #0b1120;
   --color-surface: #151f32;
   --color-surface-muted: #1b2739;
@@ -104,6 +115,17 @@ html.dark {
 
   --color-tooltip: #e2e8f0;
   --color-tooltip-ink: #0b1120;
+
+  /* Accent ramp, dark side. Swap these to try a palette. */
+  --color-accent: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --color-accent-strong: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --color-accent-text: oklch(70.7% 0.165 254.624); /* blue-400 */
+  --color-accent-muted: oklch(70.7% 0.165 254.624); /* blue-400 */
+  --color-accent-soft: oklch(28.2% 0.091 267.935 / 50%); /* blue-950/50 */
+  --color-accent-soft-strong: oklch(28.2% 0.091 267.935); /* blue-950 */
+  --color-accent-line: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --color-accent-focus: oklch(62.3% 0.214 259.815); /* blue-500 */
+  --color-accent-ink: #fff;
 
   --color-danger: #f87171;
   --color-danger-bright: #f87171;

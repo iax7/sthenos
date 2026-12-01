@@ -83,15 +83,15 @@ const groupedByYear = computed(() => {
           </div>
 
           <!-- Score -->
-          <div class="flex items-baseline gap-1 font-bold text-blue-600 dark:text-blue-400 text-xl tabular-nums shrink-0">
-            {{ item.data._score }}<span class="text-sm font-medium text-blue-400 ml-0.5">pts</span>
+          <div class="flex items-baseline gap-1 font-bold text-accent-text text-xl tabular-nums shrink-0">
+            {{ item.data._score }}<span class="text-sm font-medium text-accent-muted ml-0.5">pts</span>
           </div>
 
           <div class="w-px h-6 bg-surface-strong shrink-0"></div>
 
           <!-- Actions -->
           <div class="flex items-center gap-1 shrink-0" @click.stop>
-            <BaseButton variant="icon" class="text-blue-400 hover:text-blue-600 hover:bg-blue-50 hover:border-blue-300 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 dark:hover:border-blue-800"
+            <BaseButton variant="icon" class="text-accent-muted hover:text-accent-text hover:bg-accent-soft hover:border-accent-line"
               :aria-label="t('dashboard.table.actions.edit')" @click="$emit('edit', item.data._idx)">
               <PencilIcon class="size-5" />
             </BaseButton>
