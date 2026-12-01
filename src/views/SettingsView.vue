@@ -88,6 +88,14 @@ function refreshExportedAt() {
 watch(url, refreshExportedAt)
 refreshExportedAt()
 
+// updatedAt moves on every save and import, even when the data is identical,
+// so the cache fingerprint must ignore it or unchanged backups re-upload.
+function hashSource(json) {
+  const data = JSON.parse(json)
+  delete data.updatedAt
+  return JSON.stringify(data)
+}
+
 async function copyLLMPrompt() {
   if (!hasTests.value) {
     pushToast(t('settings.llmPromptNoData'), 'error')
@@ -194,7 +202,7 @@ async function backupOnline(json = exportProfile()) {
     url.value = pasteUrl
     try {
       saveLastImportUrl(pasteUrl)
-      saveImportCache(pasteUrl, await hashBackup(json))
+      saveImportCache(pasteUrl, await hashBackup(hashSource(json)))
     } catch {
       // ignore
     }
@@ -217,7 +225,7 @@ async function generateTransferQr() {
   generatingQr.value = true
   try {
     const json = exportProfile()
-    const hash = await hashBackup(json)
+    const hash = await hashBackup(hashSource(json))
     const cache = getImportCache()
     const cached = hash && cache?.hash === hash && Date.now() - (cache.at || 0) < PASTE_TTL_MS
 
@@ -367,7 +375,7 @@ function handleFileChange(e) {
       <p class="text-sm text-amber-600 mt-2 font-medium">{{ t('settings.expirationWarning') }}</p>
 
       <div class="mt-3 flex items-center">
-        <BaseButton :disabled="!hasProfile" @click.prevent="backupOnline">
+        <BaseButton :disabled="!hasProfile" @click.prevent="backupOnline()">
           <ArrowUpTrayIcon class="size-5 mr-1" />
           {{ uploading ? t('settings.uploading') : t('settings.backupButton') }}
         </BaseButton>

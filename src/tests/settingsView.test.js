@@ -1,0 +1,89 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { createI18n } from 'vue-i18n'
+import en from '@/locales/en.json'
+import { useProfileStore } from '@/stores/useProfileStore'
+import SettingsView from '@/views/SettingsView.vue'
+
+describe('SettingsView backup uploads', () => {
+  let pinia
+  let store
+  let uploads
+
+  beforeEach(() => {
+    vi.stubGlobal('__COMMIT_SHA__', 'test')
+    vi.stubGlobal('__BUILD_TIME__', new Date().toISOString())
+    pinia = createPinia()
+    setActivePinia(pinia)
+    store = useProfileStore()
+    store.saveProfile({ name: 'Athlete', gender: 'M', dob: '1990-01-01', email: '' })
+    store.appendTest({ date: '2025-01-01', cooper: 10 })
+
+    uploads = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, options) => {
+      const content = new URLSearchParams(options.body).get('content')
+      uploads.push(JSON.parse(Buffer.from(content, 'base64').toString('utf8')))
+      return {
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        text: async () => `https://dpaste.com/U${uploads.length}`,
+      }
+    })
+  })
+
+  async function mountView() {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { template: '<div />' } },
+        { path: '/settings', component: SettingsView },
+      ],
+    })
+    router.push('/settings')
+    await router.isReady()
+    const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
+    return mount(SettingsView, { global: { plugins: [pinia, router, i18n] } })
+  }
+
+  function findButton(wrapper, label) {
+    return wrapper.findAll('button').find((button) => button.text().includes(label))
+  }
+
+  it('uploads the profile from the send button, not the click event', async () => {
+    const wrapper = await mountView()
+    await findButton(wrapper, en.settings.backupButton).trigger('click')
+    await vi.waitFor(() => expect(wrapper.vm.uploading).toBe(false))
+
+    expect(uploads).toHaveLength(1)
+    expect(uploads[0]).toMatchObject({ name: 'Athlete', tests: [{ cooper: 10 }] })
+  })
+
+  it('reuses the paste when only updatedAt changed', async () => {
+    const wrapper = await mountView()
+    const qrButton = findButton(wrapper, en.transfer.generateButton)
+
+    await qrButton.trigger('click')
+    await vi.waitFor(() => expect(wrapper.vm.generatingQr).toBe(false))
+    store.profile.updatedAt = '2030-01-01T00:00:00.000Z'
+    await qrButton.trigger('click')
+    await vi.waitFor(() => expect(wrapper.vm.generatingQr).toBe(false))
+
+    expect(uploads).toHaveLength(1)
+  })
+
+  it('uploads again when the profile data changed', async () => {
+    const wrapper = await mountView()
+    const qrButton = findButton(wrapper, en.transfer.generateButton)
+
+    await qrButton.trigger('click')
+    await vi.waitFor(() => expect(wrapper.vm.generatingQr).toBe(false))
+    store.appendTest({ date: '2025-02-01', cooper: 12 })
+    await qrButton.trigger('click')
+    await vi.waitFor(() => expect(wrapper.vm.generatingQr).toBe(false))
+
+    expect(uploads).toHaveLength(2)
+  })
+})
