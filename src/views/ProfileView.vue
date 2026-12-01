@@ -111,6 +111,14 @@ function onImportConfirmed() {
       </div>
     </div>
 
+    <div v-if="!isEditing" class="mb-4">
+      <BaseButton v-if="canScan" class="w-full" type="button" @click="scanning = true">
+        <QrCodeIcon class="size-5 mr-1" />
+        {{ t('transfer.scanButton') }}
+      </BaseButton>
+      <p class="mt-2 text-xs text-center text-gray-500">{{ t('transfer.scanHint') }}</p>
+    </div>
+
     <AppCard>
       <form @submit.prevent="save" class="space-y-6">
         <!-- Name -->
@@ -164,14 +172,6 @@ function onImportConfirmed() {
         </div>
       </form>
     </AppCard>
-
-    <div class="mt-6 text-center">
-      <BaseButton v-if="canScan" variant="secondary" type="button" @click="scanning = true">
-        <QrCodeIcon class="size-5 mr-1" />
-        {{ t('transfer.scanButton') }}
-      </BaseButton>
-      <p class="mt-2 text-xs text-gray-500">{{ t('transfer.scanHint') }}</p>
-    </div>
 
     <QrScannerOverlay v-model:open="scanning" @detected="onScanned"
       @error="(message) => pushToast(message, 'error')" />

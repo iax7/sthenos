@@ -305,6 +305,25 @@ function handleFileChange(e) {
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+        <QrCodeIcon class="size-5 text-gray-600" />
+        {{ t('transfer.title') }}
+      </h3>
+      <p class="text-sm text-gray-600">{{ t('transfer.description') }}</p>
+      <div class="mt-3 flex items-center">
+        <BaseButton :disabled="!hasProfile || generatingQr" @click.prevent="generateTransferQr">
+          <QrCodeIcon class="size-5 mr-1" />
+          {{ generatingQr ? t('transfer.generating') : t('transfer.generateButton') }}
+        </BaseButton>
+      </div>
+      <div v-if="qrCode" class="mt-4 flex flex-col items-center gap-2">
+        <img :src="qrCode" :alt="t('transfer.title')" class="size-56 rounded-md bg-white ring-1 ring-gray-200" />
+        <p class="w-full truncate text-center text-xs text-gray-500">{{ url }}</p>
+        <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
+      </div>
+    </AppCard>
+
+    <AppCard>
+      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
         <CloudArrowUpIcon class="size-6 text-gray-600" />
         {{ t('settings.backupTitle') }}
       </h3>
@@ -343,25 +362,6 @@ function handleFileChange(e) {
           <ArrowDownTrayIcon class="size-5 mr-1" />
           {{ t('settings.fetchUrl') }}
         </BaseButton>
-      </div>
-    </AppCard>
-
-    <AppCard>
-      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
-        <QrCodeIcon class="size-5 text-gray-600" />
-        {{ t('transfer.title') }}
-      </h3>
-      <p class="text-sm text-gray-600">{{ t('transfer.description') }}</p>
-      <div class="mt-3 flex items-center">
-        <BaseButton :disabled="!hasProfile || generatingQr" @click.prevent="generateTransferQr">
-          <QrCodeIcon class="size-5 mr-1" />
-          {{ generatingQr ? t('transfer.generating') : t('transfer.generateButton') }}
-        </BaseButton>
-      </div>
-      <div v-if="qrCode" class="mt-4 flex flex-col items-center gap-2">
-        <img :src="qrCode" :alt="t('transfer.title')" class="size-56 rounded-md bg-white ring-1 ring-gray-200" />
-        <p class="w-full truncate text-center text-xs text-gray-500">{{ url }}</p>
-        <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
       </div>
     </AppCard>
 
