@@ -14,7 +14,7 @@ watch(
   (newLocale) => {
     document.documentElement.setAttribute('lang', newLocale)
   },
-  { immediate: true }
+  { immediate: true },
 )
 </script>
 

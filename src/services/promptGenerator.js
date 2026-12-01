@@ -138,7 +138,8 @@ function buildProgressionSummary(tests) {
       const deltaMeters = lastMeters - firstMeters
       longTerm = `First ${stats.first} laps (${firstMeters}m) → Last ${stats.last} laps (${lastMeters}m) (Δ${deltaMeters >= 0 ? '+' : ''}${deltaMeters}m)`
     } else {
-      const pctStr = stats.pct != null ? `, ${stats.pct >= 0 ? '+' : ''}${stats.pct.toFixed(1)}%` : ''
+      const pctStr =
+        stats.pct != null ? `, ${stats.pct >= 0 ? '+' : ''}${stats.pct.toFixed(1)}%` : ''
       longTerm = `First ${stats.first} → Last ${stats.last} (Δ${stats.delta >= 0 ? '+' : ''}${stats.delta}${pctStr})`
     }
 
@@ -191,7 +192,9 @@ function buildImprovementPotential(lastTest) {
     const maxLabel = `${VERSION_LABELS[ex.key]?.[maxVersion.value] || maxVersion.value} (${maxVersion.multiplier}x)`
     const atMax = version && version.multiplier === maxVersion.multiplier
 
-    lines.push(`- ${ex.label}: Current: ${currentLabel} | Max: ${maxLabel}${atMax ? '' : ' ← room to progress'}`)
+    lines.push(
+      `- ${ex.label}: Current: ${currentLabel} | Max: ${maxLabel}${atMax ? '' : ' ← room to progress'}`,
+    )
   }
 
   return lines.length > 0 ? lines.join('\n') : 'No data available.'

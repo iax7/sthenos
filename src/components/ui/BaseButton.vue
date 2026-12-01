@@ -15,17 +15,22 @@ const sizes = {
 </script>
 
 <template>
-  <button :type="props.type" :disabled="props.disabled" :class="[
-    base,
-    sizes[props.variant === 'icon' ? 'icon' : 'default'],
-    {
-      'bg-accent text-accent-ink hover:bg-accent-strong': props.variant === 'primary',
-      'bg-surface-strong text-ink-soft hover:bg-surface-hover': props.variant === 'secondary',
-      'bg-red-600 text-white hover:bg-red-700': props.variant === 'danger',
-      'text-ink-subtle hover:text-ink-soft focus:ring-2 focus:ring-accent-focus': props.variant === 'icon',
-    },
-    props.class
-  ]">
+  <button
+    :type="props.type"
+    :disabled="props.disabled"
+    :class="[
+      base,
+      sizes[props.variant === 'icon' ? 'icon' : 'default'],
+      {
+        'bg-accent text-accent-ink hover:bg-accent-strong': props.variant === 'primary',
+        'bg-surface-strong text-ink-soft hover:bg-surface-hover': props.variant === 'secondary',
+        'bg-red-600 text-white hover:bg-red-700': props.variant === 'danger',
+        'text-ink-subtle hover:text-ink-soft focus:ring-2 focus:ring-accent-focus':
+          props.variant === 'icon',
+      },
+      props.class,
+    ]"
+  >
     <slot />
   </button>
 </template>

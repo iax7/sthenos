@@ -353,15 +353,24 @@ function handleFileChange(e) {
         {{ t('settings.themeTitle') }}
       </h3>
       <p class="text-sm text-ink-muted">{{ t('settings.themeDescription') }}</p>
-      <div role="group" :aria-label="t('settings.themeTitle')"
-        class="mt-3 inline-flex rounded-lg bg-surface-subtle p-1">
-        <button v-for="option in themeOptions" :key="option.value" type="button"
+      <div
+        role="group"
+        :aria-label="t('settings.themeTitle')"
+        class="mt-3 inline-flex rounded-lg bg-surface-subtle p-1"
+      >
+        <button
+          v-for="option in themeOptions"
+          :key="option.value"
+          type="button"
           :aria-pressed="theme === option.value"
           class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors"
-          :class="theme === option.value
-            ? 'bg-surface dark:bg-surface-strong text-ink-strong shadow-sm'
-            : 'text-ink-muted hover:text-ink'"
-          @click="setTheme(option.value)">
+          :class="
+            theme === option.value
+              ? 'bg-surface dark:bg-surface-strong text-ink-strong shadow-sm'
+              : 'text-ink-muted hover:text-ink'
+          "
+          @click="setTheme(option.value)"
+        >
           {{ t(option.labelKey) }}
         </button>
       </div>
@@ -379,15 +388,22 @@ function handleFileChange(e) {
           {{ generatingQr ? t('transfer.generating') : t('transfer.generateButton') }}
         </BaseButton>
       </div>
-      <div class="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
-        :class="qrCode ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'">
+      <div
+        class="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
+        :class="qrCode ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+      >
         <div class="overflow-hidden">
-          <Transition enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
-            enter-from-class="opacity-0 scale-95">
+          <Transition
+            enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
+            enter-from-class="opacity-0 scale-95"
+          >
             <div v-if="qrCode" class="flex flex-col items-center gap-2 pt-4">
               <!-- QR codes must stay dark-on-white to remain scannable in the dark theme. -->
-              <img :src="qrCode" :alt="t('transfer.title')"
-                class="w-72 max-w-full rounded-md bg-white ring-1 ring-line" />
+              <img
+                :src="qrCode"
+                :alt="t('transfer.title')"
+                class="w-72 max-w-full rounded-md bg-white ring-1 ring-line"
+              />
               <p class="w-full truncate text-center text-xs text-ink-subtle">{{ url }}</p>
               <p class="text-xs font-medium text-warning">{{ t('transfer.warning') }}</p>
             </div>
@@ -425,9 +441,13 @@ function handleFileChange(e) {
       </div>
       <div class="relative">
         <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-10" />
-        <button v-if="url" type="button"
+        <button
+          v-if="url"
+          type="button"
           class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-accent-strong transition-colors"
-          @click="copyUrl" :title="t('settings.copyUrl')">
+          @click="copyUrl"
+          :title="t('settings.copyUrl')"
+        >
           <ClipboardDocumentIcon class="size-5" />
         </button>
       </div>
@@ -460,7 +480,14 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <input hidden ref="fileInput" type="file" accept="application/json" class="hidden" @change="handleFileChange" />
+    <input
+      hidden
+      ref="fileInput"
+      type="file"
+      accept="application/json"
+      class="hidden"
+      @change="handleFileChange"
+    />
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
@@ -491,12 +518,21 @@ function handleFileChange(e) {
 
     <AppVersion />
 
-    <ConfirmModal v-model:open="clearModalOpen" :title="t('nav.clearConfirm')"
-      :message="t('settings.clearDataDescription')" confirm-variant="danger"
-      :confirm-label="t('settings.clearDataButton')" @confirm="onClearConfirmed">
+    <ConfirmModal
+      v-model:open="clearModalOpen"
+      :title="t('nav.clearConfirm')"
+      :message="t('settings.clearDataDescription')"
+      confirm-variant="danger"
+      :confirm-label="t('settings.clearDataButton')"
+      @confirm="onClearConfirmed"
+    >
       <template #cancel-label>{{ t('app.cancel') }}</template>
     </ConfirmModal>
 
-    <ImportConfirmModal v-model:open="importModalOpen" :data="pendingImportData" @confirm="onImportConfirmed" />
+    <ImportConfirmModal
+      v-model:open="importModalOpen"
+      :data="pendingImportData"
+      @confirm="onImportConfirmed"
+    />
   </ViewContainer>
 </template>

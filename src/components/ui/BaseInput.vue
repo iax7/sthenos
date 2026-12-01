@@ -15,7 +15,14 @@ function onInput(e) {
 }
 </script>
 <template>
-  <input :type="props.type" :value="props.modelValue" :placeholder="props.placeholder" :disabled="props.disabled"
-    :min="props.min" :required="props.required" @input="onInput"
-    class="px-3 py-2 rounded-md border border-line-strong bg-surface focus:outline-none focus:ring-2 focus:ring-accent-focus focus:border-accent-focus disabled:opacity-50 disabled:cursor-not-allowed w-full" />
+  <input
+    :type="props.type"
+    :value="props.modelValue"
+    :placeholder="props.placeholder"
+    :disabled="props.disabled"
+    :min="props.min"
+    :required="props.required"
+    @input="onInput"
+    class="px-3 py-2 rounded-md border border-line-strong bg-surface focus:outline-none focus:ring-2 focus:ring-accent-focus focus:border-accent-focus disabled:opacity-50 disabled:cursor-not-allowed w-full"
+  />
 </template>

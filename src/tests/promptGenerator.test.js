@@ -237,8 +237,12 @@ describe('generateLLMPrompt', () => {
     ]
     const prompt = generateLLMPrompt(profile, tests, 'en')
     expect(prompt).toContain('Improvement Potential')
-    expect(prompt).toContain('Pull Ups: Current: Negative (0.7x) | Max: Complete (1x) ← room to progress')
-    expect(prompt).toContain('Burpees: Current: No flex (0.7x) | Max: Complete (1x) ← room to progress')
+    expect(prompt).toContain(
+      'Pull Ups: Current: Negative (0.7x) | Max: Complete (1x) ← room to progress',
+    )
+    expect(prompt).toContain(
+      'Burpees: Current: No flex (0.7x) | Max: Complete (1x) ← room to progress',
+    )
   })
 
   it('shows no room to progress when already at max version', () => {

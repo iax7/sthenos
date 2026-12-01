@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps({
   level: { type: Number, default: null }, // 1-5 from evaluateCooper
   size: { type: Number, default: 20 },
-  showText: { type: Boolean, default: false }
+  showText: { type: Boolean, default: false },
 })
 
 const { t } = useI18n()
@@ -19,22 +19,44 @@ const cooperLevels = {
 }
 
 const meta = computed(() => {
-  return cooperLevels[props.level] || { color: '#6b7280', labelKey: 'cooper.na', shortKey: 'cooper.na' };
-});
+  return (
+    cooperLevels[props.level] || { color: '#6b7280', labelKey: 'cooper.na', shortKey: 'cooper.na' }
+  )
+})
 const radius = computed(() => props.size / 2)
 </script>
 
 <template>
   <div class="relative inline-flex items-center group">
-    <svg :width="props.size" :height="props.size" :viewBox="`0 0 ${props.size} ${props.size}`" class="cursor-help">
-      <circle :cx="radius" :cy="radius" :r="radius - 1" :fill="meta.color" stroke="white" stroke-width="1" />
-      <text v-if="props.showText" :x="radius" :y="radius + 3" text-anchor="middle" font-size="9" :fill="meta.textColor"
-        font-weight="900">
+    <svg
+      :width="props.size"
+      :height="props.size"
+      :viewBox="`0 0 ${props.size} ${props.size}`"
+      class="cursor-help"
+    >
+      <circle
+        :cx="radius"
+        :cy="radius"
+        :r="radius - 1"
+        :fill="meta.color"
+        stroke="white"
+        stroke-width="1"
+      />
+      <text
+        v-if="props.showText"
+        :x="radius"
+        :y="radius + 3"
+        text-anchor="middle"
+        font-size="9"
+        :fill="meta.textColor"
+        font-weight="900"
+      >
         {{ t(meta.shortKey) }}
       </text>
     </svg>
     <div
-      class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-tooltip px-2 py-1 font-medium text-tooltip-ink opacity-0 group-hover:opacity-100 transition">
+      class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-tooltip px-2 py-1 font-medium text-tooltip-ink opacity-0 group-hover:opacity-100 transition"
+    >
       {{ t(meta.labelKey) }}
     </div>
   </div>

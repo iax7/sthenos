@@ -53,11 +53,25 @@ function confirmDelete() {
         {{ t('app.back') }}
       </BaseButton>
     </div>
-    <TestTable :tests="tests" @view="onViewTest" @edit="onEditTest" @delete="onDeleteTest" @new="newEntry" />
+    <TestTable
+      :tests="tests"
+      @view="onViewTest"
+      @edit="onEditTest"
+      @delete="onDeleteTest"
+      @new="newEntry"
+    />
 
-    <ConfirmModal v-model:open="deleteModalOpen" :title="t('dashboard.deleteConfirm')"
-      :message="pendingDelete ? `${pendingDelete.parts.month}${pendingDelete.parts.day ? ' ' + pendingDelete.parts.day : ''}, ${pendingDelete.parts.year} · ${pendingDelete.score} pts` : ''"
-      :confirm-label="t('app.delete')" @confirm="confirmDelete">
+    <ConfirmModal
+      v-model:open="deleteModalOpen"
+      :title="t('dashboard.deleteConfirm')"
+      :message="
+        pendingDelete
+          ? `${pendingDelete.parts.month}${pendingDelete.parts.day ? ' ' + pendingDelete.parts.day : ''}, ${pendingDelete.parts.year} · ${pendingDelete.score} pts`
+          : ''
+      "
+      :confirm-label="t('app.delete')"
+      @confirm="confirmDelete"
+    >
       <template #cancel-label>{{ t('app.cancel') }}</template>
     </ConfirmModal>
   </ViewContainer>

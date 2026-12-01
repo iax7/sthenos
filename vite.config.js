@@ -69,7 +69,13 @@ export default defineConfig({
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __COMMIT_SHA__: JSON.stringify(
-      (() => { try { return execSync('git rev-parse --short=8 HEAD').toString().trim() } catch { return 'unknown' } })()
+      (() => {
+        try {
+          return execSync('git rev-parse --short=8 HEAD').toString().trim()
+        } catch {
+          return 'unknown'
+        }
+      })(),
     ),
-  }
+  },
 })

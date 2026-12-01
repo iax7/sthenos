@@ -75,17 +75,19 @@ const lastTest = computed(() => {
             t('dashboard.lastTest')
           }}</span>
           <span class="text-base font-semibold text-ink-soft flex items-center">
-            {{ lastTest.year }} <span class="capitalize ml-1">{{ lastTest.month }}</span
-            ><span v-if="lastTest.day" class="ml-1 text-sm font-normal text-ink-faint">{{
-              lastTest.day
-            }}</span>
+            {{ lastTest.year }} <span class="capitalize ml-1">{{ lastTest.month }}</span><span
+              v-if="lastTest.day"
+              class="ml-1 text-sm font-normal text-ink-faint"
+              >{{ lastTest.day }}</span
+            >
           </span>
         </div>
         <div class="flex items-center gap-3">
           <div class="flex flex-col items-end">
             <span class="text-xs uppercase tracking-wide text-ink-faint">⭐️ Score</span>
             <span class="text-2xl font-bold text-accent-text"
-              >{{ lastTest.score }} <span class="text-sm font-medium text-accent-muted">pts</span></span
+              >{{ lastTest.score }}
+              <span class="text-sm font-medium text-accent-muted">pts</span></span
             >
             <span
               v-if="lastTest.scoreDiff !== null"

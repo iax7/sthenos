@@ -24,7 +24,11 @@ const routes = [
     component: () => import('@/views/InfoView.vue'),
     meta: { noProfile: true },
   },
-  { path: '/exercise/new', name: 'exercise-new', component: () => import('@/views/ExerciseEdit.vue') },
+  {
+    path: '/exercise/new',
+    name: 'exercise-new',
+    component: () => import('@/views/ExerciseEdit.vue'),
+  },
   {
     path: '/exercise/:index/edit',
     name: 'exercise-edit',

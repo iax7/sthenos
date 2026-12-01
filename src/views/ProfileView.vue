@@ -56,7 +56,11 @@ const dobError = computed(() => {
 })
 
 const canSave = computed(
-  () => name.value.trim() && (gender.value === 'M' || gender.value === 'F') && dob.value && !dobError.value,
+  () =>
+    name.value.trim() &&
+    (gender.value === 'M' || gender.value === 'F') &&
+    dob.value &&
+    !dobError.value,
 )
 
 function save() {
@@ -131,7 +135,12 @@ function onImportConfirmed() {
           <label class="block text-sm font-medium text-ink-soft mb-2">
             {{ t('profile.name') }}
           </label>
-          <BaseInput v-model="name" :placeholder="t('profile.namePlaceholder')" required class="w-full" />
+          <BaseInput
+            v-model="name"
+            :placeholder="t('profile.namePlaceholder')"
+            required
+            class="w-full"
+          />
         </div>
 
         <!-- Gender -->
@@ -143,14 +152,16 @@ function onImportConfirmed() {
             <label class="flex-1 cursor-pointer">
               <input type="radio" class="peer sr-only" value="M" v-model="gender" required />
               <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium transition-all text-ink-muted hover:text-ink-strong peer-checked:bg-surface dark:peer-checked:bg-surface-strong peer-checked:text-ink-strong peer-checked:shadow-sm">
+                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium transition-all text-ink-muted hover:text-ink-strong peer-checked:bg-surface dark:peer-checked:bg-surface-strong peer-checked:text-ink-strong peer-checked:shadow-sm"
+              >
                 {{ t('profile.male') }}
               </span>
             </label>
             <label class="flex-1 cursor-pointer">
               <input type="radio" class="peer sr-only" value="F" v-model="gender" required />
               <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium transition-all text-ink-muted hover:text-ink-strong peer-checked:bg-surface dark:peer-checked:bg-surface-strong peer-checked:text-ink-strong peer-checked:shadow-sm">
+                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium transition-all text-ink-muted hover:text-ink-strong peer-checked:bg-surface dark:peer-checked:bg-surface-strong peer-checked:text-ink-strong peer-checked:shadow-sm"
+              >
                 {{ t('profile.female') }}
               </span>
             </label>
@@ -178,9 +189,16 @@ function onImportConfirmed() {
       </form>
     </AppCard>
 
-    <QrScannerOverlay v-model:open="scanning" @detected="onScanned"
-      @error="(message) => pushToast(message, 'error')" />
+    <QrScannerOverlay
+      v-model:open="scanning"
+      @detected="onScanned"
+      @error="(message) => pushToast(message, 'error')"
+    />
 
-    <ImportConfirmModal v-model:open="importModalOpen" :data="pendingImport" @confirm="onImportConfirmed" />
+    <ImportConfirmModal
+      v-model:open="importModalOpen"
+      :data="pendingImport"
+      @confirm="onImportConfirmed"
+    />
   </ViewContainer>
 </template>
