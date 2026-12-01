@@ -85,6 +85,7 @@
     "importConfirmLastTest": "Last test",
     "importConfirmNoTests": "No tests",
     "importConfirmConfirm": "Import",
+    "exportedAt": "Exported: {date}",
     "exerciseVersions": "Exercise Versions",
     "exerciseVersionsDescription": "Point multipliers for each exercise variation. Your score is calculated as: reps × multiplier.",
     "cooperMaxScore": "Base Score",

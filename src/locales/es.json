@@ -85,6 +85,7 @@
     "importConfirmLastTest": "Último test",
     "importConfirmNoTests": "Sin pruebas",
     "importConfirmConfirm": "Importar",
+    "exportedAt": "Exportado: {date}",
     "exerciseVersions": "Versiones de Ejercicios",
     "exerciseVersionsDescription": "Multiplicadores de puntos para cada variación de ejercicio. Tu puntuación se calcula como: repeticiones × multiplicador.",
     "cooperMaxScore": "Puntaje Base",

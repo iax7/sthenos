@@ -20,7 +20,7 @@ const { pushToast } = useToasts()
 const router = useRouter()
 const store = useProfileStore()
 const { profile } = storeToRefs(store)
-const { saveProfile, importProfile } = store
+const { saveProfile, importProfile, saveLastImportUrl } = store
 
 // Reactive state
 const name = ref('')
@@ -31,6 +31,7 @@ const isEditing = ref(false)
 const canScan = canScanQr()
 const scanning = ref(false)
 const pendingImport = ref(null)
+const pendingImportUrl = ref(null)
 const importModalOpen = ref(false)
 
 // Initialize from store
@@ -85,18 +86,22 @@ async function onScanned(text) {
     return
   }
   pendingImport.value = result.data
+  pendingImportUrl.value = url
   importModalOpen.value = true
 }
 
 function onImportConfirmed() {
   const data = pendingImport.value
+  const source = pendingImportUrl.value
   pendingImport.value = null
+  pendingImportUrl.value = null
   if (!data) return
   const result = importProfile(data)
   if (!result.ok) {
     pushToast(result.error || t('nav.importFailed'), 'error')
     return
   }
+  if (source) saveLastImportUrl(source)
   pushToast(t('nav.profileImported'), 'success')
   router.push('/')
 }

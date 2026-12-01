@@ -14,7 +14,7 @@
  *
  * DO NOT remove base64 encoding from online backups - it's intentional privacy protection.
  */
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
@@ -75,6 +75,18 @@ const generatingQr = ref(false)
 
 const url = ref(getLastImportUrl() || '')
 const uploading = ref(false)
+
+// When the URL in the field is the paste of the current data, we know when it was exported.
+const exportedAt = ref(null)
+
+function refreshExportedAt() {
+  const cache = getImportCache()
+  const current = (url.value || '').trim()
+  exportedAt.value = cache && cache.url === current ? cache.at : null
+}
+
+watch(url, refreshExportedAt)
+refreshExportedAt()
 
 async function copyLLMPrompt() {
   if (!hasTests.value) {
@@ -186,6 +198,7 @@ async function backupOnline(json = exportProfile()) {
     } catch {
       // ignore
     }
+    refreshExportedAt()
     pushToast(t('settings.uploadSuccess'), 'success')
     return pasteUrl
   } catch (err) {
@@ -371,6 +384,9 @@ function handleFileChange(e) {
           <ClipboardDocumentIcon class="size-5" />
         </button>
       </div>
+      <p v-if="exportedAt" class="-mt-2 text-xs text-gray-500">
+        {{ t('settings.exportedAt', { date: new Date(exportedAt).toLocaleString(locale) }) }}
+      </p>
       <div class="flex gap-2">
         <BaseButton @click.prevent="fetchFromUrl">
           <ArrowDownTrayIcon class="size-5 mr-1" />
