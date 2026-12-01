@@ -31,7 +31,7 @@ function onConfirm() {
         <div class="absolute inset-0 bg-black/40" @click="onCancel" />
 
         <!-- Panel -->
-        <div class="relative z-10 w-full max-w-sm rounded-xl bg-white shadow-xl ring-1 ring-gray-900/10 p-6">
+        <div class="relative z-10 w-full max-w-sm rounded-xl bg-surface shadow-xl ring-1 ring-ink-strong/10 p-6">
           <div class="flex items-start gap-4">
             <!-- Danger icon -->
             <div v-if="confirmVariant === 'danger'"
@@ -51,16 +51,16 @@ function onConfirm() {
               </svg>
             </div>
             <div>
-              <h3 class="text-base font-semibold text-gray-900">{{ title }}</h3>
-              <p v-if="!$slots.default && message" class="mt-1 text-sm text-gray-600">{{ message }}</p>
-              <div v-if="$slots.default" class="mt-1 text-sm text-gray-600">
+              <h3 class="text-base font-semibold text-ink-strong">{{ title }}</h3>
+              <p v-if="!$slots.default && message" class="mt-1 text-sm text-ink-muted">{{ message }}</p>
+              <div v-if="$slots.default" class="mt-1 text-sm text-ink-muted">
                 <slot />
               </div>
             </div>
           </div>
           <div class="mt-6 flex justify-end gap-3">
             <button type="button"
-              class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors focus:outline-none shadow-md"
+              class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium bg-surface-strong text-ink-soft hover:bg-surface-hover transition-colors focus:outline-none shadow-md"
               @click="onCancel">
               <slot name="cancel-label">Cancel</slot>
             </button>

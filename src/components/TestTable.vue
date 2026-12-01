@@ -58,26 +58,26 @@ const groupedByYear = computed(() => {
       </BaseButton>
     </div>
 
-    <div class="bg-white rounded-lg shadow-lg overflow-hidden divide-y divide-gray-100">
-      <div v-if="groupedByYear.length === 0" class="px-4 py-8 text-center text-gray-400">
+    <div class="bg-surface rounded-lg shadow-lg overflow-hidden divide-y divide-line-faint">
+      <div v-if="groupedByYear.length === 0" class="px-4 py-8 text-center text-ink-faint">
         {{ t('dashboard.table.noTests') }}
       </div>
 
       <template v-for="(item, i) in groupedByYear" :key="i">
         <!-- Year separator -->
         <div v-if="item.type === 'year'"
-          class="px-4 py-1.5 text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 text-center">
+          class="px-4 py-1.5 text-xs font-bold text-ink-faint uppercase tracking-widest border-b border-line-faint text-center">
           {{ item.year }}
         </div>
 
         <!-- Entry row -->
-        <div v-else class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
+        <div v-else class="flex items-center gap-3 px-4 py-3 hover:bg-surface-muted transition-colors cursor-pointer"
           @click="$emit('view', item.data._idx)">
           <!-- Date -->
           <div class="flex-1 min-w-0">
-            <div class="font-semibold text-gray-800 capitalize leading-tight">
+            <div class="font-semibold text-ink capitalize leading-tight">
               {{ item.data._parts.month
-              }}<span v-if="item.data._parts.day" class="ml-1 text-sm font-normal text-gray-400">{{ item.data._parts.day
+              }}<span v-if="item.data._parts.day" class="ml-1 text-sm font-normal text-ink-faint">{{ item.data._parts.day
               }}</span>
             </div>
           </div>
@@ -87,7 +87,7 @@ const groupedByYear = computed(() => {
             {{ item.data._score }}<span class="text-sm font-medium text-blue-400 ml-0.5">pts</span>
           </div>
 
-          <div class="w-px h-6 bg-gray-200 shrink-0"></div>
+          <div class="w-px h-6 bg-surface-strong shrink-0"></div>
 
           <!-- Actions -->
           <div class="flex items-center gap-1 shrink-0" @click.stop>
@@ -102,7 +102,7 @@ const groupedByYear = computed(() => {
             </BaseButton>
           </div>
 
-          <ChevronRightIcon class="size-4 text-gray-400 shrink-0" />
+          <ChevronRightIcon class="size-4 text-ink-faint shrink-0" />
         </div>
       </template>
     </div>

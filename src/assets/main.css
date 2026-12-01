@@ -1,8 +1,40 @@
 @import 'tailwindcss';
 
+/*
+ * Semantic color tokens. Values are the exact Tailwind v4 palette entries they
+ * replace, so this layer is visually identical to the old literal classes.
+ * Phase 2 (dark mode) overrides these same variables under `.dark`.
+ */
+@theme {
+  /* Surfaces */
+  --color-page: oklch(96.7% 0.003 264.542); /* gray-100 */
+  --color-surface: #fff; /* white */
+  --color-surface-muted: oklch(98.5% 0.002 247.839); /* gray-50 */
+  --color-surface-subtle: oklch(96.7% 0.003 264.542); /* gray-100 */
+  --color-surface-strong: oklch(92.8% 0.006 264.531); /* gray-200 */
+  --color-surface-hover: oklch(87.2% 0.01 258.338); /* gray-300 */
+
+  /* Lines */
+  --color-line-faint: oklch(96.7% 0.003 264.542); /* gray-100 */
+  --color-line: oklch(92.8% 0.006 264.531); /* gray-200 */
+  --color-line-strong: oklch(87.2% 0.01 258.338); /* gray-300 */
+
+  /* Text */
+  --color-ink-strong: oklch(21% 0.034 264.665); /* gray-900 */
+  --color-ink: oklch(27.8% 0.033 256.848); /* gray-800 */
+  --color-ink-soft: oklch(37.3% 0.034 259.733); /* gray-700 */
+  --color-ink-muted: oklch(44.6% 0.03 256.802); /* gray-600 */
+  --color-ink-subtle: oklch(55.1% 0.027 264.364); /* gray-500 */
+  --color-ink-faint: oklch(70.7% 0.022 261.325); /* gray-400 */
+
+  /* Inverted surface (tooltips), flips with the theme in phase 2 */
+  --color-tooltip: oklch(27.8% 0.033 256.848); /* gray-800 */
+  --color-tooltip-ink: oklch(96.7% 0.003 264.542); /* gray-100 */
+}
+
 @layer base {
   body {
-    @apply bg-gray-100 text-gray-800 antialiased;
+    @apply bg-page text-ink antialiased;
   }
 
   h2 {

@@ -139,7 +139,7 @@ const exercisesScore = computed(() => {
         <h2>
           {{ t('exercise.editor.test') }}
         </h2>
-        <span class="font-semibold text-gray-400 rounded-full bg-gray-200 px-2 py-1">{{ testIndex + 1 }}/{{ testCount
+        <span class="font-semibold text-ink-faint rounded-full bg-surface-strong px-2 py-1">{{ testIndex + 1 }}/{{ testCount
         }}</span>
       </span>
       <div class="flex items-center gap-2">
@@ -155,13 +155,13 @@ const exercisesScore = computed(() => {
     </div>
 
     <AppCard v-if="!exerciseData" class="p-6 text-center">
-      <p class="text-gray-500">{{ t('exercise.editor.invalidTest') }}</p>
+      <p class="text-ink-subtle">{{ t('exercise.editor.invalidTest') }}</p>
     </AppCard>
 
     <div v-else>
       <AppCard>
         <div class="flex items-center justify-between">
-          <p class="text-lg font-semibold text-gray-700">
+          <p class="text-lg font-semibold text-ink-soft">
             {{ formatPrettyDate(exerciseData.date) }}
           </p>
           <div class="flex items-center gap-2">
@@ -175,9 +175,9 @@ const exercisesScore = computed(() => {
             </BaseButton>
           </div>
         </div>
-        <hr class="border-gray-200" />
+        <hr class="border-line" />
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold text-gray-700">Score</h2>
+          <h2 class="text-xl font-semibold text-ink-soft">Score</h2>
           <div class="relative">
             <!-- Star watermark behind number -->
             <svg
@@ -203,7 +203,7 @@ const exercisesScore = computed(() => {
 
       <AppCard>
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-semibold text-gray-700">
+          <h2 class="text-xl font-semibold text-ink-soft">
             {{ t('exercise.editor.cooperTest') }}
           </h2>
           <div class="text-right">
@@ -217,9 +217,9 @@ const exercisesScore = computed(() => {
           <div class="flex-1">
             <div class="flex items-center gap-4">
               <div class="flex items-baseline gap-2">
-                <p class="text-3xl font-bold text-gray-400">{{ exerciseData.cooper.laps }} <span class="text-lg">{{
+                <p class="text-3xl font-bold text-ink-faint">{{ exerciseData.cooper.laps }} <span class="text-lg">{{
                   t('cooper.laps') }}</span></p>
-                <div class="w-px h-6 bg-gray-300 self-center"></div>
+                <div class="w-px h-6 bg-line-strong self-center"></div>
                 <p class="text-3xl font-bold text-blue-600">{{ exerciseData.cooper.km }} km</p>
               </div>
               <div :hidden="exerciseData.cooper.laps <= 0">
@@ -238,23 +238,23 @@ const exercisesScore = computed(() => {
 
       <AppCard>
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xl font-semibold text-gray-700">
+          <h2 class="text-xl font-semibold text-ink-soft">
             {{ t('dashboard.table.title') }}
           </h2>
           <p class="text-lg font-mono font-semibold text-blue-600">{{ exercisesScore }}<span
               class="text-sm font-medium text-blue-400 ml-0.5">pts</span></p>
         </div>
-        <div class="rounded-lg overflow-hidden divide-y divide-gray-100 border border-gray-100">
+        <div class="rounded-lg overflow-hidden divide-y divide-line-faint border border-line-faint">
           <div v-for="(key, idx) in Object.keys(exerciseData.exercises)" :key="idx"
             class="flex items-center gap-3 px-4 py-3">
             <div class="flex flex-1 items-center gap-2 min-w-0">
-              <span class="text-sm font-semibold text-gray-700">{{ t(exerciseLabels[key]) }}</span>
+              <span class="text-sm font-semibold text-ink-soft">{{ t(exerciseLabels[key]) }}</span>
             </div>
-            <span class="w-10 text-right text-base font-mono text-gray-800 tabular-nums">{{
+            <span class="w-10 text-right text-base font-mono text-ink tabular-nums">{{
               exerciseData.exercises[key].reps }}</span>
             <div class="w-24 shrink-0 flex justify-start">
               <span v-if="exerciseData.exercises[key].versionLabel" :class="exerciseData.exercises[key].reps === 0
-                ? 'bg-gray-100 text-gray-400'
+                ? 'bg-surface-subtle text-ink-faint'
                 : exerciseData.exercises[key].versionLabel.endsWith('.complete')
                   ? 'bg-linear-to-r from-green-500 to-emerald-500 text-white'
                   : 'bg-linear-to-r from-orange-500 to-amber-500 text-white'"
@@ -262,7 +262,7 @@ const exercisesScore = computed(() => {
                 {{ exerciseData.exercises[key].reps === 0 ? 'N/A' : t(exerciseData.exercises[key].versionLabel) }}
               </span>
             </div>
-            <div class="w-px h-4 bg-gray-200 shrink-0"></div>
+            <div class="w-px h-4 bg-surface-strong shrink-0"></div>
             <span class="w-14 text-right text-sm font-mono font-bold text-blue-600 tabular-nums shrink-0">{{
               exerciseData.exercises[key].points
               }}<span class="text-xs font-medium text-blue-400 ml-0.5">pts</span></span>

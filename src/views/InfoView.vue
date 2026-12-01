@@ -54,20 +54,20 @@ function goBack() {
     </div>
 
     <AppCard>
-      <p class="mb-6 text-sm text-gray-600">{{ t('settings.exerciseVersionsDescription') }}</p>
+      <p class="mb-6 text-sm text-ink-muted">{{ t('settings.exerciseVersionsDescription') }}</p>
 
       <!-- Grid responsivo: 1 columna en móvil, 2 en tablet, 3 en desktop -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
         <!-- Exercise Versions -->
         <div v-for="exercise in exerciseVersions" :key="exercise.title"
-          class="border border-gray-200 rounded-lg p-4 bg-white shadow-sm">
-          <h4 class="mb-3 font-semibold text-gray-800 text-sm border-b border-gray-300 pb-2">
+          class="border border-line rounded-lg p-4 bg-surface shadow-sm">
+          <h4 class="mb-3 font-semibold text-ink text-sm border-b border-line-strong pb-2">
             {{ t(exercise.title) }}
           </h4>
           <div class="space-y-0">
             <div v-for="version in exercise.versions" :key="version.value"
-              class="flex items-center justify-between py-2 px-2 hover:bg-indigo-50 border-b border-gray-200 last:border-b-0 transition-colors">
-              <span class="text-xs text-gray-800 font-medium">{{ t(version.labelKey) }}</span>
+              class="flex items-center justify-between py-2 px-2 hover:bg-indigo-50 border-b border-line last:border-b-0 transition-colors">
+              <span class="text-xs text-ink font-medium">{{ t(version.labelKey) }}</span>
               <span class="font-bold text-indigo-600 text-xs tabular-nums">
                 {{ Math.round(version.multiplier * 100) }}%
               </span>
@@ -76,8 +76,8 @@ function goBack() {
         </div>
 
         <!-- Cooper Test -->
-        <div class="border border-gray-200 rounded-lg p-4 bg-white shadow-sm">
-          <h4 class="mb-2.5 font-semibold text-gray-800 text-sm border-b border-gray-300 pb-2">
+        <div class="border border-line rounded-lg p-4 bg-surface shadow-sm">
+          <h4 class="mb-2.5 font-semibold text-ink text-sm border-b border-line-strong pb-2">
             {{ t('exercise.editor.cooperTest') }}
           </h4>
           <p class="mb-3 text-xs text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-md border border-indigo-100">
@@ -85,17 +85,17 @@ function goBack() {
           </p>
           <div class="space-y-0">
             <div v-for="level in cooperLevels" :key="level.level"
-              class="flex items-center justify-between py-2 px-2 hover:bg-indigo-50 border-b border-gray-200 last:border-b-0 transition-colors">
+              class="flex items-center justify-between py-2 px-2 hover:bg-indigo-50 border-b border-line last:border-b-0 transition-colors">
               <div class="flex items-center gap-2">
                 <CooperLevelDot :level="level.level" :size="16" />
-                <span class="text-xs text-gray-800 font-medium">{{ t(level.labelKey) }}</span>
+                <span class="text-xs text-ink font-medium">{{ t(level.labelKey) }}</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="font-bold text-indigo-600 text-xs tabular-nums">
                   {{ Math.round(level.multiplier * 100) }}%
                 </span>
                 <span
-                  class="text-xs text-gray-600 font-mono bg-gray-200 px-2 py-0.5 rounded tabular-nums font-semibold">
+                  class="text-xs text-ink-muted font-mono bg-surface-strong px-2 py-0.5 rounded tabular-nums font-semibold">
                   {{ Math.round(COOPER_MAX_SCORE * level.multiplier) }} pts
                 </span>
               </div>

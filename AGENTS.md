@@ -10,6 +10,7 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
 - The app is structured around a single profile object plus a test list, both managed by the `useProfileStore` Pinia store.
 - Installable as a PWA (`vite-plugin-pwa`, `registerType: 'autoUpdate'`); `ReloadPrompt.vue` surfaces available updates.
 - Deployed to GitHub Pages at `https://iax7.github.io/sthenos/` via `.github/workflows/deploy.yml`. Vite base path is `/sthenos/`. The `VITE_ABSOLUTE_URL` env variable holds the absolute URL for the live site.
+- `public/v1/` is a frozen historical artifact (the pre-Vue Bootstrap page). Never modify, refactor, style, lint or review it — ignore it in every pass.
 
 ## Architecture & Data Flow
 

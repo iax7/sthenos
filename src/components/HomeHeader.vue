@@ -71,10 +71,10 @@ watchEffect((onCleanup) => {
       <template v-else>{{ initials }}</template>
     </div>
     <div class="min-w-0">
-      <h1 class="truncate text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+      <h1 class="truncate text-2xl font-bold tracking-tight text-ink-strong sm:text-3xl">
         {{ profile?.name }}
       </h1>
-      <p class="text-sm text-gray-500" v-if="profile">
+      <p class="text-sm text-ink-subtle" v-if="profile">
         {{ genderLabel }}<template v-if="currentAge !== null"> · {{ t("profile.age") }}: {{ currentAge }}</template> ·
         <router-link to="/profile"
           class="text-sm text-blue-600 hover:text-blue-700 underline-offset-4 hover:underline cursor-pointer select-none">{{

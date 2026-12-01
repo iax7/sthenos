@@ -34,7 +34,7 @@ const radius = computed(() => props.size / 2)
       </text>
     </svg>
     <div
-      class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-800 px-2 py-1 font-medium text-gray-100 opacity-0 group-hover:opacity-100 transition">
+      class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-tooltip px-2 py-1 font-medium text-tooltip-ink opacity-0 group-hover:opacity-100 transition">
       {{ t(meta.labelKey) }}
     </div>
   </div>

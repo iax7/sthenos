@@ -11,11 +11,11 @@ const buildTime = new Date(__BUILD_TIME__).toLocaleString('sv-SE', {
 </script>
 
 <template>
-  <div class="text-center py-4 border-t border-gray-200">
-    <p class="text-xs text-gray-400 font-mono">
+  <div class="text-center py-4 border-t border-line">
+    <p class="text-xs text-ink-faint font-mono">
       v{{ buildTime }}
     </p>
-    <p class="text-xs text-gray-400 font-mono">
+    <p class="text-xs text-ink-faint font-mono">
       {{ commitSha }}
     </p>
   </div>

@@ -57,33 +57,33 @@ const lastTest = computed(() => {
     <DashboardSummary :summary="dashboardSummary" />
     <router-link
       to="/tests"
-      class="mt-4 flex flex-col rounded-lg border border-gray-200 bg-white px-4 py-4 shadow-sm hover:bg-gray-50"
+      class="mt-4 flex flex-col rounded-lg border border-line bg-surface px-4 py-4 shadow-sm hover:bg-surface-muted"
     >
       <div class="flex items-center justify-between">
-        <span class="text-lg font-semibold text-gray-800">{{ t('dashboard.table.title') }}</span>
-        <span class="text-sm text-gray-400 flex items-center gap-1"
+        <span class="text-lg font-semibold text-ink">{{ t('dashboard.table.title') }}</span>
+        <span class="text-sm text-ink-faint flex items-center gap-1"
           >{{ tests.length }} {{ t('nav.entries') }}
           <ChevronRightIcon class="size-4" />
         </span>
       </div>
       <div
         v-if="lastTest"
-        class="mt-3 flex items-start justify-between border-t border-gray-100 pt-3"
+        class="mt-3 flex items-start justify-between border-t border-line-faint pt-3"
       >
         <div class="flex flex-col">
-          <span class="text-xs uppercase tracking-wide text-gray-400">{{
+          <span class="text-xs uppercase tracking-wide text-ink-faint">{{
             t('dashboard.lastTest')
           }}</span>
-          <span class="text-base font-semibold text-gray-700 flex items-center">
+          <span class="text-base font-semibold text-ink-soft flex items-center">
             {{ lastTest.year }} <span class="capitalize ml-1">{{ lastTest.month }}</span
-            ><span v-if="lastTest.day" class="ml-1 text-sm font-normal text-gray-400">{{
+            ><span v-if="lastTest.day" class="ml-1 text-sm font-normal text-ink-faint">{{
               lastTest.day
             }}</span>
           </span>
         </div>
         <div class="flex items-center gap-3">
           <div class="flex flex-col items-end">
-            <span class="text-xs uppercase tracking-wide text-gray-400">⭐️ Score</span>
+            <span class="text-xs uppercase tracking-wide text-ink-faint">⭐️ Score</span>
             <span class="text-2xl font-bold text-blue-600"
               >{{ lastTest.score }} <span class="text-sm font-medium text-blue-400">pts</span></span
             >
@@ -97,7 +97,7 @@ const lastTest = computed(() => {
           </div>
           <button
             @click="editLastTest"
-            class="rounded-lg border border-gray-200 p-2.5 text-blue-400 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+            class="rounded-lg border border-line p-2.5 text-blue-400 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-colors"
             :aria-label="t('exercise.edit')"
           >
             <PencilIcon class="size-5" />

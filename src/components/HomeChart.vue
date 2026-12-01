@@ -354,7 +354,7 @@ const chartOptions = computed(() => {
             'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
             selectedMetric === m.key
               ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300'
-              : 'border border-gray-200 text-gray-600 hover:bg-gray-50',
+              : 'border border-line text-ink-muted hover:bg-surface-muted',
           ]"
         >
           {{ m.label }}
@@ -362,11 +362,11 @@ const chartOptions = computed(() => {
       </div>
     </div>
     <div v-if="!selectedData || selectedData.length < 2" class="py-8 text-center">
-      <p class="text-sm text-gray-500">{{ t('dashboard.chart.notEnoughData') }}</p>
-      <p v-if="selectedData && selectedData.length === 1" class="mt-1 text-xs text-gray-400">
+      <p class="text-sm text-ink-subtle">{{ t('dashboard.chart.notEnoughData') }}</p>
+      <p v-if="selectedData && selectedData.length === 1" class="mt-1 text-xs text-ink-faint">
         {{ t('dashboard.chart.needOneMore') }}
       </p>
-      <p v-else-if="!selectedData || selectedData.length === 0" class="mt-1 text-xs text-gray-400">
+      <p v-else-if="!selectedData || selectedData.length === 0" class="mt-1 text-xs text-ink-faint">
         {{ t('dashboard.chart.needTwoTests') }}
       </p>
     </div>
@@ -383,7 +383,7 @@ const chartOptions = computed(() => {
             'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
             showMovingAverage
               ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300'
-              : 'border border-gray-200 text-gray-600 hover:bg-gray-50',
+              : 'border border-line text-ink-muted hover:bg-surface-muted',
           ]"
         >
           {{ showMovingAverage ? t('dashboard.chart.hideTrend') : t('dashboard.chart.showTrend') }}

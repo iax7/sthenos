@@ -340,10 +340,10 @@ function handleFileChange(e) {
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
-        <QrCodeIcon class="size-5 text-gray-600" />
+        <QrCodeIcon class="size-5 text-ink-muted" />
         {{ t('transfer.title') }}
       </h3>
-      <p class="text-sm text-gray-600">{{ t('transfer.description') }}</p>
+      <p class="text-sm text-ink-muted">{{ t('transfer.description') }}</p>
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile || generatingQr" @click.prevent="generateTransferQr">
           <QrCodeIcon class="size-5 mr-1" />
@@ -357,8 +357,8 @@ function handleFileChange(e) {
             enter-from-class="opacity-0 scale-95">
             <div v-if="qrCode" class="flex flex-col items-center gap-2 pt-4">
               <img :src="qrCode" :alt="t('transfer.title')"
-                class="w-72 max-w-full rounded-md bg-white ring-1 ring-gray-200" />
-              <p class="w-full truncate text-center text-xs text-gray-500">{{ url }}</p>
+                class="w-72 max-w-full rounded-md bg-surface ring-1 ring-line" />
+              <p class="w-full truncate text-center text-xs text-ink-subtle">{{ url }}</p>
               <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
             </div>
           </Transition>
@@ -368,10 +368,10 @@ function handleFileChange(e) {
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
-        <CloudArrowUpIcon class="size-6 text-gray-600" />
+        <CloudArrowUpIcon class="size-6 text-ink-muted" />
         {{ t('settings.backupTitle') }}
       </h3>
-      <p class="text-sm text-gray-600">{{ t('settings.description') }}</p>
+      <p class="text-sm text-ink-muted">{{ t('settings.description') }}</p>
       <p class="text-sm text-amber-600 mt-2 font-medium">{{ t('settings.expirationWarning') }}</p>
 
       <div class="mt-3 flex items-center">
@@ -381,11 +381,11 @@ function handleFileChange(e) {
         </BaseButton>
       </div>
 
-      <hr class="my-4 border-gray-200" />
+      <hr class="my-4 border-line" />
 
       <div class="flex items-center justify-between">
         <h3 class="text-xl font-semibold flex items-center gap-2">
-          <LinkIcon class="size-5 text-gray-600" />
+          <LinkIcon class="size-5 text-ink-muted" />
           {{ t('settings.pasteUrl') }}
         </h3>
         <BaseButton variant="secondary" @click.prevent="clearSaved">
@@ -396,12 +396,12 @@ function handleFileChange(e) {
       <div class="relative">
         <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-10" />
         <button v-if="url" type="button"
-          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-blue-700 transition-colors"
+          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-blue-700 transition-colors"
           @click="copyUrl" :title="t('settings.copyUrl')">
           <ClipboardDocumentIcon class="size-5" />
         </button>
       </div>
-      <p v-if="exportedAt" class="-mt-2 text-xs text-gray-500">
+      <p v-if="exportedAt" class="-mt-2 text-xs text-ink-subtle">
         {{ t('settings.exportedAt', { date: new Date(exportedAt).toLocaleString(locale) }) }}
       </p>
       <div class="flex gap-2">
@@ -414,10 +414,10 @@ function handleFileChange(e) {
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
-        <DocumentIcon class="size-5 text-gray-600" />
+        <DocumentIcon class="size-5 text-ink-muted" />
         {{ t('settings.fileActionsTitle') }}
       </h3>
-      <p class="text-sm text-gray-600">{{ t('settings.fileActionsDescription') }}</p>
+      <p class="text-sm text-ink-muted">{{ t('settings.fileActionsDescription') }}</p>
       <div class="flex items-center gap-2">
         <BaseButton :disabled="!hasProfile" @click.prevent="downloadProfile">
           <ArrowDownTrayIcon class="size-5 mr-1" />
@@ -434,10 +434,10 @@ function handleFileChange(e) {
 
     <AppCard>
       <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
-        <SparklesIcon class="size-6 text-gray-600" />
+        <SparklesIcon class="size-6 text-ink-muted" />
         {{ t('settings.llmPromptTitle') }}
       </h3>
-      <p class="text-sm text-gray-600">{{ t('settings.llmPromptDescription') }}</p>
+      <p class="text-sm text-ink-muted">{{ t('settings.llmPromptDescription') }}</p>
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile || !hasTests" @click.prevent="copyLLMPrompt">
           <ClipboardDocumentIcon class="size-5 mr-1" />
@@ -450,7 +450,7 @@ function handleFileChange(e) {
       <h3 class="mb-2 text-xl font-semibold text-red-600">
         {{ t('settings.dangerZoneTitle') }}
       </h3>
-      <p class="text-sm text-gray-600">{{ t('settings.clearDataDescription') }}</p>
+      <p class="text-sm text-ink-muted">{{ t('settings.clearDataDescription') }}</p>
       <div class="mt-3 flex justify-center">
         <BaseButton variant="danger" :disabled="!hasProfile" @click.prevent="confirmClear">
           <TrashIcon class="size-5 mr-1" />
