@@ -349,7 +349,7 @@ function handleFileChange(e) {
             enter-from-class="opacity-0 scale-95">
             <div v-if="qrCode" class="flex flex-col items-center gap-2 pt-4">
               <img :src="qrCode" :alt="t('transfer.title')"
-                class="size-56 rounded-md bg-white ring-1 ring-gray-200" />
+                class="w-72 max-w-full rounded-md bg-white ring-1 ring-gray-200" />
               <p class="w-full truncate text-center text-xs text-gray-500">{{ url }}</p>
               <p class="text-xs font-medium text-amber-600">{{ t('transfer.warning') }}</p>
             </div>
