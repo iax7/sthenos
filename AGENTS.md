@@ -56,8 +56,8 @@ pnpm install        # Install dependencies
 pnpm dev            # Start Vite dev server with hot reload
 pnpm build          # Production build (outputs to dist/)
 pnpm preview        # Preview production build locally
-pnpm lint           # ESLint with auto-fix
-pnpm format         # Prettier formatting on src/
+pnpm lint           # oxlint with auto-fix
+pnpm format         # oxfmt formatting on src/
 pnpm test           # Run Vitest unit tests
 pnpm test:watch     # Vitest in watch mode
 pnpm test:ui        # Vitest with browser UI
@@ -125,7 +125,7 @@ pnpm playwright test tests/e2e/chart.spec.js --project=chromium
 
 - Vue 3 SFCs with `<script setup>` only. No TypeScript — plain JavaScript (ESM), documented with JSDoc typedefs as the store and services do.
 - `@` alias for `src/` imports. Named exports preferred; no default exports for stores, composables, or services.
-- Prettier: `semi: false`, `singleQuote: true`, `printWidth: 100`, `tabWidth: 2`, `trailingComma: all`.
+- oxfmt: `semi: false`, `singleQuote: true`, `printWidth: 100`, `tabWidth: 2`, `trailingComma: all`; Tailwind classes are sorted automatically (`.oxfmtrc.json`).
 - Keep numeric fields as numbers; normalize string inputs before save.
 - Guard clauses over nested conditionals; no throwing for user-facing errors — use toasts.
 

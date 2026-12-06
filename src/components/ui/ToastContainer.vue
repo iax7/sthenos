@@ -6,7 +6,7 @@ const { toasts, removeToast } = useToasts()
 
 <template>
   <div
-    class="fixed top-4 right-4 flex flex-col gap-2 z-50 pointer-events-none"
+    class="pointer-events-none fixed top-4 right-4 z-50 flex flex-col gap-2"
     aria-live="polite"
     aria-atomic="true"
   >
@@ -22,7 +22,7 @@ const { toasts, removeToast } = useToasts()
         v-for="t in toasts"
         :key="t.id"
         :class="[
-          'pointer-events-auto px-4 py-3 rounded-md shadow-md border text-sm font-medium bg-surface text-ink flex items-center gap-3',
+          'pointer-events-auto flex items-center gap-3 rounded-md border bg-surface px-4 py-3 text-sm font-medium text-ink shadow-md',
           t.variant === 'success' ? 'border-success-line bg-success-soft text-success-ink' : '',
           t.variant === 'error' ? 'border-danger-line bg-danger-soft text-danger-ink' : '',
         ]"

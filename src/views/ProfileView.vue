@@ -122,17 +122,17 @@ function onImportConfirmed() {
 
     <div v-if="!isEditing" class="mb-4">
       <BaseButton v-if="canScan" class="w-full" type="button" @click="scanning = true">
-        <QrCodeIcon class="size-5 mr-1" />
+        <QrCodeIcon class="mr-1 size-5" />
         {{ t('transfer.scanButton') }}
       </BaseButton>
-      <p class="mt-2 text-xs text-center text-ink-subtle">{{ t('transfer.scanHint') }}</p>
+      <p class="mt-2 text-center text-xs text-ink-subtle">{{ t('transfer.scanHint') }}</p>
     </div>
 
     <AppCard>
       <form @submit.prevent="save" class="space-y-6">
         <!-- Name -->
         <div>
-          <label class="block text-sm font-medium text-ink-soft mb-2">
+          <label class="mb-2 block text-sm font-medium text-ink-soft">
             {{ t('profile.name') }}
           </label>
           <BaseInput
@@ -145,14 +145,14 @@ function onImportConfirmed() {
 
         <!-- Gender -->
         <div>
-          <label class="block text-sm font-medium text-ink-soft mb-2">
+          <label class="mb-2 block text-sm font-medium text-ink-soft">
             {{ t('profile.gender') }}
           </label>
-          <div class="inline-flex rounded-lg bg-surface-subtle p-1 w-full">
+          <div class="inline-flex w-full rounded-lg bg-surface-subtle p-1">
             <label class="flex-1 cursor-pointer">
               <input type="radio" class="peer sr-only" value="M" v-model="gender" required />
               <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium transition-all text-ink-muted hover:text-ink-strong peer-checked:bg-surface dark:peer-checked:bg-surface-strong peer-checked:text-ink-strong peer-checked:shadow-sm"
+                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong dark:peer-checked:bg-surface-strong"
               >
                 {{ t('profile.male') }}
               </span>
@@ -160,7 +160,7 @@ function onImportConfirmed() {
             <label class="flex-1 cursor-pointer">
               <input type="radio" class="peer sr-only" value="F" v-model="gender" required />
               <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium transition-all text-ink-muted hover:text-ink-strong peer-checked:bg-surface dark:peer-checked:bg-surface-strong peer-checked:text-ink-strong peer-checked:shadow-sm"
+                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong dark:peer-checked:bg-surface-strong"
               >
                 {{ t('profile.female') }}
               </span>
@@ -170,7 +170,7 @@ function onImportConfirmed() {
 
         <!-- Date of Birth -->
         <div>
-          <label class="block text-sm font-medium text-ink-soft mb-2">
+          <label class="mb-2 block text-sm font-medium text-ink-soft">
             {{ t('profile.dob') }}
           </label>
           <BaseInput v-model="dob" type="date" class="w-full" />

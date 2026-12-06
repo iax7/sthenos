@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["vue"],
+  "env": {
+    "browser": true,
+    "builtin": true
+  },
+  "globals": {
+    "__BUILD_TIME__": "readonly",
+    "__COMMIT_SHA__": "readonly"
+  },
+  "ignorePatterns": ["dist/**", "coverage/**", "public/**", ".archify/**"],
+  "overrides": [
+    {
+      "files": ["src/tests/**/*.{js,mjs,jsx}", "playwright.config.js"],
+      "env": {
+        "node": true
+      }
+    }
+  ]
+}

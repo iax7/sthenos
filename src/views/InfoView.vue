@@ -47,7 +47,7 @@ function goBack() {
         {{ t('settings.exerciseVersions') }}
       </h2>
       <BaseButton variant="secondary" type="button" @click="goBack">
-        <ArrowLeftIcon class="size-5 mr-1" />
+        <ArrowLeftIcon class="mr-1 size-5" />
         {{ t('app.back') }}
       </BaseButton>
     </div>
@@ -56,24 +56,24 @@ function goBack() {
       <p class="mb-6 text-sm text-ink-muted">{{ t('settings.exerciseVersionsDescription') }}</p>
 
       <!-- Grid responsivo: 1 columna en móvil, 2 en tablet, 3 en desktop -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         <!-- Exercise Versions -->
         <div
           v-for="exercise in exerciseVersions"
           :key="exercise.title"
-          class="border border-line rounded-lg p-4 bg-surface shadow-sm"
+          class="rounded-lg border border-line bg-surface p-4 shadow-sm"
         >
-          <h4 class="mb-3 font-semibold text-ink text-sm border-b border-line-strong pb-2">
+          <h4 class="mb-3 border-b border-line-strong pb-2 text-sm font-semibold text-ink">
             {{ t(exercise.title) }}
           </h4>
           <div class="space-y-0">
             <div
               v-for="version in exercise.versions"
               :key="version.value"
-              class="flex items-center justify-between py-2 px-2 hover:bg-info-soft border-b border-line last:border-b-0 transition-colors"
+              class="flex items-center justify-between border-b border-line px-2 py-2 transition-colors last:border-b-0 hover:bg-info-soft"
             >
-              <span class="text-xs text-ink font-medium">{{ t(version.labelKey) }}</span>
-              <span class="font-bold text-info text-xs tabular-nums">
+              <span class="text-xs font-medium text-ink">{{ t(version.labelKey) }}</span>
+              <span class="text-xs font-bold text-info tabular-nums">
                 {{ Math.round(version.multiplier * 100) }}%
               </span>
             </div>
@@ -81,12 +81,12 @@ function goBack() {
         </div>
 
         <!-- Cooper Test -->
-        <div class="border border-line rounded-lg p-4 bg-surface shadow-sm">
-          <h4 class="mb-2.5 font-semibold text-ink text-sm border-b border-line-strong pb-2">
+        <div class="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h4 class="mb-2.5 border-b border-line-strong pb-2 text-sm font-semibold text-ink">
             {{ t('exercise.editor.cooperTest') }}
           </h4>
           <p
-            class="mb-3 text-xs text-info-ink bg-info-soft px-3 py-1.5 rounded-md border border-info-line"
+            class="mb-3 rounded-md border border-info-line bg-info-soft px-3 py-1.5 text-xs text-info-ink"
           >
             {{ t('settings.cooperMaxScore') }}:
             <span class="font-bold">{{ COOPER_MAX_SCORE }} pts</span>
@@ -95,18 +95,18 @@ function goBack() {
             <div
               v-for="level in cooperLevels"
               :key="level.level"
-              class="flex items-center justify-between py-2 px-2 hover:bg-info-soft border-b border-line last:border-b-0 transition-colors"
+              class="flex items-center justify-between border-b border-line px-2 py-2 transition-colors last:border-b-0 hover:bg-info-soft"
             >
               <div class="flex items-center gap-2">
                 <CooperLevelDot :level="level.level" :size="16" />
-                <span class="text-xs text-ink font-medium">{{ t(level.labelKey) }}</span>
+                <span class="text-xs font-medium text-ink">{{ t(level.labelKey) }}</span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="font-bold text-info text-xs tabular-nums">
+                <span class="text-xs font-bold text-info tabular-nums">
                   {{ Math.round(level.multiplier * 100) }}%
                 </span>
                 <span
-                  class="text-xs text-ink-muted font-mono bg-surface-strong px-2 py-0.5 rounded tabular-nums font-semibold"
+                  class="rounded bg-surface-strong px-2 py-0.5 font-mono text-xs font-semibold text-ink-muted tabular-nums"
                 >
                   {{ Math.round(COOPER_MAX_SCORE * level.multiplier) }} pts
                 </span>

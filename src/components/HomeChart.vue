@@ -34,7 +34,7 @@ const { resolvedTheme } = useTheme()
 // Re-read the CSS chart tokens whenever the theme flips. `useTheme` applies the
 // class synchronously, so the values are already updated here.
 const palette = computed(() => {
-  resolvedTheme.value
+  void resolvedTheme.value
   return chartPalette()
 })
 
@@ -366,7 +366,7 @@ const chartOptions = computed(() => {
           @click="selectedMetric = m.key"
           :aria-pressed="selectedMetric === m.key"
           :class="[
-            'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
+            'rounded-full px-3 py-1.5 text-sm font-medium transition-all',
             selectedMetric === m.key
               ? 'bg-accent text-accent-ink shadow-sm ring-2 ring-accent-line'
               : 'border border-line text-ink-muted hover:bg-surface-muted',
@@ -386,7 +386,7 @@ const chartOptions = computed(() => {
       </p>
     </div>
     <div v-else class="transition-opacity duration-300">
-      <div class="h-64 sm:h-72 md:h-80 w-full">
+      <div class="h-64 w-full sm:h-72 md:h-80">
         <Line :data="chartData" :options="chartOptions" />
       </div>
       <div class="mt-3 flex justify-center">
@@ -395,7 +395,7 @@ const chartOptions = computed(() => {
           :aria-pressed="showMovingAverage"
           @click="showMovingAverage = !showMovingAverage"
           :class="[
-            'px-3 py-1.5 text-sm font-medium rounded-full transition-all',
+            'rounded-full px-3 py-1.5 text-sm font-medium transition-all',
             showMovingAverage
               ? 'bg-accent text-accent-ink shadow-sm ring-2 ring-accent-line'
               : 'border border-line text-ink-muted hover:bg-surface-muted',

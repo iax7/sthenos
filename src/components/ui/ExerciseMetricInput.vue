@@ -45,20 +45,20 @@ watch(
 
 <template>
   <div>
-    <label class="block text-base md:text-lg font-semibold text-ink mb-1">{{ label }}</label>
-    <div class="flex flex-col gap-2 md:flex-row md:gap-3 md:items-center">
+    <label class="mb-1 block text-base font-semibold text-ink md:text-lg">{{ label }}</label>
+    <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
       <div class="w-full md:w-28 md:shrink-0">
         <BaseInput v-model="numberValue" :min="min" type="number" :placeholder="placeholder" />
       </div>
       <div
         v-if="versions.length"
-        class="inline-flex rounded-md border border-line-strong overflow-hidden bg-surface shadow-sm w-full md:flex-1"
+        class="inline-flex w-full overflow-hidden rounded-md border border-line-strong bg-surface shadow-sm md:flex-1"
       >
         <button
           v-for="v in versions"
           :key="typeof v === 'string' ? v : v.value"
           type="button"
-          class="flex-1 px-1 md:px-2 py-2 text-xs font-medium transition border-r border-line-strong last:border-r-0 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-focus"
+          class="flex-1 border-r border-line-strong px-1 py-2 text-xs font-medium transition last:border-r-0 focus:ring-2 focus:ring-accent-focus focus:outline-none focus:ring-inset md:px-2"
           :class="
             versionValue === (typeof v === 'string' ? v : v.value)
               ? (typeof v === 'string' ? v : v.value) === 'c'

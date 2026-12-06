@@ -51,7 +51,7 @@ function closeMenu() {
         >
           <div
             v-if="menuOpen"
-            class="absolute right-0 top-full mt-2 w-48 rounded-md border border-line bg-surface py-1 shadow-lg"
+            class="absolute top-full right-0 mt-2 w-48 rounded-md border border-line bg-surface py-1 shadow-lg"
           >
             <RouterLink
               :to="{ name: 'home' }"

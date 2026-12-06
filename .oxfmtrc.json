@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "trailingComma": "all",
+  "sortTailwindcss": {
+    "stylesheet": "./src/assets/main.css"
+  },
+  "sortPackageJson": false,
+  "ignorePatterns": ["public/", "pnpm-lock.yaml", ".archify/"]
+}

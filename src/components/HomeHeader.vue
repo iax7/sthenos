@@ -70,7 +70,7 @@ watchEffect((onCleanup) => {
   <div class="flex items-center gap-4">
     <div
       :class="[
-        'flex size-14 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white shadow-lg overflow-hidden',
+        'flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-xl font-bold text-white shadow-lg',
         !gravatarUrl ? avatarClass : '',
       ]"
     >
@@ -95,7 +95,7 @@ watchEffect((onCleanup) => {
         ·
         <router-link
           to="/profile"
-          class="text-sm text-accent-text hover:text-accent-strong underline-offset-4 hover:underline cursor-pointer select-none"
+          class="cursor-pointer text-sm text-accent-text underline-offset-4 select-none hover:text-accent-strong hover:underline"
           >{{ t('profile.edit') }}</router-link
         >
       </p>

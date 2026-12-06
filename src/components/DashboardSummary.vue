@@ -79,7 +79,7 @@ const cooperTheme = computed(() => {
         class="flex min-w-[130px] flex-1 flex-col rounded-lg border px-3 py-2.5 text-center"
         :class="improvementTheme.tileClass"
       >
-        <div class="text-xs uppercase tracking-wide text-ink-subtle">
+        <div class="text-xs tracking-wide text-ink-subtle uppercase">
           {{ t('dashboard.summary.improvement') }}
         </div>
         <div v-if="improvement === null" class="mt-1 text-sm font-medium text-ink-faint">
@@ -93,7 +93,7 @@ const cooperTheme = computed(() => {
             <component :is="improvementTheme.sign" class="mr-0.5 inline size-5 align-baseline" />
             {{ (improvement > 0 ? '+' : '') + nf.format(improvement) }}
           </div>
-          <div class="mt-0.5 text-[10px] uppercase tracking-wider text-ink-faint">
+          <div class="mt-0.5 text-[10px] tracking-wider text-ink-faint uppercase">
             {{ t('dashboard.summary.points') }}
           </div>
         </template>
@@ -103,13 +103,13 @@ const cooperTheme = computed(() => {
         v-if="best !== null"
         class="flex min-w-[130px] flex-1 flex-col rounded-lg border border-line-strong px-3 py-2.5 text-center"
       >
-        <div class="text-xs uppercase tracking-wide text-ink-subtle">
+        <div class="text-xs tracking-wide text-ink-subtle uppercase">
           {{ t('dashboard.summary.best') }}
         </div>
-        <div class="text-2xl font-bold tabular-nums text-ink sm:text-3xl">
+        <div class="text-2xl font-bold text-ink tabular-nums sm:text-3xl">
           {{ nf.format(best) }}
         </div>
-        <div class="mt-0.5 text-[10px] uppercase tracking-wider text-ink-faint">
+        <div class="mt-0.5 text-[10px] tracking-wider text-ink-faint uppercase">
           {{ t('dashboard.summary.points') }}
         </div>
       </div>
@@ -119,7 +119,7 @@ const cooperTheme = computed(() => {
         class="flex min-w-[130px] flex-1 flex-col rounded-lg border px-3 py-2.5 text-center"
         :class="cooperTheme.tileClass"
       >
-        <div class="text-xs uppercase tracking-wide text-ink-subtle">
+        <div class="text-xs tracking-wide text-ink-subtle uppercase">
           {{ t('dashboard.summary.fitnessLevel') }}
         </div>
         <div class="text-2xl font-bold sm:text-3xl" :class="cooperTheme.valueClass">

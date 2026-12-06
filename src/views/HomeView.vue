@@ -61,7 +61,7 @@ const lastTest = computed(() => {
     >
       <div class="flex items-center justify-between">
         <span class="text-lg font-semibold text-ink">{{ t('dashboard.table.title') }}</span>
-        <span class="text-sm text-ink-faint flex items-center gap-1"
+        <span class="flex items-center gap-1 text-sm text-ink-faint"
           >{{ tests.length }} {{ t('nav.entries') }}
           <ChevronRightIcon class="size-4" />
         </span>
@@ -71,20 +71,19 @@ const lastTest = computed(() => {
         class="mt-3 flex items-start justify-between border-t border-line-faint pt-3"
       >
         <div class="flex flex-col">
-          <span class="text-xs uppercase tracking-wide text-ink-faint">{{
+          <span class="text-xs tracking-wide text-ink-faint uppercase">{{
             t('dashboard.lastTest')
           }}</span>
-          <span class="text-base font-semibold text-ink-soft flex items-center">
-            {{ lastTest.year }} <span class="capitalize ml-1">{{ lastTest.month }}</span><span
-              v-if="lastTest.day"
-              class="ml-1 text-sm font-normal text-ink-faint"
-              >{{ lastTest.day }}</span
-            >
+          <span class="flex items-center text-base font-semibold text-ink-soft">
+            {{ lastTest.year }} <span class="ml-1 capitalize">{{ lastTest.month }}</span
+            ><span v-if="lastTest.day" class="ml-1 text-sm font-normal text-ink-faint">{{
+              lastTest.day
+            }}</span>
           </span>
         </div>
         <div class="flex items-center gap-3">
           <div class="flex flex-col items-end">
-            <span class="text-xs uppercase tracking-wide text-ink-faint">⭐️ Score</span>
+            <span class="text-xs tracking-wide text-ink-faint uppercase">⭐️ Score</span>
             <span class="text-2xl font-bold text-accent-text"
               >{{ lastTest.score }}
               <span class="text-sm font-medium text-accent-muted">pts</span></span
@@ -99,7 +98,7 @@ const lastTest = computed(() => {
           </div>
           <button
             @click="editLastTest"
-            class="rounded-lg border border-line p-2.5 text-accent-muted hover:border-accent-line hover:text-accent-text hover:bg-accent-soft transition-colors"
+            class="rounded-lg border border-line p-2.5 text-accent-muted transition-colors hover:border-accent-line hover:bg-accent-soft hover:text-accent-text"
             :aria-label="t('exercise.edit')"
           >
             <PencilIcon class="size-5" />

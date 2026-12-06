@@ -342,13 +342,13 @@ function handleFileChange(e) {
         {{ t('settings.title') }}
       </h2>
       <BaseButton variant="secondary" type="button" @click="goBack">
-        <ArrowLeftIcon class="size-5 mr-1" />
+        <ArrowLeftIcon class="mr-1 size-5" />
         {{ t('app.back') }}
       </BaseButton>
     </div>
 
     <AppCard>
-      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <MoonIcon class="size-5 text-ink-muted" />
         {{ t('settings.themeTitle') }}
       </h3>
@@ -363,10 +363,10 @@ function handleFileChange(e) {
           :key="option.value"
           type="button"
           :aria-pressed="theme === option.value"
-          class="px-4 py-1.5 text-sm font-medium rounded-md transition-colors"
+          class="rounded-md px-4 py-1.5 text-sm font-medium transition-colors"
           :class="
             theme === option.value
-              ? 'bg-surface dark:bg-surface-strong text-ink-strong shadow-sm'
+              ? 'bg-surface text-ink-strong shadow-sm dark:bg-surface-strong'
               : 'text-ink-muted hover:text-ink'
           "
           @click="setTheme(option.value)"
@@ -377,14 +377,14 @@ function handleFileChange(e) {
     </AppCard>
 
     <AppCard>
-      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <QrCodeIcon class="size-5 text-ink-muted" />
         {{ t('transfer.title') }}
       </h3>
       <p class="text-sm text-ink-muted">{{ t('transfer.description') }}</p>
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile || generatingQr" @click.prevent="generateTransferQr">
-          <QrCodeIcon class="size-5 mr-1" />
+          <QrCodeIcon class="mr-1 size-5" />
           {{ generatingQr ? t('transfer.generating') : t('transfer.generateButton') }}
         </BaseButton>
       </div>
@@ -413,16 +413,16 @@ function handleFileChange(e) {
     </AppCard>
 
     <AppCard>
-      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <CloudArrowUpIcon class="size-6 text-ink-muted" />
         {{ t('settings.backupTitle') }}
       </h3>
       <p class="text-sm text-ink-muted">{{ t('settings.description') }}</p>
-      <p class="text-sm text-warning mt-2 font-medium">{{ t('settings.expirationWarning') }}</p>
+      <p class="mt-2 text-sm font-medium text-warning">{{ t('settings.expirationWarning') }}</p>
 
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile" @click.prevent="backupOnline()">
-          <ArrowUpTrayIcon class="size-5 mr-1" />
+          <ArrowUpTrayIcon class="mr-1 size-5" />
           {{ uploading ? t('settings.uploading') : t('settings.backupButton') }}
         </BaseButton>
       </div>
@@ -430,12 +430,12 @@ function handleFileChange(e) {
       <hr class="my-4 border-line" />
 
       <div class="flex items-center justify-between">
-        <h3 class="text-xl font-semibold flex items-center gap-2">
+        <h3 class="flex items-center gap-2 text-xl font-semibold">
           <LinkIcon class="size-5 text-ink-muted" />
           {{ t('settings.pasteUrl') }}
         </h3>
         <BaseButton variant="secondary" @click.prevent="clearSaved">
-          <TrashIcon class="size-5 mr-1" />
+          <TrashIcon class="mr-1 size-5" />
           {{ t('settings.clearSaved') }}
         </BaseButton>
       </div>
@@ -444,7 +444,7 @@ function handleFileChange(e) {
         <button
           v-if="url"
           type="button"
-          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-accent-strong transition-colors"
+          class="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-ink-subtle transition-colors hover:text-accent-strong"
           @click="copyUrl"
           :title="t('settings.copyUrl')"
         >
@@ -456,25 +456,25 @@ function handleFileChange(e) {
       </p>
       <div class="flex gap-2">
         <BaseButton @click.prevent="fetchFromUrl">
-          <ArrowDownTrayIcon class="size-5 mr-1" />
+          <ArrowDownTrayIcon class="mr-1 size-5" />
           {{ t('settings.fetchUrl') }}
         </BaseButton>
       </div>
     </AppCard>
 
     <AppCard>
-      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <DocumentIcon class="size-5 text-ink-muted" />
         {{ t('settings.fileActionsTitle') }}
       </h3>
       <p class="text-sm text-ink-muted">{{ t('settings.fileActionsDescription') }}</p>
       <div class="flex items-center gap-2">
         <BaseButton :disabled="!hasProfile" @click.prevent="downloadProfile">
-          <ArrowDownTrayIcon class="size-5 mr-1" />
+          <ArrowDownTrayIcon class="mr-1 size-5" />
           {{ t('settings.fileDownload') }}
         </BaseButton>
         <BaseButton variant="secondary" @click.prevent="triggerUpload">
-          <ArrowUpTrayIcon class="size-5 mr-1" />
+          <ArrowUpTrayIcon class="mr-1 size-5" />
           {{ t('settings.fileLoad') }}
         </BaseButton>
       </div>
@@ -490,14 +490,14 @@ function handleFileChange(e) {
     />
 
     <AppCard>
-      <h3 class="mb-2 text-xl font-semibold flex items-center gap-2">
+      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <SparklesIcon class="size-6 text-ink-muted" />
         {{ t('settings.llmPromptTitle') }}
       </h3>
       <p class="text-sm text-ink-muted">{{ t('settings.llmPromptDescription') }}</p>
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile || !hasTests" @click.prevent="copyLLMPrompt">
-          <ClipboardDocumentIcon class="size-5 mr-1" />
+          <ClipboardDocumentIcon class="mr-1 size-5" />
           {{ t('settings.llmPromptButton') }}
         </BaseButton>
       </div>
@@ -510,7 +510,7 @@ function handleFileChange(e) {
       <p class="text-sm text-ink-muted">{{ t('settings.clearDataDescription') }}</p>
       <div class="mt-3 flex justify-center">
         <BaseButton variant="danger" :disabled="!hasProfile" @click.prevent="confirmClear">
-          <TrashIcon class="size-5 mr-1" />
+          <TrashIcon class="mr-1 size-5" />
           {{ t('settings.clearDataButton') }}
         </BaseButton>
       </div>

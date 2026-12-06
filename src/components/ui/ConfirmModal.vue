@@ -43,13 +43,13 @@ function onConfirm() {
 
         <!-- Panel -->
         <div
-          class="relative z-10 w-full max-w-sm rounded-xl bg-surface shadow-xl ring-1 ring-ink-strong/10 p-6"
+          class="relative z-10 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl ring-1 ring-ink-strong/10"
         >
           <div class="flex items-start gap-4">
             <!-- Danger icon -->
             <div
               v-if="confirmVariant === 'danger'"
-              class="shrink-0 flex items-center justify-center size-10 rounded-full bg-danger-soft-strong"
+              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-soft-strong"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -69,7 +69,7 @@ function onConfirm() {
             <!-- Question icon (primary / default) -->
             <div
               v-else
-              class="shrink-0 flex items-center justify-center size-10 rounded-full bg-accent-soft-strong"
+              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft-strong"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -99,14 +99,14 @@ function onConfirm() {
           <div class="mt-6 flex justify-end gap-3">
             <button
               type="button"
-              class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium bg-surface-strong text-ink-soft hover:bg-surface-hover transition-colors focus:outline-none shadow-md"
+              class="inline-flex items-center justify-center rounded-md bg-surface-strong px-4 py-2 text-sm font-medium text-ink-soft shadow-md transition-colors hover:bg-surface-hover focus:outline-none"
               @click="onCancel"
             >
               <slot name="cancel-label">Cancel</slot>
             </button>
             <button
               type="button"
-              class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors focus:outline-none shadow-md"
+              class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium shadow-md transition-colors focus:outline-none"
               :class="{
                 'bg-red-600 text-white hover:bg-red-700': confirmVariant === 'danger',
                 'bg-accent text-accent-ink hover:bg-accent-strong': confirmVariant === 'primary',

@@ -145,7 +145,7 @@ function save() {
     <form @submit.prevent="save" class="space-y-6">
       <!-- Date -->
       <div>
-        <label class="block text-base md:text-lg font-semibold text-ink mb-1">
+        <label class="mb-1 block text-base font-semibold text-ink md:text-lg">
           {{ t('exercise.editor.date') }}
         </label>
         <BaseInput
@@ -162,7 +162,7 @@ function save() {
 
       <!-- Cooper Test -->
       <div>
-        <label class="block text-base md:text-lg font-semibold text-ink mb-1">
+        <label class="mb-1 block text-base font-semibold text-ink md:text-lg">
           {{ t('exercise.editor.cooperLaps') }}
         </label>
         <BaseInput

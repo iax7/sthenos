@@ -158,7 +158,7 @@ const exercisesScore = computed(() => {
         <h2>
           {{ t('exercise.editor.test') }}
         </h2>
-        <span class="font-semibold text-ink-faint rounded-full bg-surface-strong px-2 py-1"
+        <span class="rounded-full bg-surface-strong px-2 py-1 font-semibold text-ink-faint"
           >{{ testIndex + 1 }}/{{ testCount }}</span
         >
       </span>
@@ -169,7 +169,7 @@ const exercisesScore = computed(() => {
           @click="goBack"
           aria-label="Back to dashboard"
         >
-          <ArrowLeftIcon class="size-5 mr-1" />
+          <ArrowLeftIcon class="mr-1 size-5" />
           {{ t('app.back') }}
         </BaseButton>
         <BaseButton
@@ -179,7 +179,7 @@ const exercisesScore = computed(() => {
           @click="editTest"
           aria-label="Edit exercise"
         >
-          <PencilIcon class="size-5 mr-1" />
+          <PencilIcon class="mr-1 size-5" />
           {{ t('dashboard.table.actions.edit') }}
         </BaseButton>
       </div>
@@ -224,7 +224,7 @@ const exercisesScore = computed(() => {
           <div class="relative">
             <!-- Star watermark behind number -->
             <svg
-              class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[200%] w-auto opacity-30 pointer-events-none"
+              class="pointer-events-none absolute top-1/2 left-1/2 h-[200%] w-auto -translate-x-1/2 -translate-y-1/2 opacity-30"
               viewBox="0 0 100 100"
               xmlns="http://www.w3.org/2000/svg"
             >
@@ -241,7 +241,7 @@ const exercisesScore = computed(() => {
               </defs>
             </svg>
             <p
-              class="relative text-6xl font-black bg-linear-to-br from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent tabular-nums"
+              class="relative bg-linear-to-br from-indigo-600 to-purple-600 bg-clip-text text-6xl font-black text-transparent tabular-nums dark:from-indigo-400 dark:to-purple-400"
             >
               {{ totalScore }}
             </p>
@@ -250,14 +250,14 @@ const exercisesScore = computed(() => {
       </AppCard>
 
       <AppCard>
-        <div class="flex items-center justify-between mb-4">
+        <div class="mb-4 flex items-center justify-between">
           <h2 class="text-xl font-semibold text-ink-soft">
             {{ t('exercise.editor.cooperTest') }}
           </h2>
           <div class="text-right">
-            <p class="text-lg font-mono font-semibold text-accent-text">
+            <p class="font-mono text-lg font-semibold text-accent-text">
               {{ calculateCooperPoints(exerciseData.cooper.laps, exerciseData.cooper.level)
-              }}<span class="text-sm font-medium text-accent-muted ml-0.5">pts</span>
+              }}<span class="ml-0.5 text-sm font-medium text-accent-muted">pts</span>
             </p>
           </div>
         </div>
@@ -268,12 +268,12 @@ const exercisesScore = computed(() => {
                 <p class="text-3xl font-bold text-ink-faint">
                   {{ exerciseData.cooper.laps }} <span class="text-lg">{{ t('cooper.laps') }}</span>
                 </p>
-                <div class="w-px h-6 bg-line-strong self-center"></div>
+                <div class="h-6 w-px self-center bg-line-strong"></div>
                 <p class="text-3xl font-bold text-accent-text">{{ exerciseData.cooper.km }} km</p>
               </div>
               <div :hidden="exerciseData.cooper.laps <= 0">
                 <span
-                  class="rounded-lg px-4 py-2 text-sm font-bold uppercase tracking-wide shadow whitespace-nowrap"
+                  class="rounded-lg px-4 py-2 text-sm font-bold tracking-wide whitespace-nowrap uppercase shadow"
                   :style="{
                     backgroundColor: cooperLevelStyle.backgroundColor,
                     color: cooperLevelStyle.color,
@@ -288,28 +288,28 @@ const exercisesScore = computed(() => {
       </AppCard>
 
       <AppCard>
-        <div class="flex items-center justify-between mb-3">
+        <div class="mb-3 flex items-center justify-between">
           <h2 class="text-xl font-semibold text-ink-soft">
             {{ t('dashboard.table.title') }}
           </h2>
-          <p class="text-lg font-mono font-semibold text-accent-text">
+          <p class="font-mono text-lg font-semibold text-accent-text">
             {{ exercisesScore
-            }}<span class="text-sm font-medium text-accent-muted ml-0.5">pts</span>
+            }}<span class="ml-0.5 text-sm font-medium text-accent-muted">pts</span>
           </p>
         </div>
-        <div class="rounded-lg overflow-hidden divide-y divide-line-faint border border-line-faint">
+        <div class="divide-y divide-line-faint overflow-hidden rounded-lg border border-line-faint">
           <div
             v-for="(key, idx) in Object.keys(exerciseData.exercises)"
             :key="idx"
             class="flex items-center gap-3 px-4 py-3"
           >
-            <div class="flex flex-1 items-center gap-2 min-w-0">
+            <div class="flex min-w-0 flex-1 items-center gap-2">
               <span class="text-sm font-semibold text-ink-soft">{{ t(exerciseLabels[key]) }}</span>
             </div>
-            <span class="w-10 text-right text-base font-mono text-ink tabular-nums">{{
+            <span class="w-10 text-right font-mono text-base text-ink tabular-nums">{{
               exerciseData.exercises[key].reps
             }}</span>
-            <div class="w-24 shrink-0 flex justify-start">
+            <div class="flex w-24 shrink-0 justify-start">
               <span
                 v-if="exerciseData.exercises[key].versionLabel"
                 :class="
@@ -328,11 +328,11 @@ const exercisesScore = computed(() => {
                 }}
               </span>
             </div>
-            <div class="w-px h-4 bg-surface-strong shrink-0"></div>
+            <div class="h-4 w-px shrink-0 bg-surface-strong"></div>
             <span
-              class="w-14 text-right text-sm font-mono font-bold text-accent-text tabular-nums shrink-0"
+              class="w-14 shrink-0 text-right font-mono text-sm font-bold text-accent-text tabular-nums"
               >{{ exerciseData.exercises[key].points
-              }}<span class="text-xs font-medium text-accent-muted ml-0.5">pts</span></span
+              }}<span class="ml-0.5 text-xs font-medium text-accent-muted">pts</span></span
             >
           </div>
         </div>

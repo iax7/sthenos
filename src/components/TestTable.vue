@@ -63,7 +63,7 @@ const groupedByYear = computed(() => {
       </BaseButton>
     </div>
 
-    <div class="bg-surface rounded-lg shadow-lg overflow-hidden divide-y divide-line-faint">
+    <div class="divide-y divide-line-faint overflow-hidden rounded-lg bg-surface shadow-lg">
       <div v-if="groupedByYear.length === 0" class="px-4 py-8 text-center text-ink-faint">
         {{ t('dashboard.table.noTests') }}
       </div>
@@ -72,7 +72,7 @@ const groupedByYear = computed(() => {
         <!-- Year separator -->
         <div
           v-if="item.type === 'year'"
-          class="px-4 py-1.5 text-xs font-bold text-ink-faint uppercase tracking-widest border-b border-line-faint text-center"
+          class="border-b border-line-faint px-4 py-1.5 text-center text-xs font-bold tracking-widest text-ink-faint uppercase"
         >
           {{ item.year }}
         </div>
@@ -80,12 +80,12 @@ const groupedByYear = computed(() => {
         <!-- Entry row -->
         <div
           v-else
-          class="flex items-center gap-3 px-4 py-3 hover:bg-surface-muted transition-colors cursor-pointer"
+          class="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-muted"
           @click="$emit('view', item.data._idx)"
         >
           <!-- Date -->
-          <div class="flex-1 min-w-0">
-            <div class="font-semibold text-ink capitalize leading-tight">
+          <div class="min-w-0 flex-1">
+            <div class="leading-tight font-semibold text-ink capitalize">
               {{ item.data._parts.month
               }}<span v-if="item.data._parts.day" class="ml-1 text-sm font-normal text-ink-faint">{{
                 item.data._parts.day
@@ -95,19 +95,19 @@ const groupedByYear = computed(() => {
 
           <!-- Score -->
           <div
-            class="flex items-baseline gap-1 font-bold text-accent-text text-xl tabular-nums shrink-0"
+            class="flex shrink-0 items-baseline gap-1 text-xl font-bold text-accent-text tabular-nums"
           >
             {{ item.data._score
-            }}<span class="text-sm font-medium text-accent-muted ml-0.5">pts</span>
+            }}<span class="ml-0.5 text-sm font-medium text-accent-muted">pts</span>
           </div>
 
-          <div class="w-px h-6 bg-surface-strong shrink-0"></div>
+          <div class="h-6 w-px shrink-0 bg-surface-strong"></div>
 
           <!-- Actions -->
-          <div class="flex items-center gap-1 shrink-0" @click.stop>
+          <div class="flex shrink-0 items-center gap-1" @click.stop>
             <BaseButton
               variant="icon"
-              class="text-accent-muted hover:text-accent-text hover:bg-accent-soft hover:border-accent-line"
+              class="text-accent-muted hover:border-accent-line hover:bg-accent-soft hover:text-accent-text"
               :aria-label="t('dashboard.table.actions.edit')"
               @click="$emit('edit', item.data._idx)"
             >
@@ -115,7 +115,7 @@ const groupedByYear = computed(() => {
             </BaseButton>
             <BaseButton
               variant="icon"
-              class="text-red-400 hover:text-danger hover:bg-danger-soft hover:border-danger-line"
+              class="text-red-400 hover:border-danger-line hover:bg-danger-soft hover:text-danger"
               :aria-label="t('dashboard.table.actions.delete')"
               @click="
                 $emit('delete', {
@@ -130,7 +130,7 @@ const groupedByYear = computed(() => {
             </BaseButton>
           </div>
 
-          <ChevronRightIcon class="size-4 text-ink-faint shrink-0" />
+          <ChevronRightIcon class="size-4 shrink-0 text-ink-faint" />
         </div>
       </template>
     </div>

@@ -50,7 +50,7 @@ function viewTest() {
       </h2>
       <div class="flex items-center gap-2">
         <BaseButton variant="secondary" type="button" @click="goBack">
-          <ArrowLeftIcon class="size-5 mr-1" />
+          <ArrowLeftIcon class="mr-1 size-5" />
           {{ t('app.back') }}
         </BaseButton>
         <BaseButton
@@ -60,7 +60,7 @@ function viewTest() {
           @click="viewTest"
           aria-label="View exercise"
         >
-          <EyeIcon class="size-5 mr-1" />
+          <EyeIcon class="mr-1 size-5" />
           {{ t('dashboard.table.actions.view') }}
         </BaseButton>
       </div>

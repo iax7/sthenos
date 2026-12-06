@@ -13,9 +13,9 @@ const buildTime = new Date(__BUILD_TIME__)
 </script>
 
 <template>
-  <div class="text-center py-4 border-t border-line" data-testid="app-version">
-    <p class="text-xs text-ink-faint font-mono">v{{ buildTime }}</p>
-    <p class="text-xs text-ink-faint font-mono">
+  <div class="border-t border-line py-4 text-center" data-testid="app-version">
+    <p class="font-mono text-xs text-ink-faint">v{{ buildTime }}</p>
+    <p class="font-mono text-xs text-ink-faint">
       {{ commitSha }}
     </p>
   </div>
