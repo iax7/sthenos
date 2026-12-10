@@ -161,6 +161,14 @@ async function onImportConfirmed() {
           <p v-if="dobError" class="mt-1 text-sm text-danger">{{ dobError }}</p>
         </div>
 
+        <!-- Email (owned by the Account, shown read-only) -->
+        <div v-if="email">
+          <label class="mb-2 block text-sm font-medium text-ink-soft">
+            {{ t('profile.email') }}
+          </label>
+          <BaseInput :model-value="email" type="email" disabled />
+        </div>
+
         <!-- Actions -->
         <div class="flex justify-end gap-3 pt-2">
           <BaseButton type="button" variant="secondary" @click="cancel">
