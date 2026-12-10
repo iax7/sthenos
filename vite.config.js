@@ -11,7 +11,8 @@ import { visualizer } from 'rollup-plugin-visualizer'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/sthenos/',
+  // GitHub Pages serves the app under /sthenos/; Amplify Hosting serves it at the root.
+  base: process.env.VITE_BASE_PATH || '/sthenos/',
   plugins: [
     vue(),
     vueDevTools(),
