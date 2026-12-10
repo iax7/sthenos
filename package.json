@@ -18,8 +18,11 @@
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-amplifygen3/db-js": "^1.0.0",
+    "@aws-amplifygen3/postgrest-js": "^1.0.0",
     "@heroicons/vue": "^2.2.0",
-    "@supabase/supabase-js": "^2.110.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vue/devtools-api": "^8.2.1",
     "canvas-confetti": "^1.9.4",

@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { supabase } from '@/utils/supabase.js'
+import { backend } from '@/utils/backend.js'
 import {
   clearRemoteProfile,
   deleteRemoteTest,
@@ -10,7 +10,7 @@ import {
   updateRemoteTest,
   upsertRemoteProfile,
   upsertRemoteTestByDate,
-} from '@/services/supabaseProfileService.js'
+} from '@/services/backendProfileService.js'
 
 const PROFILE_STORAGE_KEY = 'user_profile_v1'
 const TESTS_STORAGE_KEY = 'user_tests_v1'
@@ -129,7 +129,11 @@ export const useProfileStore = defineStore('userStore', () => {
   const isAuthenticated = computed(() => !!session.value?.user)
   const offline = ref(false)
 
-  let authSubscription = null
+  async function readSession() {
+    const { data, error } = await backend.auth.getSession()
+    if (error) throw error
+    return data?.session || null
+  }
 
   function requireUserId() {
     const userId = session.value?.user?.id
@@ -179,33 +183,12 @@ export const useProfileStore = defineStore('userStore', () => {
   async function initialize() {
     if (initialized.value) return
     try {
-      const {
-        data: { session: currentSession },
-        error,
-      } = await supabase.auth.getSession()
-      if (error) throw error
-      session.value = currentSession
+      session.value = await readSession()
 
       if (session.value?.user) {
         await syncOnline()
       }
 
-      const { data } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
-        session.value = nextSession
-        try {
-          if (nextSession?.user) {
-            await syncOnline()
-          } else {
-            profile.value = null
-            tests.value = []
-          }
-          offline.value = false
-        } catch {
-          offline.value = true
-        }
-      })
-
-      authSubscription = data.subscription
       offline.value = false
       initialized.value = true
     } catch (err) {
@@ -216,25 +199,56 @@ export const useProfileStore = defineStore('userStore', () => {
     }
   }
 
+  /**
+   * Re-read the session when the tab becomes visible again. The backend SDK has
+   * no auth-state subscription, so this is how an expired session, or one
+   * signed out in another tab, reaches the store.
+   */
+  async function refreshSession() {
+    if (!initialized.value) return
+    try {
+      const nextSession = await readSession()
+      const previousId = session.value?.user?.id || null
+      const nextId = nextSession?.user?.id || null
+      if (previousId === nextId && previousId) return
+
+      session.value = nextSession
+      if (nextId) {
+        await syncOnline()
+      } else {
+        profile.value = null
+        tests.value = []
+      }
+      offline.value = false
+    } catch {
+      offline.value = true
+    }
+  }
+
   async function retry() {
-    dispose()
     offline.value = false
     initialized.value = false
     await initialize()
   }
 
-  function dispose() {
-    authSubscription?.unsubscribe()
-    authSubscription = null
-  }
-
   async function signIn(email, password) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await backend.auth.signIn.email({ email, password })
     if (error) throw error
+
+    session.value = await readSession()
+    try {
+      await syncOnline()
+    } catch {
+      offline.value = true
+    }
   }
 
   async function signUp(email, password, profileData) {
-    const { data: authData, error } = await supabase.auth.signUp({ email, password })
+    const { data, error } = await backend.auth.signUp.email({
+      email,
+      password,
+      name: profileData?.name || email,
+    })
     if (error) throw error
 
     // Persist the sign-up profile so it seeds the Account once a session is
@@ -243,11 +257,15 @@ export const useProfileStore = defineStore('userStore', () => {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileData))
     }
 
-    if (authData.session) {
-      session.value = authData.session
+    if (data?.session) {
+      session.value = await readSession()
       // Reset migration flag so the local profile + tests are picked up for this new account
       localStorage.removeItem(MIGRATION_STORAGE_KEY)
-      await syncOnline()
+      try {
+        await syncOnline()
+      } catch {
+        offline.value = true
+      }
       // Seed the form profile only when migration brought nothing in
       if (profileData && !profile.value?.name) {
         await saveProfile({ ...profileData, email })
@@ -256,8 +274,9 @@ export const useProfileStore = defineStore('userStore', () => {
   }
 
   async function signOut() {
-    const { error } = await supabase.auth.signOut()
+    const { error } = await backend.auth.signOut()
     if (error) throw error
+    session.value = null
     profile.value = null
     tests.value = []
   }
@@ -438,7 +457,7 @@ export const useProfileStore = defineStore('userStore', () => {
     isAuthenticated,
     initialize,
     retry,
-    dispose,
+    refreshSession,
     signIn,
     signUp,
     signOut,

@@ -1,6 +1,6 @@
 # Sthenos
 
-A fitness tracker: a single profile plus a list of exercise test entries, owned by an authenticated account, scored locally and persisted in Supabase.
+A fitness tracker: a single profile plus a list of exercise test entries, owned by an authenticated account, scored locally and persisted in an AWS Amplify Gen 3 backend.
 
 ## Language
 
@@ -33,7 +33,7 @@ The athlete's binary category, ``M`` or ``F``, used to look up Cooper reference 
 _Avoid_: Gender
 
 **Account**:
-The authentication identity in Supabase (email/password). An Account owns exactly one Profile and its set of Tests.
+The authentication identity in the backend (email/password). An Account owns exactly one Profile and its set of Tests.
 _Avoid_: User, login, auth (as a noun)
 
 **Profile**:

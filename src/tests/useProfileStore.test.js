@@ -4,13 +4,10 @@ import { migrateProfile, normalizeProfile, useProfileStore } from '@/stores/useP
 
 const authMocks = vi.hoisted(() => ({
   getSession: vi.fn(),
-  onAuthStateChange: vi.fn(),
-  signInWithPassword: vi.fn(),
+  signIn: vi.fn(),
   signUp: vi.fn(),
   signOut: vi.fn(),
 }))
-
-let authHandler
 
 const serviceMocks = vi.hoisted(() => ({
   fetchRemoteProfile: vi.fn(),
@@ -23,19 +20,18 @@ const serviceMocks = vi.hoisted(() => ({
   clearRemoteProfile: vi.fn(),
 }))
 
-vi.mock('@/utils/supabase.js', () => ({
-  supabase: {
+vi.mock('@/utils/backend.js', () => ({
+  backend: {
     auth: {
       getSession: authMocks.getSession,
-      onAuthStateChange: authMocks.onAuthStateChange,
-      signInWithPassword: authMocks.signInWithPassword,
-      signUp: authMocks.signUp,
+      signIn: { email: authMocks.signIn },
+      signUp: { email: authMocks.signUp },
       signOut: authMocks.signOut,
     },
   },
 }))
 
-vi.mock('@/services/supabaseProfileService.js', () => ({
+vi.mock('@/services/backendProfileService.js', () => ({
   fetchRemoteProfile: serviceMocks.fetchRemoteProfile,
   fetchRemoteTests: serviceMocks.fetchRemoteTests,
   upsertRemoteProfile: serviceMocks.upsertRemoteProfile,
@@ -46,18 +42,14 @@ vi.mock('@/services/supabaseProfileService.js', () => ({
   clearRemoteProfile: serviceMocks.clearRemoteProfile,
 }))
 
-describe('useProfileStore (Supabase)', () => {
+describe('useProfileStore (Amplify)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     localStorage.clear()
     vi.clearAllMocks()
 
     authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null })
-    authMocks.onAuthStateChange.mockImplementation((callback) => {
-      authHandler = callback
-      return { data: { subscription: { unsubscribe: vi.fn() } } }
-    })
-    authMocks.signInWithPassword.mockResolvedValue({ error: null })
+    authMocks.signIn.mockResolvedValue({ error: null })
     authMocks.signUp.mockResolvedValue({ error: null })
     authMocks.signOut.mockResolvedValue({ error: null })
 
@@ -234,12 +226,16 @@ describe('useProfileStore (Supabase)', () => {
     expect(store.initialized).toBe(true)
   })
 
-  it('marks the store offline when the auth-state handler fails to load remote data', async () => {
+  it('marks the store offline when a session refresh fails to load remote data', async () => {
     const store = useProfileStore()
     await store.initialize()
 
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
     serviceMocks.fetchRemoteProfile.mockRejectedValue(new Error('Network Error'))
-    await authHandler('SIGNED_IN', { user: { id: 'u1' } })
+    await store.refreshSession()
     expect(store.offline).toBe(true)
   })
 
@@ -281,7 +277,11 @@ describe('useProfileStore (Supabase)', () => {
     await store.signUp('ana@test.com', 'secret123', { name: 'Ana', sex: 'F', dob: '1990-01-01' })
     expect(serviceMocks.upsertRemoteProfile).not.toHaveBeenCalled()
 
-    await authHandler('SIGNED_IN', { user: { id: 'u1' } })
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
+    await store.refreshSession()
     expect(serviceMocks.upsertRemoteProfile).toHaveBeenCalledWith(
       'u1',
       expect.objectContaining({ name: 'Ana', sex: 'F', dob: '1990-01-01' }),

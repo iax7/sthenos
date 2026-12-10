@@ -1,13 +1,23 @@
 <script setup>
-import { watch } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppNavbar from '@/components/AppNavbar.vue'
 import AppFooter from '@/components/ui/AppFooter.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
 import ReloadPrompt from '@/components/ReloadPrompt.vue'
 import OfflineBanner from '@/components/ui/OfflineBanner.vue'
+import { useProfileStore } from '@/stores/useProfileStore.js'
 
 const { locale } = useI18n()
+const store = useProfileStore()
+
+// The backend SDK emits no auth-state event, so re-check the session on return.
+function onVisibilityChange() {
+  if (document.visibilityState === 'visible') store.refreshSession()
+}
+
+onMounted(() => document.addEventListener('visibilitychange', onVisibilityChange))
+onUnmounted(() => document.removeEventListener('visibilitychange', onVisibilityChange))
 
 // Sync HTML lang attribute with current locale
 watch(

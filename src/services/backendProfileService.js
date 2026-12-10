@@ -1,4 +1,4 @@
-import { supabase } from '@/utils/supabase.js'
+import { backend } from '@/utils/backend.js'
 
 const EXERCISE_COLS = [
   { key: 'pullup', reps: 'pullup_reps', version: 'pullup_ver' },
@@ -46,7 +46,7 @@ function mapTestModelToRow(userId, test) {
 }
 
 export async function fetchRemoteProfile(userId) {
-  const { data, error } = await supabase
+  const { data, error } = await backend
     .from('profiles')
     .select('*')
     .eq('user_id', userId)
@@ -63,7 +63,7 @@ export async function upsertRemoteProfile(userId, profile) {
     dob: profile.dob,
     updated_at: new Date().toISOString(),
   }
-  const { data, error } = await supabase
+  const { data, error } = await backend
     .from('profiles')
     .upsert(payload, { onConflict: 'user_id' })
     .select('*')
@@ -73,12 +73,12 @@ export async function upsertRemoteProfile(userId, profile) {
 }
 
 export async function clearRemoteProfile(userId) {
-  const { error } = await supabase.from('profiles').delete().eq('user_id', userId)
+  const { error } = await backend.from('profiles').delete().eq('user_id', userId)
   if (error) throw error
 }
 
 export async function fetchRemoteTests(userId) {
-  const { data, error } = await supabase
+  const { data, error } = await backend
     .from('tests')
     .select('*')
     .eq('user_id', userId)
@@ -89,14 +89,14 @@ export async function fetchRemoteTests(userId) {
 
 export async function insertRemoteTest(userId, test) {
   const payload = mapTestModelToRow(userId, test)
-  const { data, error } = await supabase.from('tests').insert(payload).select('*').single()
+  const { data, error } = await backend.from('tests').insert(payload).select('*').single()
   if (error) throw error
   return mapTestRowToModel(data)
 }
 
 export async function upsertRemoteTestByDate(userId, test) {
   const payload = { ...mapTestModelToRow(userId, test), updated_at: new Date().toISOString() }
-  const { data, error } = await supabase
+  const { data, error } = await backend
     .from('tests')
     .upsert(payload, { onConflict: 'user_id,date' })
     .select('*')
@@ -107,7 +107,7 @@ export async function upsertRemoteTestByDate(userId, test) {
 
 export async function updateRemoteTest(userId, testId, test) {
   const payload = { ...mapTestModelToRow(userId, test), updated_at: new Date().toISOString() }
-  const { data, error } = await supabase
+  const { data, error } = await backend
     .from('tests')
     .update(payload)
     .eq('user_id', userId)
@@ -119,6 +119,6 @@ export async function updateRemoteTest(userId, testId, test) {
 }
 
 export async function deleteRemoteTest(userId, testId) {
-  const { error } = await supabase.from('tests').delete().eq('user_id', userId).eq('id', testId)
+  const { error } = await backend.from('tests').delete().eq('user_id', userId).eq('id', testId)
   if (error) throw error
 }

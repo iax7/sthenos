@@ -196,3 +196,6 @@ stats.html
 test-results/
 playwright-report/
 .playwright/
+
+.secrets/
+/amplify.local.json
