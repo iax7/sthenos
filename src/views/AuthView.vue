@@ -127,7 +127,7 @@ async function submit() {
 <template>
   <ViewContainer class="max-w-md">
     <AppCard>
-      <h1 class="mb-4 text-2xl font-bold text-gray-900">
+      <h1 class="mb-4 text-2xl font-bold text-ink-strong">
         {{ isSignUp ? t('auth.signUpTitle') : t('auth.signInTitle') }}
       </h1>
 
@@ -135,7 +135,7 @@ async function submit() {
         <!-- Profile fields (signup only) -->
         <template v-if="isSignUp">
           <div>
-            <label class="mb-1 block text-sm font-medium text-gray-700">{{
+            <label class="mb-1 block text-sm font-medium text-ink-soft">{{
               t('profile.name')
             }}</label>
             <BaseInput
@@ -147,25 +147,25 @@ async function submit() {
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-gray-700">{{
+            <label class="mb-1 block text-sm font-medium text-ink-soft">{{
               t('profile.sex')
             }}</label>
             <SexToggle v-model="sex" />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-gray-700">{{
+            <label class="mb-1 block text-sm font-medium text-ink-soft">{{
               t('profile.dob')
             }}</label>
             <BaseInput v-model="dob" type="date" class="w-full" />
-            <p v-if="dobError" class="mt-1 text-sm text-red-600">{{ dobError }}</p>
+            <p v-if="dobError" class="mt-1 text-sm text-danger">{{ dobError }}</p>
           </div>
 
-          <hr class="border-gray-200" />
+          <hr class="border-line" />
         </template>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700">{{ t('auth.email') }}</label>
+          <label class="mb-1 block text-sm font-medium text-ink-soft">{{ t('auth.email') }}</label>
           <BaseInput
             v-model="email"
             type="email"
@@ -175,7 +175,7 @@ async function submit() {
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-700">{{
+          <label class="mb-1 block text-sm font-medium text-ink-soft">{{
             t('auth.password')
           }}</label>
           <BaseInput
@@ -186,14 +186,14 @@ async function submit() {
           />
           <div v-if="isSignUp && password" class="mt-1.5 space-y-1.5">
             <div class="flex items-center gap-2">
-              <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200">
+              <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-strong">
                 <div
                   class="h-full rounded-full transition-all duration-300"
                   :class="passwordStrength.color"
                   :style="{ width: `${(passwordStrength.score / 6) * 100}%` }"
                 />
               </div>
-              <span class="shrink-0 text-xs font-medium text-gray-500">{{
+              <span class="shrink-0 text-xs font-medium text-ink-subtle">{{
                 passwordStrength.label
               }}</span>
             </div>
@@ -202,7 +202,7 @@ async function submit() {
                 v-for="check in passwordChecks"
                 :key="check.label"
                 class="flex items-center gap-1 text-xs"
-                :class="check.met ? 'text-green-600' : 'text-gray-400'"
+                :class="check.met ? 'text-success-bright' : 'text-ink-faint'"
               >
                 <svg class="size-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                   <path
@@ -234,11 +234,11 @@ async function submit() {
         </BaseButton>
       </form>
 
-      <div class="mt-4 text-center text-sm text-gray-600">
+      <div class="mt-4 text-center text-sm text-ink-muted">
         <span>{{ isSignUp ? t('auth.haveAccount') : t('auth.noAccount') }}</span>
         <button
           type="button"
-          class="ml-1 font-semibold text-blue-600 hover:text-blue-700"
+          class="ml-1 font-semibold text-accent-text hover:text-accent-strong"
           @click="mode = isSignUp ? 'signin' : 'signup'"
         >
           {{ isSignUp ? t('auth.signInAction') : t('auth.signUpAction') }}
