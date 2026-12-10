@@ -16,7 +16,8 @@
 <p align="center">
   A personal fitness test tracker: one profile, a series of scored test entries,
   and a dashboard that reads the trend in plain language. Data is persisted in
-  Supabase (Auth + Postgres + RLS).
+  an AWS Amplify Gen 3 backend (Postgres + auth + row-level security). Existing
+  local data is migrated once on first authenticated session.
 </p>
 
 <h3 align="center"><a href="#getting-started"><ins>Get started</ins></a> &nbsp;·&nbsp; <a href="https://iax7.github.io/sthenos/"><ins>Open the app →</ins></a> &nbsp;·&nbsp; <a href="CONTEXT.md"><ins>Vocabulary →</ins></a></h3>
@@ -80,15 +81,18 @@ The whole flow — list, detail, add, edit — is usable on a small screen, and 
 - **Themes**: light, dark, or follow the system — per device, never inside a Backup.
 - **Two languages**: English and Spanish, picked from the browser.
 - **Installable PWA**: offline after the first load, with an update prompt instead of a stale build.
-- **Small footprint**: Vue 3 + Vite + Tailwind, with Supabase (Auth + Postgres + RLS).
+- **Small footprint**: Vue 3 + Vite + Tailwind, with an AWS Amplify Gen 3 backend (Postgres + auth + row-level security).
 - **Tests**: unit tests with Vitest and end-to-end tests with Playwright, screenshots included.
 
 ---
 
 ## Requirements
 
-**Node 26** and **pnpm**. `mise` pins Node 26 and pnpm for the repo. Supabase
-holds the data; the app reads its URL and publishable key from `.env`.
+**Node 26** and **pnpm**. `mise` pins Node 26 and pnpm for the repo. An AWS
+Amplify Gen 3 backend holds the data; the app reads its URL and publishable key
+from `.env` (or from Amplify's injected variables). The database schema lives in
+`migrations/` and is applied by `aws amplifygen3 deploy` (or `local migration apply`
+against a local stack).
 
 ## Getting started
 
@@ -100,39 +104,36 @@ pnpm dev
 The app runs at <http://localhost:5173/sthenos/> (Vite `base` matches the GitHub
 Pages path). Unauthenticated users are redirected to `/auth`.
 
-## Build
-
-```sh
-pnpm build     # outputs to dist/
-pnpm preview   # serve the production build locally
-```
-
 ## Environment variables
 
-Create a `.env` file with:
+The app needs the backend URL and its publishable key. Amplify injects them into its own builds; the GitHub Pages build reads them from `.env`:
 
 ```bash
-VITE_SUPABASE_URL=...
-VITE_SUPABASE_KEY=...
+VITE_AMPLIFY_BACKEND_URL=...
+VITE_AMPLIFY_BACKEND_PUBLISHABLE_KEY=...
+```
+
+Both are safe to publish: the key only grants `anon`, and row-level security scopes every row to its owner. Get the values from the deployment:
+
+```bash
+aws amplifygen3 backend info --env <env> --output json   # BackendUrl, PublishableKey
 ```
 
 The app requires authentication and redirects unauthenticated users to `/auth`.
 
 ### Verified email (optional)
 
-Account sign-up requires a confirmed email so that unverified accounts don't pile up. Instead of Supabase's quota-limited built-in email service, point confirmation mail at a custom SMTP — [Resend](https://resend.com) is a good fit (free tier, ~100 emails/day):
+Account sign-up requires a confirmed email so that unverified accounts don't pile up. The backend's default sender is limited to 100 auth emails per AWS account, region and day, so point auth mail at a custom SMTP — [Resend](https://resend.com) is a good fit (free tier, ~100 emails/day).
 
 1. In the [Resend](https://resend.com) dashboard create an API key (a dedicated SMTP credential works too).
-2. In the **Supabase dashboard**, open **Auth → Email → SMTP Settings** and set:
-   - Host: `smtp.resend.com`
-   - Port: `465` (SSL) or `587`
-   - Username: `resend`
-   - Password: your Resend API key
-3. Keep **Confirm email** enabled in **Auth → Providers → Email**.
+2. Add the SMTP settings to `backend.auth.platform.customEmail.smtp` in `amplify.jsonc`, referencing the credential as `${env:SMTP_PASSWORD}`.
+3. Store the credential per environment, then deploy:
+   ```bash
+   printf %s "$RESEND_API_KEY" | aws amplifygen3 var set SMTP_PASSWORD --secret --scope BACKEND --env <env>
+   aws amplifygen3 deploy --env <env>
+   ```
 
-This is a dashboard-only step: the app code and repo hold no secret. The only env value the app needs is the publishable Supabase key above; the SMTP credential lives in the Supabase dashboard.
-
-The app handles no secrets. See ADR-0001.
+The credential lives in the environment's backend variables, never in the repo or the client. See ADR-0003.
 
 ## Build
 
@@ -159,6 +160,7 @@ pnpm format            # oxfmt on src/
 - [Agents](AGENTS.md): architecture, data flow and conventions.
 - [Issue tracker](docs/agents/issue-tracker.md) and [triage labels](docs/agents/triage-labels.md): how work is filed.
 - [Screenshots](scripts/readme-screenshots.mjs): refresh the images above from seeded data.
+- [ADR-0003](docs/adr/0003-adopt-amplify-gen3-backend.md): the backend choice and its constraints.
 
 ---
 

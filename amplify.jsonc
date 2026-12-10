@@ -1,0 +1,22 @@
+{
+  "name": "sthenos",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm build",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Sthenos",
+      "emailAndPassword": { "enabled": true },
+      // Origins Amplify does not host: the GitHub Pages site and a local `pnpm dev`.
+      // Token mode keeps the session in this site's own localStorage, so a page on
+      // localhost gets no session and can only reach rows as `anon` (which RLS denies).
+      "trustedOrigins": ["https://iax7.github.io", "http://localhost:5173"]
+    }
+  }
+}

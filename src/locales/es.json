@@ -20,7 +20,7 @@
     "noAccount": "¿No tienes cuenta?",
     "haveAccount": "¿Ya tienes cuenta?",
     "signupSuccess": "Cuenta creada exitosamente.",
-    "networkFailure": "No se pudo conectar a Supabase. Verifica VITE_SUPABASE_URL y tu conexión de red.",
+    "networkFailure": "No se pudo conectar al servidor. Revisa tu conexión e inténtalo de nuevo.",
     "failure": "Falló la autenticación.",
     "offline": "Parece que estás sin conexión. Verifica tu red y reintenta.",
     "retry": "Reintentar",

@@ -12,7 +12,6 @@ import { fetchBackup } from '@/services/backup'
 
 const authMocks = vi.hoisted(() => ({
   getSession: vi.fn(),
-  onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
 }))
 
 const remote = vi.hoisted(() => ({ profile: null, tests: [] }))
@@ -30,8 +29,8 @@ const serviceMocks = vi.hoisted(() => ({
   }),
 }))
 
-vi.mock('@/utils/supabase.js', () => ({ supabase: { auth: authMocks } }))
-vi.mock('@/services/supabaseProfileService.js', () => serviceMocks)
+vi.mock('@/utils/backend.js', () => ({ backend: { auth: authMocks } }))
+vi.mock('@/services/backendProfileService.js', () => serviceMocks)
 
 vi.mock('@/services/backup.js', async (importOriginal) => ({
   ...(await importOriginal()),

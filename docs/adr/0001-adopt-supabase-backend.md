@@ -1,5 +1,7 @@
 # Adopt Supabase as the backend and auth-gate the app
 
+_Superseded by [ADR-0003](0003-adopt-amplify-gen3-backend.md)._
+
 Sthenos was a pure client-side SPA with all data in `localStorage`. We adopted Supabase (Postgres + auth + row-level security) so each authenticated Account owns its own Profile and Tests, synced across devices, while keeping the app a static SPA we can still publish to GitHub Pages — no custom backend to maintain and no server-side secrets.
 
 This is a real trade-off: it abandons the previous "anonymous, offline, everything dumped in `localStorage`" model (documented in `AGENTS.md`) in favour of persistence and cross-device sync. The public GitHub Pages site becomes login-gated instead of anonymous.

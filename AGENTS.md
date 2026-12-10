@@ -6,7 +6,7 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
 
 ## Project Overview
 
-- **Sthenos** is a Vue 3 + Vite SPA for tracking fitness profiles and exercise test entries, backed by Supabase (Postgres + auth + row-level security). It is an auth-gated, static PWA: no custom backend, no server-side secrets. `localStorage` is only the one-off source for migrating pre-account legacy data.
+- **Sthenos** is a Vue 3 + Vite SPA for tracking fitness profiles and exercise test entries, backed by an AWS Amplify Gen 3 backend (Postgres + auth + row-level security). It is an auth-gated, static PWA: no custom backend, no server-side secrets. `localStorage` is only the one-off source for migrating pre-account legacy data.
 - The app is structured around a single profile object plus a test list, both managed by the `useProfileStore` Pinia store.
 - Installable as a PWA (`vite-plugin-pwa`, `registerType: 'autoUpdate'`); `ReloadPrompt.vue` surfaces available updates.
 - Deployed to GitHub Pages at `https://iax7.github.io/sthenos/` via `.github/workflows/deploy.yml`. Vite base path is `/sthenos/`. The `VITE_ABSOLUTE_URL` env variable holds the absolute URL for the live site.
@@ -16,8 +16,8 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
 
 - **Single source of truth:** All profile and test data is accessed via the `useProfileStore` Pinia store. Never mutate state directly.
 - **Store** (`src/stores/`):
-  - `useProfileStore.js`: `defineStore('userStore', ...)` in setup syntax. Reactive profile/test state with full CRUD, JSON import/export, remote import over HTTP, Supabase persistence, an offline flag with `retry()`, and a one-time migration of legacy `localStorage` data. Also exports the standalone helpers `createTestMetric`, `migrateProfile`, `normalizeProfile`, `normalizeLegacyProfile`, `todayISO`, and `ageAtDate(dob, testDate)`.
-  - Profile and tests persist under **separate** keys (`user_profile_v1`, `user_tests_v1`), deliberately independent to ease a future Supabase migration. `profile_import_url` remembers the last remote import URL.
+  - `useProfileStore.js`: `defineStore('userStore', ...)` in setup syntax. Reactive profile/test state with full CRUD, JSON import/export, remote import over HTTP, backend persistence, an offline flag with `retry()`, `refreshSession()` (re-reads the session on `visibilitychange`, because the backend SDK emits no auth-state event), and a one-time migration of legacy `localStorage` data. Also exports the standalone helpers `createTestMetric`, `migrateProfile`, `normalizeProfile`, `normalizeLegacyProfile`, `todayISO`, and `ageAtDate(dob, testDate)`.
+  - Profile and tests persist under **separate** keys (`user_profile_v1`, `user_tests_v1`), deliberately independent of the remote schema. `profile_import_url` remembers the last remote import URL.
 - **Composables** (`src/composables/`):
   - `useToasts.js`: Ephemeral toast notification system (`useToasts`, `toastError`).
   - `useTheme.js`: Theme preference (`light` / `dark` / `system`) in the `user_theme_v1` key. Applies `.dark` on `<html>`, syncs `color-scheme` and the `theme-color` meta tag. Kept out of the profile store on purpose so it never travels inside a Backup.
@@ -45,6 +45,10 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
   - `chartColors.js`: Color palette for chart metrics.
   - `promptGenerator.js`: `generateLLMPrompt(profile, tests, locale)` — composes an external-LLM prompt; carries its own human-readable version labels because the app's own labels are i18n keys.
   - Scoring details worth knowing: points are rounded **only** when a version multiplier applies, and Cooper scores 0 when no laps were recorded (no points for non-participation).
+- **Backend** (`src/utils/backend.js`, `src/services/backendProfileService.js`, `amplify.jsonc`, `migrations/`):
+  - `backend.js` builds the Amplify Gen 3 client from `AMPLIFY_BACKEND_URL` / `AMPLIFY_BACKEND_PUBLISHABLE_KEY` (injected by Amplify) or `VITE_AMPLIFY_*` from `.env` (GitHub Pages build).
+  - `backendProfileService.js` maps rows to models and back; the query builder is PostgREST, so `.from().select().eq().maybeSingle()`, `.upsert(..., { onConflict })` read like SQL.
+  - `migrations/*.sql` is the only schema: applied by `aws amplifygen3 deploy`, never edited once applied. Owner-only RLS with one policy per operation and `(select auth.uid())`.
 - **Routing** (`src/router/index.js`): Hash-based routing (required for GitHub Pages). Only `HomeView` is eagerly imported; every other view is a lazy chunk.
   - Route guard redirects to `/profile` unless `meta.noProfile: true`.
   - Routes: `/` (dashboard), `/tests`, `/profile`, `/settings`, `/info`, `/exercise/new`, `/exercise/:index/edit`, `/exercise/:index`, plus a catch-all `/:pathMatch(.*)*` redirecting to `/`.
@@ -132,6 +136,9 @@ pnpm playwright test tests/e2e/chart.spec.js --project=chromium
 ## Key Files
 
 - `src/stores/useProfileStore.js`: Single source of truth
+- `amplify.jsonc`: App name, Vite deploy command, and `backend.auth` (app name, sign-in methods, trusted origins)
+- `migrations/*.sql`: The whole database schema, applied on deploy
+- `src/services/backendProfileService.js`: Row ↔ model mapping for profiles and tests
 - `src/assets/main.css`: Theme tokens (light + `html.dark`) and `--chart-*` variables
 - `src/services/exercises.js`: Scoring entry point (`getTestScore`)
 - `src/router/index.js`: All routes and navigation guard

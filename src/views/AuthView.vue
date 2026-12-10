@@ -104,7 +104,6 @@ async function submit() {
   try {
     if (!isSignUp.value) {
       await store.signIn(email.value.trim(), password.value)
-      await store.loadProfile()
       router.replace(store.hasProfile ? '/' : '/profile')
       return
     }
