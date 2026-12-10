@@ -131,6 +131,16 @@ async function submit() {
       </h1>
 
       <form class="space-y-4" @submit.prevent="submit">
+        <div>
+          <label class="mb-1 block text-sm font-medium text-ink-soft">{{ t('auth.email') }}</label>
+          <BaseInput
+            v-model="email"
+            type="email"
+            autocomplete="email"
+            :placeholder="t('profile.emailPlaceholder')"
+          />
+        </div>
+
         <!-- Profile fields (signup only) -->
         <template v-if="isSignUp">
           <div>
@@ -162,16 +172,6 @@ async function submit() {
 
           <hr class="border-line" />
         </template>
-
-        <div>
-          <label class="mb-1 block text-sm font-medium text-ink-soft">{{ t('auth.email') }}</label>
-          <BaseInput
-            v-model="email"
-            type="email"
-            autocomplete="email"
-            :placeholder="t('profile.emailPlaceholder')"
-          />
-        </div>
 
         <div>
           <label class="mb-1 block text-sm font-medium text-ink-soft">{{

@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import { useProfileStore } from '@/stores/useProfileStore'
+import { legacyBackupEnabled } from '@/services/backup'
 import SettingsView from '@/views/SettingsView.vue'
 
 const authMocks = vi.hoisted(() => ({
@@ -41,6 +42,8 @@ describe('SettingsView backup uploads', () => {
   beforeEach(async () => {
     vi.stubGlobal('__COMMIT_SHA__', 'test')
     vi.stubGlobal('__BUILD_TIME__', new Date().toISOString())
+    // The legacy backup UI is hidden by default; these tests cover it with the flag on.
+    legacyBackupEnabled.value = true
     remote.profile = null
     remote.tests = []
     authMocks.getSession.mockResolvedValue({
@@ -118,5 +121,14 @@ describe('SettingsView backup uploads', () => {
     await vi.waitFor(() => expect(wrapper.vm.generatingQr).toBe(false))
 
     expect(uploads).toHaveLength(2)
+  })
+
+  it('hides the transfer, cloud and file sections when the flag is off', async () => {
+    legacyBackupEnabled.value = false
+    const wrapper = await mountView()
+
+    expect(wrapper.text()).not.toContain(en.transfer.title)
+    expect(wrapper.text()).not.toContain(en.settings.backupTitle)
+    expect(wrapper.text()).not.toContain(en.settings.fileActionsTitle)
   })
 })

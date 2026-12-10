@@ -50,7 +50,7 @@ async function onSignOut() {
       <h1 class="text-2xl font-bold tracking-wide">{{ t('nav.title') }}</h1>
 
       <!-- Desktop dropdown (sm+): positioned relative to button -->
-      <div class="relative hidden sm:block">
+      <div v-if="isAuthenticated" class="relative hidden sm:block">
         <BaseButton
           variant="icon"
           @click="toggleMenu"
@@ -125,6 +125,7 @@ async function onSignOut() {
 
       <!-- Mobile toggle button -->
       <BaseButton
+        v-if="isAuthenticated"
         variant="icon"
         class="sm:hidden"
         @click="toggleMenu"
@@ -147,7 +148,10 @@ async function onSignOut() {
       leave-from-class="opacity-100 translate-y-0"
       leave-to-class="opacity-0 -translate-y-2"
     >
-      <div v-if="menuOpen" class="origin-top border-t border-line bg-surface shadow-md sm:hidden">
+      <div
+        v-if="menuOpen && isAuthenticated"
+        class="origin-top border-t border-line bg-surface shadow-md sm:hidden"
+      >
         <ul class="divide-y divide-line-faint">
           <li>
             <RouterLink
@@ -213,7 +217,7 @@ async function onSignOut() {
   <!-- Backdrop for desktop dropdown -->
   <Transition name="fade">
     <div
-      v-if="menuOpen"
+      v-if="menuOpen && isAuthenticated"
       class="fixed inset-0 z-30 hidden sm:block"
       @click="closeMenu"
       aria-hidden="true"
