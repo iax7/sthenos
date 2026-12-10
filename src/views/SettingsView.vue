@@ -22,7 +22,7 @@ import { useTheme } from '@/composables/useTheme.js'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { generateLLMPrompt } from '@/services/promptGenerator.js'
-import { encodeBackup, fetchBackup, hashBackup } from '@/services/backup.js'
+import { encodeBackup, fetchBackup, hashBackup, legacyBackupEnabled } from '@/services/backup.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import AppCard from '@/components/ui/AppCard.vue'
@@ -384,7 +384,7 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard>
+    <AppCard v-if="legacyBackupEnabled">
       <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <QrCodeIcon class="size-5 text-ink-muted" />
         {{ t('transfer.title') }}
@@ -420,7 +420,7 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard>
+    <AppCard v-if="legacyBackupEnabled">
       <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <CloudArrowUpIcon class="size-6 text-ink-muted" />
         {{ t('settings.backupTitle') }}
@@ -470,7 +470,7 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard>
+    <AppCard v-if="legacyBackupEnabled">
       <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <DocumentIcon class="size-5 text-ink-muted" />
         {{ t('settings.fileActionsTitle') }}
@@ -489,6 +489,7 @@ function handleFileChange(e) {
     </AppCard>
 
     <input
+      v-if="legacyBackupEnabled"
       hidden
       ref="fileInput"
       type="file"

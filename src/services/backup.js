@@ -1,5 +1,10 @@
 // Backup transport: encode a Backup for a remote paste and fetch one back.
 // Base64 in transit is light obfuscation against indexing, not security.
+import { ref } from 'vue'
+
+// The paste/QR/file backup chain predates the backend DB, so its UI is hidden.
+// A dev flag will switch it back on; delete both once the DB path has settled.
+export const legacyBackupEnabled = ref(false)
 
 /**
  * Encode a string to UTF-8 safe base64.

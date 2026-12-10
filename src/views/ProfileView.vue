@@ -28,7 +28,6 @@ const name = ref('')
 const sex = ref('')
 const email = ref('')
 const dob = ref('')
-const isEditing = ref(false)
 const canScan = canScanQr()
 const scanning = ref(false)
 const pendingImport = ref(null)
@@ -121,7 +120,7 @@ async function onImportConfirmed() {
       </div>
     </div>
 
-    <div v-if="!isEditing" class="mb-4">
+    <div v-if="!profile?.name" class="mb-4">
       <BaseButton v-if="canScan" class="w-full" type="button" @click="scanning = true">
         <QrCodeIcon class="mr-1 size-5" />
         {{ t('transfer.scanButton') }}
@@ -131,6 +130,14 @@ async function onImportConfirmed() {
 
     <AppCard>
       <form @submit.prevent="save" class="space-y-6">
+        <!-- Email (owned by the Account, shown read-only) -->
+        <div v-if="email">
+          <label class="mb-2 block text-sm font-medium text-ink-soft">
+            {{ t('profile.email') }}
+          </label>
+          <BaseInput :model-value="email" type="email" disabled />
+        </div>
+
         <!-- Name -->
         <div>
           <label class="mb-2 block text-sm font-medium text-ink-soft">
@@ -159,14 +166,6 @@ async function onImportConfirmed() {
           </label>
           <BaseInput v-model="dob" type="date" class="w-full" />
           <p v-if="dobError" class="mt-1 text-sm text-danger">{{ dobError }}</p>
-        </div>
-
-        <!-- Email (owned by the Account, shown read-only) -->
-        <div v-if="email">
-          <label class="mb-2 block text-sm font-medium text-ink-soft">
-            {{ t('profile.email') }}
-          </label>
-          <BaseInput :model-value="email" type="email" disabled />
         </div>
 
         <!-- Actions -->
