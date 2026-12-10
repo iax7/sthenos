@@ -56,7 +56,8 @@ const dobError = computed(() => {
 })
 
 const canSave = computed(
-  () => name.value.trim() && (sex.value === 'M' || sex.value === 'F') && dob.value && !dobError.value,
+  () =>
+    name.value.trim() && (sex.value === 'M' || sex.value === 'F') && dob.value && !dobError.value,
 )
 
 async function save() {
@@ -94,13 +95,13 @@ async function onScanned(text) {
   importModalOpen.value = true
 }
 
-function onImportConfirmed() {
+async function onImportConfirmed() {
   const data = pendingImport.value
   const source = pendingImportUrl.value
   pendingImport.value = null
   pendingImportUrl.value = null
   if (!data) return
-  const result = importProfile(data)
+  const result = await importProfile(data)
   if (!result.ok) {
     pushToast(result.error || t('nav.importFailed'), 'error')
     return

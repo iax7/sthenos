@@ -46,7 +46,11 @@ function mapTestModelToRow(userId, test) {
 }
 
 export async function fetchRemoteProfile(userId) {
-  const { data, error } = await supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle()
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle()
   if (error) throw error
   return mapProfileRowToModel(data)
 }
@@ -59,7 +63,11 @@ export async function upsertRemoteProfile(userId, profile) {
     dob: profile.dob,
     updated_at: new Date().toISOString(),
   }
-  const { data, error } = await supabase.from('profiles').upsert(payload, { onConflict: 'user_id' }).select('*').single()
+  const { data, error } = await supabase
+    .from('profiles')
+    .upsert(payload, { onConflict: 'user_id' })
+    .select('*')
+    .single()
   if (error) throw error
   return mapProfileRowToModel(data)
 }

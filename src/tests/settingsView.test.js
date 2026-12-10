@@ -7,19 +7,53 @@ import en from '@/locales/en.json'
 import { useProfileStore } from '@/stores/useProfileStore'
 import SettingsView from '@/views/SettingsView.vue'
 
+const authMocks = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+}))
+
+const remote = vi.hoisted(() => ({ profile: null, tests: [] }))
+
+const serviceMocks = vi.hoisted(() => ({
+  fetchRemoteProfile: vi.fn(async () => remote.profile),
+  fetchRemoteTests: vi.fn(async () => remote.tests),
+  upsertRemoteProfile: vi.fn(async (_userId, profile) => {
+    remote.profile = { ...profile }
+    return remote.profile
+  }),
+  insertRemoteTest: vi.fn(async (_userId, test) => ({
+    id: `t${remote.tests.length + 1}`,
+    ...test,
+  })),
+  updateRemoteTest: vi.fn(async (_userId, id, test) => ({ id, ...test })),
+  deleteRemoteTest: vi.fn(async () => {}),
+  upsertRemoteTestByDate: vi.fn(async (_userId, test) => test),
+  clearRemoteProfile: vi.fn(async () => {}),
+}))
+
+vi.mock('@/utils/supabase.js', () => ({ supabase: { auth: authMocks } }))
+vi.mock('@/services/supabaseProfileService.js', () => serviceMocks)
+
 describe('SettingsView backup uploads', () => {
   let pinia
   let store
   let uploads
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.stubGlobal('__COMMIT_SHA__', 'test')
     vi.stubGlobal('__BUILD_TIME__', new Date().toISOString())
+    remote.profile = null
+    remote.tests = []
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
     pinia = createPinia()
     setActivePinia(pinia)
     store = useProfileStore()
-    store.saveProfile({ name: 'Athlete', gender: 'M', dob: '1990-01-01', email: '' })
-    store.appendTest({ date: '2025-01-01', cooper: 10 })
+    await store.initialize()
+    await store.saveProfile({ name: 'Athlete', sex: 'M', dob: '1990-01-01', email: '' })
+    await store.appendTest({ date: '2025-01-01', cooper: 10 })
 
     uploads = []
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, options) => {
@@ -80,7 +114,7 @@ describe('SettingsView backup uploads', () => {
 
     await qrButton.trigger('click')
     await vi.waitFor(() => expect(wrapper.vm.generatingQr).toBe(false))
-    store.appendTest({ date: '2025-02-01', cooper: 12 })
+    await store.appendTest({ date: '2025-02-01', cooper: 12 })
     await qrButton.trigger('click')
     await vi.waitFor(() => expect(wrapper.vm.generatingQr).toBe(false))
 

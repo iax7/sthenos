@@ -64,7 +64,10 @@ describe('useProfileStore (Supabase)', () => {
     serviceMocks.fetchRemoteProfile.mockResolvedValue(null)
     serviceMocks.fetchRemoteTests.mockResolvedValue([])
     serviceMocks.upsertRemoteProfile.mockImplementation(async (_userId, profile) => profile)
-    serviceMocks.insertRemoteTest.mockImplementation(async (_userId, test) => ({ id: '1', ...test }))
+    serviceMocks.insertRemoteTest.mockImplementation(async (_userId, test) => ({
+      id: '1',
+      ...test,
+    }))
     serviceMocks.updateRemoteTest.mockImplementation(async (_userId, testId, test) => ({
       id: testId,
       ...test,
@@ -114,7 +117,12 @@ describe('useProfileStore (Supabase)', () => {
     const store = useProfileStore()
     await store.initialize()
 
-    await store.saveProfile({ name: 'Taylor', sex: 'm', dob: '1990-01-01', email: ' test@mail.com ' })
+    await store.saveProfile({
+      name: 'Taylor',
+      sex: 'm',
+      dob: '1990-01-01',
+      email: ' test@mail.com ',
+    })
     expect(serviceMocks.upsertRemoteProfile).toHaveBeenCalledTimes(1)
     expect(store.profile.sex).toBe('M')
   })
@@ -187,7 +195,10 @@ describe('useProfileStore (Supabase)', () => {
 
   it('seeds the Account profile and tests from local legacy data on first login', async () => {
     localStorage.setItem('user_profile_v1', JSON.stringify({ name: 'Ana', gender: 'M', age: 30 }))
-    localStorage.setItem('user_tests_v1', JSON.stringify([{ date: '2025-01-15', pullup: 10, cooper: 7 }]))
+    localStorage.setItem(
+      'user_tests_v1',
+      JSON.stringify([{ date: '2025-01-15', pullup: 10, cooper: 7 }]),
+    )
 
     authMocks.getSession.mockResolvedValue({
       data: { session: { user: { id: 'u1' } } },

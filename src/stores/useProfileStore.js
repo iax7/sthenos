@@ -67,7 +67,12 @@ export function migrateProfile(data) {
 export function normalizeProfile(data) {
   return {
     name: (typeof data.name === 'string' ? data.name : '').trim(),
-    sex: (typeof data.sex === 'string' ? data.sex : typeof data.gender === 'string' ? data.gender : '')
+    sex: (typeof data.sex === 'string'
+      ? data.sex
+      : typeof data.gender === 'string'
+        ? data.gender
+        : ''
+    )
       .toUpperCase()
       .trim(),
     email: (typeof data.email === 'string' ? data.email : '').trim(),
@@ -346,9 +351,9 @@ export const useProfileStore = defineStore('userStore', () => {
 
     const importedTests = Array.isArray(data.tests)
       ? data.tests.map((t) => ({
-        date: typeof t.date === 'string' ? t.date : new Date().toISOString().slice(0, 10),
-        ...pickTestFields(t),
-      }))
+          date: typeof t.date === 'string' ? t.date : new Date().toISOString().slice(0, 10),
+          ...pickTestFields(t),
+        }))
       : []
 
     const migrated = migrateProfile(data)
