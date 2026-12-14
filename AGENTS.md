@@ -66,7 +66,7 @@ pnpm test:e2e:ui    # Playwright with browser UI
 pnpm test:e2e:headed  # Playwright in headed mode
 ```
 
-Node version is pinned via `mise.toml` (Node 24). Package manager is pnpm.
+Node version is pinned via `mise.toml` (Node 26). Package manager is pnpm.
 
 **Unit tests** live in `src/tests/` (jsdom, setup in `src/tests/setup.js`); `tests/e2e/**` is excluded from Vitest.
 **E2E tests** live in `tests/e2e/` (Playwright), run against two projects: `chromium` and `mobile` (Pixel 5). The dev server starts automatically. `visual.spec.js` holds screenshot baselines for both themes (desktop only); regenerate them with `--update-snapshots` only when a visual change is intended.
