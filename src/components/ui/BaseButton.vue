@@ -7,7 +7,7 @@ const props = defineProps({
 })
 
 const base =
-  'inline-flex items-center justify-center font-medium transition-colors focus:outline-none disabled:opacity-50 disabled:pointer-events-none'
+  'inline-flex items-center justify-center font-medium transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-out hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-accent-focus focus-visible:outline-none active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50'
 const sizes = {
   default: 'px-4 py-2 shadow-md rounded-md',
   icon: 'size-9 border border-line rounded-lg text-sm text-ink-subtle',

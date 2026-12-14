@@ -7,6 +7,7 @@ import HomeChart from '@/components/HomeChart.vue'
 import HomeHeader from '@/components/HomeHeader.vue'
 import DashboardSummary from '@/components/DashboardSummary.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
+import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import { getTestScore } from '@/services/exercises.js'
 import { calculateDashboardSummary } from '@/services/exerciseCollectionService.js'
 import { ChevronRightIcon, PencilIcon } from '@heroicons/vue/24/outline'
@@ -57,13 +58,15 @@ const lastTest = computed(() => {
     <DashboardSummary :summary="dashboardSummary" />
     <router-link
       to="/tests"
-      class="mt-4 flex flex-col rounded-lg border border-line bg-surface px-4 py-4 shadow-sm hover:bg-surface-muted"
+      class="group mt-4 flex flex-col rounded-lg border border-line bg-surface px-4 py-4 shadow-sm transition-[transform,box-shadow,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-muted hover:shadow-md active:translate-y-0 active:scale-[0.995]"
     >
       <div class="flex items-center justify-between">
         <span class="text-lg font-semibold text-ink">{{ t('dashboard.table.title') }}</span>
         <span class="flex items-center gap-1 text-sm text-ink-faint"
           >{{ tests.length }} {{ t('nav.entries') }}
-          <ChevronRightIcon class="size-4" />
+          <ChevronRightIcon
+            class="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+          />
         </span>
       </div>
       <div
@@ -85,8 +88,8 @@ const lastTest = computed(() => {
           <div class="flex flex-col items-end">
             <span class="text-xs tracking-wide text-ink-faint uppercase">⭐️ Score</span>
             <span class="text-2xl font-bold text-accent-text"
-              >{{ lastTest.score }}
-              <span class="text-sm font-medium text-accent-muted">pts</span></span
+              ><AnimatedNumber :value="lastTest.score" />{{ ' '
+              }}<span class="text-sm font-medium text-accent-muted">pts</span></span
             >
             <span
               v-if="lastTest.scoreDiff !== null"
@@ -98,7 +101,7 @@ const lastTest = computed(() => {
           </div>
           <button
             @click="editLastTest"
-            class="rounded-lg border border-line p-2.5 text-accent-muted transition-colors hover:border-accent-line hover:bg-accent-soft hover:text-accent-text"
+            class="rounded-lg border border-line p-2.5 text-accent-muted transition-[transform,color,background-color,border-color] duration-150 ease-out hover:border-accent-line hover:bg-accent-soft hover:text-accent-text active:scale-95"
             :aria-label="t('exercise.edit')"
           >
             <PencilIcon class="size-5" />

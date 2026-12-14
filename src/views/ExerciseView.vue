@@ -16,6 +16,7 @@ import {
 import BaseButton from '@/components/ui/BaseButton.vue'
 import AppCard from '@/components/ui/AppCard.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
+import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import {
   PencilIcon,
   ArrowLeftIcon,
@@ -189,7 +190,7 @@ const exercisesScore = computed(() => {
       <p class="text-ink-subtle">{{ t('exercise.editor.invalidTest') }}</p>
     </AppCard>
 
-    <div v-else>
+    <div v-else class="stagger-in">
       <AppCard>
         <div class="flex items-center justify-between">
           <p class="text-lg font-semibold text-ink-soft">
@@ -243,7 +244,7 @@ const exercisesScore = computed(() => {
             <p
               class="relative bg-linear-to-br from-indigo-600 to-purple-600 bg-clip-text text-6xl font-black text-transparent tabular-nums dark:from-indigo-400 dark:to-purple-400"
             >
-              {{ totalScore }}
+              <AnimatedNumber :value="totalScore" />
             </p>
           </div>
         </div>
@@ -256,8 +257,9 @@ const exercisesScore = computed(() => {
           </h2>
           <div class="text-right">
             <p class="font-mono text-lg font-semibold text-accent-text">
-              {{ calculateCooperPoints(exerciseData.cooper.laps, exerciseData.cooper.level)
-              }}<span class="ml-0.5 text-sm font-medium text-accent-muted">pts</span>
+              <AnimatedNumber
+                :value="calculateCooperPoints(exerciseData.cooper.laps, exerciseData.cooper.level)"
+              /><span class="ml-0.5 text-sm font-medium text-accent-muted">pts</span>
             </p>
           </div>
         </div>
@@ -273,7 +275,7 @@ const exercisesScore = computed(() => {
               </div>
               <div :hidden="exerciseData.cooper.laps <= 0">
                 <span
-                  class="rounded-lg px-4 py-2 text-sm font-bold tracking-wide whitespace-nowrap uppercase shadow"
+                  class="rounded-lg px-4 py-2 text-sm font-bold tracking-wide whitespace-nowrap uppercase shadow transition-colors duration-200"
                   :style="{
                     backgroundColor: cooperLevelStyle.backgroundColor,
                     color: cooperLevelStyle.color,
@@ -293,15 +295,17 @@ const exercisesScore = computed(() => {
             {{ t('dashboard.table.title') }}
           </h2>
           <p class="font-mono text-lg font-semibold text-accent-text">
-            {{ exercisesScore
-            }}<span class="ml-0.5 text-sm font-medium text-accent-muted">pts</span>
+            <AnimatedNumber :value="exercisesScore" /><span
+              class="ml-0.5 text-sm font-medium text-accent-muted"
+              >pts</span
+            >
           </p>
         </div>
         <div class="divide-y divide-line-faint overflow-hidden rounded-lg border border-line-faint">
           <div
             v-for="(key, idx) in Object.keys(exerciseData.exercises)"
             :key="idx"
-            class="flex items-center gap-3 px-4 py-3"
+            class="flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-surface-muted"
           >
             <div class="flex min-w-0 flex-1 items-center gap-2">
               <span class="text-sm font-semibold text-ink-soft">{{ t(exerciseLabels[key]) }}</span>
@@ -331,8 +335,10 @@ const exercisesScore = computed(() => {
             <div class="h-4 w-px shrink-0 bg-surface-strong"></div>
             <span
               class="w-14 shrink-0 text-right font-mono text-sm font-bold text-accent-text tabular-nums"
-              >{{ exerciseData.exercises[key].points
-              }}<span class="ml-0.5 text-xs font-medium text-accent-muted">pts</span></span
+              ><AnimatedNumber :value="exerciseData.exercises[key].points" /><span
+                class="ml-0.5 text-xs font-medium text-accent-muted"
+                >pts</span
+              ></span
             >
           </div>
         </div>

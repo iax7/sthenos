@@ -56,12 +56,12 @@ function goBack() {
       <p class="mb-6 text-sm text-ink-muted">{{ t('settings.exerciseVersionsDescription') }}</p>
 
       <!-- Grid responsivo: 1 columna en móvil, 2 en tablet, 3 en desktop -->
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+      <div class="stagger-in grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         <!-- Exercise Versions -->
         <div
           v-for="exercise in exerciseVersions"
           :key="exercise.title"
-          class="rounded-lg border border-line bg-surface p-4 shadow-sm"
+          class="rounded-lg border border-line bg-surface p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
         >
           <h4 class="mb-3 border-b border-line-strong pb-2 text-sm font-semibold text-ink">
             {{ t(exercise.title) }}
@@ -70,7 +70,7 @@ function goBack() {
             <div
               v-for="version in exercise.versions"
               :key="version.value"
-              class="flex items-center justify-between border-b border-line px-2 py-2 transition-colors last:border-b-0 hover:bg-info-soft"
+              class="flex items-center justify-between border-b border-line px-2 py-2 transition-colors duration-150 last:border-b-0 hover:bg-info-soft"
             >
               <span class="text-xs font-medium text-ink">{{ t(version.labelKey) }}</span>
               <span class="text-xs font-bold text-info tabular-nums">
@@ -81,7 +81,9 @@ function goBack() {
         </div>
 
         <!-- Cooper Test -->
-        <div class="rounded-lg border border-line bg-surface p-4 shadow-sm">
+        <div
+          class="rounded-lg border border-line bg-surface p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
+        >
           <h4 class="mb-2.5 border-b border-line-strong pb-2 text-sm font-semibold text-ink">
             {{ t('exercise.editor.cooperTest') }}
           </h4>
@@ -95,7 +97,7 @@ function goBack() {
             <div
               v-for="level in cooperLevels"
               :key="level.level"
-              class="flex items-center justify-between border-b border-line px-2 py-2 transition-colors last:border-b-0 hover:bg-info-soft"
+              class="flex items-center justify-between border-b border-line px-2 py-2 transition-colors duration-150 last:border-b-0 hover:bg-info-soft"
             >
               <div class="flex items-center gap-2">
                 <CooperLevelDot :level="level.level" :size="16" />

@@ -255,19 +255,25 @@ const chartData = computed(() => {
   }
 })
 
+function reducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
 const chartOptions = computed(() => {
   if (!stats.value) return {}
+  const calm = reducedMotion()
   return {
     responsive: true,
     maintainAspectRatio: false,
-    animation: {
-      duration: 750,
-      easing: 'easeInOutQuart',
-    },
+    animation: calm ? false : { duration: 750, easing: 'easeInOutQuart' },
     transitions: {
       active: {
         animation: {
-          duration: 300,
+          duration: calm ? 0 : 300,
         },
       },
     },
@@ -282,6 +288,7 @@ const chartOptions = computed(() => {
         backgroundColor: palette.value.tooltip,
         padding: 12,
         cornerRadius: 8,
+        animation: { duration: calm ? 0 : 120 },
         titleFont: { size: 13, weight: 'bold' },
         bodyFont: { size: 12 },
         callbacks: {
@@ -366,7 +373,7 @@ const chartOptions = computed(() => {
           @click="selectedMetric = m.key"
           :aria-pressed="selectedMetric === m.key"
           :class="[
-            'rounded-full px-3 py-1.5 text-sm font-medium transition-all',
+            'rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-150 ease-out active:scale-95',
             selectedMetric === m.key
               ? 'bg-accent text-accent-ink shadow-sm ring-2 ring-accent-line'
               : 'border border-line text-ink-muted hover:bg-surface-muted',
@@ -395,7 +402,7 @@ const chartOptions = computed(() => {
           :aria-pressed="showMovingAverage"
           @click="showMovingAverage = !showMovingAverage"
           :class="[
-            'rounded-full px-3 py-1.5 text-sm font-medium transition-all',
+            'rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-150 ease-out active:scale-95',
             showMovingAverage
               ? 'bg-accent text-accent-ink shadow-sm ring-2 ring-accent-line'
               : 'border border-line text-ink-muted hover:bg-surface-muted',

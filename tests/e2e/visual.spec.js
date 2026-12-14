@@ -32,6 +32,8 @@ for (const theme of ['light', 'dark']) {
   test.describe(theme, () => {
     test.beforeEach(async ({ page }) => {
       test.skip(test.info().project.name === 'mobile', 'desktop baselines only')
+      // Capture final states, never mid-animation counter frames.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.addInitScript(
         ({ profile, tests, theme }) => {
           localStorage.setItem('user_profile_v1', JSON.stringify(profile))

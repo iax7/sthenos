@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { PlusIcon, PencilIcon, TrashIcon, ChevronRightIcon } from '@heroicons/vue/24/outline'
 import { getTestScore } from '@/services/exercises.js'
@@ -38,10 +39,10 @@ const groupedByYear = computed(() => {
   let lastYear = null
   for (const row of mapped) {
     if (row._parts.year !== lastYear) {
-      groups.push({ type: 'year', year: row._parts.year })
+      groups.push({ type: 'year', key: `year-${row._parts.year}`, year: row._parts.year })
       lastYear = row._parts.year
     }
-    groups.push({ type: 'row', data: row })
+    groups.push({ type: 'row', key: `row-${row.date || row._idx}`, data: row })
   }
   return groups
 })
@@ -63,26 +64,34 @@ const groupedByYear = computed(() => {
       </BaseButton>
     </div>
 
-    <div class="divide-y divide-line-faint overflow-hidden rounded-lg bg-surface shadow-lg">
-      <div v-if="groupedByYear.length === 0" class="px-4 py-8 text-center text-ink-faint">
+    <TransitionGroup
+      tag="div"
+      name="layout"
+      class="divide-y divide-line-faint overflow-hidden rounded-lg bg-surface shadow-lg"
+    >
+      <div
+        v-if="groupedByYear.length === 0"
+        key="empty"
+        class="px-4 py-8 text-center text-ink-faint"
+      >
         {{ t('dashboard.table.noTests') }}
       </div>
 
-      <template v-for="(item, i) in groupedByYear" :key="i">
+      <div
+        v-for="item in groupedByYear"
+        :key="item.key"
+        :class="
+          item.type === 'year'
+            ? 'border-b border-line-faint px-4 py-1.5 text-center text-xs font-bold tracking-widest text-ink-faint uppercase'
+            : 'group flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-surface-muted active:bg-surface-subtle'
+        "
+        @click="item.type === 'row' && $emit('view', item.data._idx)"
+      >
         <!-- Year separator -->
-        <div
-          v-if="item.type === 'year'"
-          class="border-b border-line-faint px-4 py-1.5 text-center text-xs font-bold tracking-widest text-ink-faint uppercase"
-        >
-          {{ item.year }}
-        </div>
+        <template v-if="item.type === 'year'">{{ item.year }}</template>
 
         <!-- Entry row -->
-        <div
-          v-else
-          class="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-muted"
-          @click="$emit('view', item.data._idx)"
-        >
+        <template v-else>
           <!-- Date -->
           <div class="min-w-0 flex-1">
             <div class="leading-tight font-semibold text-ink capitalize">
@@ -97,8 +106,10 @@ const groupedByYear = computed(() => {
           <div
             class="flex shrink-0 items-baseline gap-1 text-xl font-bold text-accent-text tabular-nums"
           >
-            {{ item.data._score
-            }}<span class="ml-0.5 text-sm font-medium text-accent-muted">pts</span>
+            <AnimatedNumber :value="item.data._score" /><span
+              class="ml-0.5 text-sm font-medium text-accent-muted"
+              >pts</span
+            >
           </div>
 
           <div class="h-6 w-px shrink-0 bg-surface-strong"></div>
@@ -130,9 +141,11 @@ const groupedByYear = computed(() => {
             </BaseButton>
           </div>
 
-          <ChevronRightIcon class="size-4 shrink-0 text-ink-faint" />
-        </div>
-      </template>
-    </div>
+          <ChevronRightIcon
+            class="size-4 shrink-0 text-ink-faint transition-transform duration-200 group-hover:translate-x-0.5"
+          />
+        </template>
+      </div>
+    </TransitionGroup>
   </div>
 </template>

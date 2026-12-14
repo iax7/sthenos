@@ -51,25 +51,25 @@ function closeMenu() {
         >
           <div
             v-if="menuOpen"
-            class="absolute top-full right-0 mt-2 w-48 rounded-md border border-line bg-surface py-1 shadow-lg"
+            class="absolute top-full right-0 mt-2 w-48 origin-top-right rounded-md border border-line bg-surface py-1 shadow-lg"
           >
             <RouterLink
               :to="{ name: 'home' }"
-              class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <HomeIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.home') }}</span>
             </RouterLink>
             <RouterLink
               :to="{ name: 'tests' }"
-              class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <RectangleStackIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.tests') }}</span>
             </RouterLink>
             <RouterLink
               :to="{ name: 'info' }"
-              class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <InformationCircleIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.info') }}</span>
@@ -77,7 +77,7 @@ function closeMenu() {
             <hr class="my-1 border-line" />
             <RouterLink
               :to="{ name: 'settings' }"
-              class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <CogIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.settings') }}</span>
@@ -110,12 +110,12 @@ function closeMenu() {
       leave-from-class="opacity-100 translate-y-0"
       leave-to-class="opacity-0 -translate-y-2"
     >
-      <div v-if="menuOpen" class="border-t border-line bg-surface shadow-md sm:hidden">
+      <div v-if="menuOpen" class="origin-top border-t border-line bg-surface shadow-md sm:hidden">
         <ul class="divide-y divide-line-faint">
           <li>
             <RouterLink
               :to="{ name: 'home' }"
-              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium transition-colors duration-150 hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <HomeIcon class="h-6 w-6 shrink-0" /><span>{{ t('nav.home') }}</span>
@@ -124,7 +124,7 @@ function closeMenu() {
           <li>
             <RouterLink
               :to="{ name: 'tests' }"
-              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium transition-colors duration-150 hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <RectangleStackIcon class="h-6 w-6 shrink-0" /><span>{{ t('nav.tests') }}</span>
@@ -133,7 +133,7 @@ function closeMenu() {
           <li>
             <RouterLink
               :to="{ name: 'info' }"
-              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium transition-colors duration-150 hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <InformationCircleIcon class="h-6 w-6 shrink-0" /><span>{{ t('nav.info') }}</span>
@@ -142,7 +142,7 @@ function closeMenu() {
           <li>
             <RouterLink
               :to="{ name: 'settings' }"
-              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+              class="flex w-full items-center gap-3 px-5 py-4 text-base font-medium transition-colors duration-150 hover:bg-surface-muted active:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
               @click="closeMenu"
             >
               <CogIcon class="h-6 w-6 shrink-0" /><span>{{ t('nav.settings') }}</span>
@@ -154,10 +154,12 @@ function closeMenu() {
   </nav>
 
   <!-- Backdrop for desktop dropdown -->
-  <div
-    v-if="menuOpen"
-    class="fixed inset-0 z-30 hidden sm:block"
-    @click="closeMenu"
-    aria-hidden="true"
-  />
+  <Transition name="fade">
+    <div
+      v-if="menuOpen"
+      class="fixed inset-0 z-30 hidden sm:block"
+      @click="closeMenu"
+      aria-hidden="true"
+    />
+  </Transition>
 </template>

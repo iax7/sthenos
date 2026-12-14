@@ -27,12 +27,17 @@ const radius = computed(() => props.size / 2)
 </script>
 
 <template>
-  <div class="group relative inline-flex items-center">
+  <div
+    class="group relative inline-flex items-center rounded-full focus-visible:ring-2 focus-visible:ring-accent-focus focus-visible:outline-none"
+    tabindex="0"
+    role="img"
+    :aria-label="t(meta.labelKey)"
+  >
     <svg
       :width="props.size"
       :height="props.size"
       :viewBox="`0 0 ${props.size} ${props.size}`"
-      class="cursor-help"
+      class="cursor-help transition-transform duration-150 ease-out group-hover:scale-110 group-focus-visible:scale-110"
     >
       <circle
         :cx="radius"
@@ -55,7 +60,8 @@ const radius = computed(() => props.size / 2)
       </text>
     </svg>
     <div
-      class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 rounded bg-tooltip px-2 py-1 font-medium whitespace-nowrap text-tooltip-ink opacity-0 transition group-hover:opacity-100"
+      class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 translate-y-1 rounded bg-tooltip px-2 py-1 font-medium whitespace-nowrap text-tooltip-ink opacity-0 transition duration-100 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+      aria-hidden="true"
     >
       {{ t(meta.labelKey) }}
     </div>

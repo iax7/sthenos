@@ -58,7 +58,7 @@ watch(
           v-for="v in versions"
           :key="typeof v === 'string' ? v : v.value"
           type="button"
-          class="flex-1 border-r border-line-strong px-1 py-2 text-xs font-medium transition last:border-r-0 focus:ring-2 focus:ring-accent-focus focus:outline-none focus:ring-inset md:px-2"
+          class="flex-1 border-r border-line-strong px-1 py-2 text-xs font-medium transition-all duration-150 ease-out last:border-r-0 focus:ring-2 focus:ring-accent-focus focus:outline-none focus:ring-inset active:scale-[0.98] md:px-2"
           :class="
             versionValue === (typeof v === 'string' ? v : v.value)
               ? (typeof v === 'string' ? v : v.value) === 'c'

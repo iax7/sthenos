@@ -363,7 +363,7 @@ function handleFileChange(e) {
           :key="option.value"
           type="button"
           :aria-pressed="theme === option.value"
-          class="rounded-md px-4 py-1.5 text-sm font-medium transition-colors"
+          class="rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-150 hover:text-ink active:scale-95"
           :class="
             theme === option.value
               ? 'bg-surface text-ink-strong shadow-sm dark:bg-surface-strong'
@@ -444,7 +444,7 @@ function handleFileChange(e) {
         <button
           v-if="url"
           type="button"
-          class="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-ink-subtle transition-colors hover:text-accent-strong"
+          class="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-ink-subtle transition-[color,transform] duration-150 hover:text-accent-strong active:scale-90"
           @click="copyUrl"
           :title="t('settings.copyUrl')"
         >

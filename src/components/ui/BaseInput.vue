@@ -23,6 +23,6 @@ function onInput(e) {
     :min="props.min"
     :required="props.required"
     @input="onInput"
-    class="w-full rounded-md border border-line-strong bg-surface px-3 py-2 focus:border-accent-focus focus:ring-2 focus:ring-accent-focus focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+    class="w-full rounded-md border border-line-strong bg-surface px-3 py-2 transition-[border-color,box-shadow] duration-150 ease-out focus:border-accent-focus focus:ring-2 focus:ring-accent-focus focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
   />
 </template>

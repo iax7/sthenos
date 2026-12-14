@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppCard from '@/components/ui/AppCard.vue'
+import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import { ArrowUpIcon, ArrowDownIcon, MinusIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
@@ -63,7 +64,7 @@ const cooperTheme = computed(() => {
     <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
       <h2>{{ t('dashboard.summary.title') }}</h2>
       <p v-if="hasTests" class="text-sm text-ink-subtle">
-        {{ summary.testCount }} {{ t('dashboard.summary.tests')
+        <AnimatedNumber :value="summary.testCount" /> {{ t('dashboard.summary.tests')
         }}<template v-if="summary.firstYear">
           · {{ t('dashboard.summary.since') }} {{ summary.firstYear }}</template
         >
@@ -74,9 +75,10 @@ const cooperTheme = computed(() => {
       {{ t('dashboard.summary.addFirst') }}
     </div>
 
-    <div v-else class="flex flex-wrap items-stretch gap-2">
+    <TransitionGroup v-else tag="div" name="layout" class="flex flex-wrap items-stretch gap-2">
       <div
-        class="flex min-w-[130px] flex-1 flex-col rounded-lg border px-3 py-2.5 text-center"
+        key="improvement"
+        class="flex min-w-[130px] flex-1 flex-col rounded-lg border px-3 py-2.5 text-center transition-colors duration-200"
         :class="improvementTheme.tileClass"
       >
         <div class="text-xs tracking-wide text-ink-subtle uppercase">
@@ -90,8 +92,12 @@ const cooperTheme = computed(() => {
             class="text-2xl font-bold tabular-nums sm:text-3xl"
             :class="improvementTheme.valueClass"
           >
-            <component :is="improvementTheme.sign" class="mr-0.5 inline size-5 align-baseline" />
-            {{ (improvement > 0 ? '+' : '') + nf.format(improvement) }}
+            <component :is="improvementTheme.sign" class="mr-0.5 inline size-5 align-baseline" />{{
+              ' '
+            }}<AnimatedNumber
+              :value="improvement"
+              :format="(v) => (v > 0 ? '+' : '') + nf.format(v)"
+            />
           </div>
           <div class="mt-0.5 text-[10px] tracking-wider text-ink-faint uppercase">
             {{ t('dashboard.summary.points') }}
@@ -101,13 +107,14 @@ const cooperTheme = computed(() => {
 
       <div
         v-if="best !== null"
+        key="best"
         class="flex min-w-[130px] flex-1 flex-col rounded-lg border border-line-strong px-3 py-2.5 text-center"
       >
         <div class="text-xs tracking-wide text-ink-subtle uppercase">
           {{ t('dashboard.summary.best') }}
         </div>
         <div class="text-2xl font-bold text-ink tabular-nums sm:text-3xl">
-          {{ nf.format(best) }}
+          <AnimatedNumber :value="best" :format="(v) => nf.format(v)" />
         </div>
         <div class="mt-0.5 text-[10px] tracking-wider text-ink-faint uppercase">
           {{ t('dashboard.summary.points') }}
@@ -116,7 +123,8 @@ const cooperTheme = computed(() => {
 
       <div
         v-if="cooperLabel"
-        class="flex min-w-[130px] flex-1 flex-col rounded-lg border px-3 py-2.5 text-center"
+        key="cooper"
+        class="flex min-w-[130px] flex-1 flex-col rounded-lg border px-3 py-2.5 text-center transition-colors duration-200"
         :class="cooperTheme.tileClass"
       >
         <div class="text-xs tracking-wide text-ink-subtle uppercase">
@@ -126,6 +134,6 @@ const cooperTheme = computed(() => {
           {{ cooperLabel }}
         </div>
       </div>
-    </div>
+    </TransitionGroup>
   </AppCard>
 </template>

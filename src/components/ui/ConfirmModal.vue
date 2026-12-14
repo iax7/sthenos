@@ -22,14 +22,7 @@ function onConfirm() {
 
 <template>
   <Teleport to="body">
-    <Transition
-      enter-active-class="transition-opacity duration-150"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="transition-opacity duration-100"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
+    <Transition name="modal">
       <div
         v-if="open"
         class="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -43,7 +36,7 @@ function onConfirm() {
 
         <!-- Panel -->
         <div
-          class="relative z-10 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl ring-1 ring-ink-strong/10"
+          class="modal-panel relative z-10 w-full max-w-sm rounded-xl bg-surface p-6 shadow-xl ring-1 ring-ink-strong/10"
         >
           <div class="flex items-start gap-4">
             <!-- Danger icon -->
@@ -99,14 +92,14 @@ function onConfirm() {
           <div class="mt-6 flex justify-end gap-3">
             <button
               type="button"
-              class="inline-flex items-center justify-center rounded-md bg-surface-strong px-4 py-2 text-sm font-medium text-ink-soft shadow-md transition-colors hover:bg-surface-hover focus:outline-none"
+              class="inline-flex items-center justify-center rounded-md bg-surface-strong px-4 py-2 text-sm font-medium text-ink-soft shadow-md transition-all duration-150 ease-out hover:-translate-y-px hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent-focus focus-visible:outline-none active:translate-y-0 active:scale-[0.97]"
               @click="onCancel"
             >
               <slot name="cancel-label">Cancel</slot>
             </button>
             <button
               type="button"
-              class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium shadow-md transition-colors focus:outline-none"
+              class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium shadow-md transition-all duration-150 ease-out hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-accent-focus focus-visible:outline-none active:translate-y-0 active:scale-[0.97]"
               :class="{
                 'bg-red-600 text-white hover:bg-red-700': confirmVariant === 'danger',
                 'bg-accent text-accent-ink hover:bg-accent-strong': confirmVariant === 'primary',

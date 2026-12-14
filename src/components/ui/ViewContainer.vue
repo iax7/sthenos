@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl">
+  <div class="stagger-in mx-auto w-full max-w-3xl">
     <slot />
   </div>
 </template>

@@ -152,7 +152,7 @@ function onImportConfirmed() {
             <label class="flex-1 cursor-pointer">
               <input type="radio" class="peer sr-only" value="M" v-model="gender" required />
               <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong dark:peer-checked:bg-surface-strong"
+                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all duration-150 peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong active:scale-[0.98] dark:peer-checked:bg-surface-strong"
               >
                 {{ t('profile.male') }}
               </span>
@@ -160,7 +160,7 @@ function onImportConfirmed() {
             <label class="flex-1 cursor-pointer">
               <input type="radio" class="peer sr-only" value="F" v-model="gender" required />
               <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong dark:peer-checked:bg-surface-strong"
+                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all duration-150 peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong active:scale-[0.98] dark:peer-checked:bg-surface-strong"
               >
                 {{ t('profile.female') }}
               </span>

@@ -22,7 +22,11 @@ watch(
   <div class="flex min-h-screen w-full flex-col">
     <AppNavbar />
     <main class="flex flex-1 flex-col gap-4 px-4 pt-4 pb-6 md:items-center">
-      <router-view />
+      <router-view v-slot="{ Component, route }">
+        <Transition name="page-sweep" mode="out-in">
+          <component :is="Component" :key="route.path" />
+        </Transition>
+      </router-view>
     </main>
     <AppFooter />
     <ToastContainer />

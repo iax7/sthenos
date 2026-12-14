@@ -80,33 +80,35 @@ function close() {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="open"
-      class="fixed inset-0 z-50 flex flex-col bg-black text-white"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div class="flex items-center justify-between p-4">
-        <div>
-          <h2 class="text-lg font-semibold">{{ t('transfer.scannerTitle') }}</h2>
-          <p class="text-sm text-gray-300">{{ t('transfer.scannerHint') }}</p>
+    <Transition name="fade">
+      <div
+        v-if="open"
+        class="fixed inset-0 z-50 flex flex-col bg-black text-white"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="flex items-center justify-between p-4">
+          <div>
+            <h2 class="text-lg font-semibold">{{ t('transfer.scannerTitle') }}</h2>
+            <p class="text-sm text-gray-300">{{ t('transfer.scannerHint') }}</p>
+          </div>
+          <button
+            type="button"
+            class="rounded-lg p-2 text-gray-300 transition-colors duration-150 hover:text-white active:scale-95"
+            :aria-label="t('app.cancel')"
+            @click="close"
+          >
+            <XMarkIcon class="size-6" />
+          </button>
         </div>
-        <button
-          type="button"
-          class="rounded-lg p-2 text-gray-300 hover:text-white"
-          :aria-label="t('app.cancel')"
-          @click="close"
-        >
-          <XMarkIcon class="size-6" />
-        </button>
-      </div>
 
-      <div class="relative flex-1 overflow-hidden">
-        <video ref="video" class="size-full object-cover" muted playsinline />
-        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div class="size-64 max-w-[80vw] rounded-xl ring-2 ring-white/70" />
+        <div class="relative flex-1 overflow-hidden">
+          <video ref="video" class="size-full object-cover" muted playsinline />
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div class="size-64 max-w-[80vw] rounded-xl ring-2 ring-white/70" />
+          </div>
         </div>
       </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>
