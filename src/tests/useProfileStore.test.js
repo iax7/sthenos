@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { migrateProfile, normalizeProfile, useProfileStore } from '@/stores/useProfileStore.js'
 
@@ -7,6 +7,8 @@ const authMocks = vi.hoisted(() => ({
   signIn: vi.fn(),
   signUp: vi.fn(),
   signOut: vi.fn(),
+  requestPasswordReset: vi.fn(),
+  resetPassword: vi.fn(),
 }))
 
 const serviceMocks = vi.hoisted(() => ({
@@ -27,6 +29,8 @@ vi.mock('@/utils/backend.js', () => ({
       signIn: { email: authMocks.signIn },
       signUp: { email: authMocks.signUp },
       signOut: authMocks.signOut,
+      requestPasswordReset: authMocks.requestPasswordReset,
+      resetPassword: authMocks.resetPassword,
     },
   },
 }))
@@ -52,6 +56,8 @@ describe('useProfileStore (Amplify)', () => {
     authMocks.signIn.mockResolvedValue({ error: null })
     authMocks.signUp.mockResolvedValue({ error: null })
     authMocks.signOut.mockResolvedValue({ error: null })
+    authMocks.requestPasswordReset.mockResolvedValue({ error: null })
+    authMocks.resetPassword.mockResolvedValue({ error: null })
 
     serviceMocks.fetchRemoteProfile.mockResolvedValue(null)
     serviceMocks.fetchRemoteTests.mockResolvedValue([])
@@ -70,6 +76,10 @@ describe('useProfileStore (Amplify)', () => {
       ...test,
     }))
     serviceMocks.clearRemoteProfile.mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
   })
 
   it('initializes without user session', async () => {
@@ -286,6 +296,49 @@ describe('useProfileStore (Amplify)', () => {
       'u1',
       expect.objectContaining({ name: 'Ana', sex: 'F', dob: '1990-01-01' }),
     )
+  })
+
+  it('requests a password reset email with the reset route as redirect', async () => {
+    const store = useProfileStore()
+
+    await store.requestPasswordReset('ana@test.com')
+
+    expect(authMocks.requestPasswordReset).toHaveBeenCalledWith({
+      email: 'ana@test.com',
+      redirectTo: expect.stringMatching(/#\/reset-password$/),
+    })
+  })
+
+  it('uses the published URL for reset requests made from a local origin', async () => {
+    vi.stubEnv('VITE_ABSOLUTE_URL', 'https://iax7.github.io/sthenos')
+    const store = useProfileStore()
+
+    await store.requestPasswordReset('ana@test.com')
+
+    expect(authMocks.requestPasswordReset).toHaveBeenCalledWith({
+      email: 'ana@test.com',
+      redirectTo: 'https://iax7.github.io/sthenos/#/reset-password',
+    })
+  })
+
+  it('resets the password and clears the local session', async () => {
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
+    const store = useProfileStore()
+    await store.initialize()
+    expect(store.isAuthenticated).toBe(true)
+
+    await store.resetPassword('reset-token', 'new-secret')
+
+    expect(authMocks.resetPassword).toHaveBeenCalledWith({
+      token: 'reset-token',
+      newPassword: 'new-secret',
+    })
+    expect(store.session).toBeNull()
+    expect(store.profile).toBeNull()
+    expect(store.tests).toEqual([])
   })
 
   it('throws DUPLICATE_DATE when appending a Test on an existing date', async () => {

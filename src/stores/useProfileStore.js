@@ -281,6 +281,28 @@ export const useProfileStore = defineStore('userStore', () => {
     tests.value = []
   }
 
+  async function requestPasswordReset(email) {
+    const origin = window.location.origin
+    const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?$/.test(origin)
+    // The deployed backend firewall rejects request bodies containing loopback URLs,
+    // so local dev requests point the emailed link at the published site.
+    const base =
+      isLocal && import.meta.env.VITE_ABSOLUTE_URL
+        ? import.meta.env.VITE_ABSOLUTE_URL
+        : `${origin}${import.meta.env.BASE_URL}`
+    const redirectTo = `${base.replace(/\/$/, '')}/#/reset-password`
+    const { error } = await backend.auth.requestPasswordReset({ email, redirectTo })
+    if (error) throw error
+  }
+
+  async function resetPassword(token, newPassword) {
+    const { error } = await backend.auth.resetPassword({ token, newPassword })
+    if (error) throw error
+    session.value = null
+    profile.value = null
+    tests.value = []
+  }
+
   async function loadProfile() {
     if (!isAuthenticated.value) return null
     await loadRemoteData()
@@ -461,6 +483,8 @@ export const useProfileStore = defineStore('userStore', () => {
     signIn,
     signUp,
     signOut,
+    requestPasswordReset,
+    resetPassword,
     loadProfile,
     saveProfile,
     clearProfile,

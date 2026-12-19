@@ -32,6 +32,7 @@ if (legacyProfile?.name) {
 }
 
 const isSignUp = computed(() => mode.value === 'signup')
+const isForgot = computed(() => mode.value === 'forgot')
 
 const MIN_AGE = 11
 const MAX_AGE = 120
@@ -47,7 +48,9 @@ const dobError = computed(() => {
 
 const canSubmit = computed(() => {
   if (loading.value) return false
-  if (!email.value.trim() || password.value.length < 6) return false
+  if (!email.value.trim()) return false
+  if (isForgot.value) return true
+  if (password.value.length < 6) return false
   if (isSignUp.value) {
     return (
       name.value.trim() && (sex.value === 'M' || sex.value === 'F') && dob.value && !dobError.value
@@ -102,6 +105,13 @@ async function submit() {
   if (!canSubmit.value) return
   loading.value = true
   try {
+    if (isForgot.value) {
+      await store.requestPasswordReset(email.value.trim())
+      pushToast(t('auth.resetEmailSent'), 'success')
+      mode.value = 'signin'
+      return
+    }
+
     if (!isSignUp.value) {
       await store.signIn(email.value.trim(), password.value)
       router.replace(store.hasProfile ? '/' : '/profile')
@@ -127,10 +137,18 @@ async function submit() {
   <ViewContainer class="max-w-md">
     <AppCard>
       <h1 class="mb-4 text-2xl font-bold text-ink-strong">
-        {{ isSignUp ? t('auth.signUpTitle') : t('auth.signInTitle') }}
+        {{
+          isForgot
+            ? t('auth.forgotTitle')
+            : isSignUp
+              ? t('auth.signUpTitle')
+              : t('auth.signInTitle')
+        }}
       </h1>
 
       <form class="space-y-4" @submit.prevent="submit">
+        <p v-if="isForgot" class="text-sm text-ink-muted">{{ t('auth.forgotHint') }}</p>
+
         <div>
           <label class="mb-1 block text-sm font-medium text-ink-soft">{{ t('auth.email') }}</label>
           <BaseInput
@@ -173,7 +191,7 @@ async function submit() {
           <hr class="border-line" />
         </template>
 
-        <div>
+        <div v-if="!isForgot">
           <label class="mb-1 block text-sm font-medium text-ink-soft">{{
             t('auth.password')
           }}</label>
@@ -183,6 +201,14 @@ async function submit() {
             autocomplete="current-password"
             :placeholder="t('auth.passwordHint')"
           />
+          <button
+            v-if="!isSignUp"
+            type="button"
+            class="mt-1 text-xs font-medium text-accent-text hover:text-accent-strong"
+            @click="mode = 'forgot'"
+          >
+            {{ t('auth.forgotAction') }}
+          </button>
           <div v-if="isSignUp && password" class="mt-1.5 space-y-1.5">
             <div class="flex items-center gap-2">
               <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-strong">
@@ -228,20 +254,37 @@ async function submit() {
 
         <BaseButton type="submit" class="w-full" :disabled="!canSubmit">
           {{
-            loading ? t('auth.loading') : isSignUp ? t('auth.signUpAction') : t('auth.signInAction')
+            loading
+              ? t('auth.loading')
+              : isForgot
+                ? t('auth.forgotSubmit')
+                : isSignUp
+                  ? t('auth.signUpAction')
+                  : t('auth.signInAction')
           }}
         </BaseButton>
       </form>
 
       <div class="mt-4 text-center text-sm text-ink-muted">
-        <span>{{ isSignUp ? t('auth.haveAccount') : t('auth.noAccount') }}</span>
-        <button
-          type="button"
-          class="ml-1 font-semibold text-accent-text hover:text-accent-strong"
-          @click="mode = isSignUp ? 'signin' : 'signup'"
-        >
-          {{ isSignUp ? t('auth.signInAction') : t('auth.signUpAction') }}
-        </button>
+        <template v-if="isForgot">
+          <button
+            type="button"
+            class="font-semibold text-accent-text hover:text-accent-strong"
+            @click="mode = 'signin'"
+          >
+            {{ t('auth.backToSignIn') }}
+          </button>
+        </template>
+        <template v-else>
+          <span>{{ isSignUp ? t('auth.haveAccount') : t('auth.noAccount') }}</span>
+          <button
+            type="button"
+            class="ml-1 font-semibold text-accent-text hover:text-accent-strong"
+            @click="mode = isSignUp ? 'signin' : 'signup'"
+          >
+            {{ isSignUp ? t('auth.signInAction') : t('auth.signUpAction') }}
+          </button>
+        </template>
       </div>
     </AppCard>
   </ViewContainer>

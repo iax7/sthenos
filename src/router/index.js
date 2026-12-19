@@ -10,6 +10,12 @@ const routes = [
     component: () => import('@/views/AuthView.vue'),
     meta: { public: true, noProfile: true },
   },
+  {
+    path: '/reset-password',
+    name: 'reset-password',
+    component: () => import('@/views/ResetPasswordView.vue'),
+    meta: { public: true, noProfile: true },
+  },
   { path: '/', name: 'home', component: HomeView },
   { path: '/tests', name: 'tests', component: () => import('@/views/TestsView.vue') },
   {
