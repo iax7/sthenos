@@ -2,8 +2,9 @@
 // Base64 in transit is light obfuscation against indexing, not security.
 import { ref } from 'vue'
 
-// The paste/QR/file backup chain predates the backend DB, so its UI is hidden.
-// A dev flag will switch it back on; delete both once the DB path has settled.
+// The paste/QR/file backup chain predates the backend DB, so its UI is hidden
+// except for the URL import that brings legacy local backups in. A dev flag
+// will switch the rest back on; delete both once the DB path has settled.
 export const legacyBackupEnabled = ref(false)
 
 /**

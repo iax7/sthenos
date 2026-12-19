@@ -56,6 +56,8 @@
   --color-danger-line: oklch(80.8% 0.114 19.571); /* red-300 */
   --color-danger-line-strong: oklch(70.4% 0.191 22.216); /* red-400 */
   --color-danger-ink: oklch(44.4% 0.177 26.899); /* red-800 */
+  --color-danger-solid: oklch(57.7% 0.245 27.325); /* red-600 */
+  --color-danger-solid-ink: #fff;
 
   --color-success: oklch(52.7% 0.154 150.069); /* green-700 */
   --color-success-bright: oklch(62.7% 0.194 149.214); /* green-600 */
@@ -134,6 +136,8 @@ html.dark {
   --color-danger-line: #7f1d1d;
   --color-danger-line-strong: #b91c1c;
   --color-danger-ink: #fca5a5;
+  --color-danger-solid: #b91c1c;
+  --color-danger-solid-ink: #fef2f2;
 
   --color-success: #4ade80;
   --color-success-bright: #4ade80;

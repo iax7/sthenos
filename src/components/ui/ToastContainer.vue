@@ -22,9 +22,10 @@ const { toasts, removeToast } = useToasts()
         v-for="t in toasts"
         :key="t.id"
         :class="[
-          'pointer-events-auto flex items-center gap-3 rounded-md border bg-surface px-4 py-3 text-sm font-medium text-ink shadow-md',
-          t.variant === 'success' ? 'border-success-line bg-success-soft text-success-ink' : '',
-          t.variant === 'error' ? 'border-danger-line bg-danger-soft text-danger-ink' : '',
+          'pointer-events-auto flex items-center gap-3 rounded-md border px-4 py-3 text-sm font-medium shadow-md',
+          t.variant === 'error'
+            ? 'border-danger-line-strong bg-danger-solid text-danger-solid-ink'
+            : 'border-success-line bg-success-soft text-success-ink',
         ]"
       >
         <span class="grow">{{ t.message }}</span>

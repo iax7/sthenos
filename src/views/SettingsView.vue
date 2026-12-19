@@ -420,22 +420,11 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard v-if="legacyBackupEnabled">
+    <AppCard>
       <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
         <CloudArrowUpIcon class="size-6 text-ink-muted" />
         {{ t('settings.backupTitle') }}
       </h3>
-      <p class="text-sm text-ink-muted">{{ t('settings.description') }}</p>
-      <p class="mt-2 text-sm font-medium text-warning">{{ t('settings.expirationWarning') }}</p>
-
-      <div class="mt-3 flex items-center">
-        <BaseButton :disabled="!hasProfile" @click.prevent="backupOnline()">
-          <ArrowUpTrayIcon class="mr-1 size-5" />
-          {{ uploading ? t('settings.uploading') : t('settings.backupButton') }}
-        </BaseButton>
-      </div>
-
-      <hr class="my-4 border-line" />
 
       <div class="flex items-center justify-between">
         <h3 class="flex items-center gap-2 text-xl font-semibold">

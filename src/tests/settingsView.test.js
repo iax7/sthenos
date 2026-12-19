@@ -88,13 +88,12 @@ describe('SettingsView backup uploads', () => {
     return wrapper.findAll('button').find((button) => button.text().includes(label))
   }
 
-  it('uploads the profile from the send button, not the click event', async () => {
+  it('shows the URL import without the upload button', async () => {
     const wrapper = await mountView()
-    await findButton(wrapper, en.settings.backupButton).trigger('click')
-    await vi.waitFor(() => expect(wrapper.vm.uploading).toBe(false))
 
-    expect(uploads).toHaveLength(1)
-    expect(uploads[0]).toMatchObject({ name: 'Athlete', tests: [{ cooper: 10 }] })
+    expect(wrapper.text()).toContain(en.settings.backupTitle)
+    expect(findButton(wrapper, en.settings.fetchUrl)).toBeTruthy()
+    expect(findButton(wrapper, en.settings.backupButton)).toBeUndefined()
   })
 
   it('reuses the paste when only updatedAt changed', async () => {
@@ -123,12 +122,13 @@ describe('SettingsView backup uploads', () => {
     expect(uploads).toHaveLength(2)
   })
 
-  it('hides the transfer, cloud and file sections when the flag is off', async () => {
+  it('keeps the cloud URL import visible when the flag is off', async () => {
     legacyBackupEnabled.value = false
     const wrapper = await mountView()
 
     expect(wrapper.text()).not.toContain(en.transfer.title)
-    expect(wrapper.text()).not.toContain(en.settings.backupTitle)
     expect(wrapper.text()).not.toContain(en.settings.fileActionsTitle)
+    expect(wrapper.text()).toContain(en.settings.backupTitle)
+    expect(findButton(wrapper, en.settings.fetchUrl)).toBeTruthy()
   })
 })
