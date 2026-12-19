@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { useI18n } from 'vue-i18n'
@@ -10,12 +10,81 @@ import ViewContainer from '@/components/ui/ViewContainer.vue'
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import { getTestScore } from '@/services/exercises.js'
 import { calculateDashboardSummary } from '@/services/exerciseCollectionService.js'
-import { ChevronRightIcon, PencilIcon } from '@heroicons/vue/24/outline'
+import {
+  backupHashSource,
+  dpasteCode,
+  hashBackup,
+  newAppImportUrl,
+  uploadBackup,
+} from '@/services/backup.js'
+import { useToasts } from '@/composables/useToasts.js'
+import { ArrowRightIcon, ChevronRightIcon, PencilIcon } from '@heroicons/vue/24/outline'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const store = useProfileStore()
 const { profile, tests } = storeToRefs(store)
+const { pushToast } = useToasts()
+const { exportProfile, getImportCache, saveImportCache, saveLastImportUrl } = store
+
+const MIGRATION_FLAG_KEY = 'show_migration_card'
+
+function migrationCardEnabled() {
+  try {
+    if (localStorage.getItem(MIGRATION_FLAG_KEY) === '1') return true
+  } catch {
+    // ignore storage failures
+  }
+  const search = new URLSearchParams(window.location.search)
+  const hashQuery = window.location.hash.split('?')[1] || ''
+  return search.get('migration') === '1' || new URLSearchParams(hashQuery).get('migration') === '1'
+}
+
+const newAppBaseUrl = (import.meta.env.VITE_NEW_APP_URL || '').trim()
+const showMigrationCard = migrationCardEnabled()
+const migrating = ref(false)
+
+async function migrateToNewApp() {
+  if (!newAppBaseUrl) {
+    pushToast(t('dashboard.migration.failed'), 'error')
+    return
+  }
+  if (migrating.value) return
+  migrating.value = true
+  try {
+    const json = exportProfile()
+    const hash = await hashBackup(backupHashSource(json))
+    const cache = getImportCache()
+    let pasteUrl = hash && cache?.hash === hash && dpasteCode(cache.url) ? cache.url : null
+
+    if (!pasteUrl) {
+      const result = await uploadBackup(json)
+      if (!result.ok) {
+        pushToast(t('dashboard.migration.failed'), 'error')
+        return
+      }
+      pasteUrl = result.url
+      saveImportCache(pasteUrl, hash)
+    }
+
+    const importUrl = newAppImportUrl(newAppBaseUrl, pasteUrl)
+    if (!importUrl) {
+      pushToast(t('dashboard.migration.failed'), 'error')
+      return
+    }
+    saveLastImportUrl(pasteUrl)
+
+    const link = document.createElement('a')
+    link.href = importUrl
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  } catch {
+    pushToast(t('dashboard.migration.failed'), 'error')
+  } finally {
+    migrating.value = false
+  }
+}
 
 const dashboardSummary = computed(() => calculateDashboardSummary(tests.value, profile.value))
 
@@ -55,6 +124,23 @@ const lastTest = computed(() => {
 <template>
   <ViewContainer>
     <HomeHeader :profile="profile" />
+    <div
+      v-if="showMigrationCard"
+      data-testid="migration-card"
+      class="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-4 shadow-sm"
+    >
+      <h3 class="text-lg font-semibold text-ink">{{ t('dashboard.migration.title') }}</h3>
+      <p class="mt-1 text-sm text-ink-muted">{{ t('dashboard.migration.description') }}</p>
+      <button
+        type="button"
+        :disabled="migrating"
+        class="mt-3 inline-flex items-center justify-center rounded-md bg-warning px-4 py-2 text-sm font-semibold text-warning-contrast shadow-sm transition-[transform,background-color,box-shadow] duration-150 ease-out hover:-translate-y-px hover:bg-warning/90 focus-visible:ring-2 focus-visible:ring-accent-focus focus-visible:outline-none active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
+        @click="migrateToNewApp"
+      >
+        {{ migrating ? t('dashboard.migration.preparing') : t('dashboard.migration.cta') }}
+        <ArrowRightIcon v-if="!migrating" class="ml-1 size-4" />
+      </button>
+    </div>
     <DashboardSummary :summary="dashboardSummary" />
     <router-link
       to="/tests"

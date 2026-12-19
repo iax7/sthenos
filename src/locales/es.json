@@ -155,6 +155,13 @@
     "vg": "MB"
   },
   "dashboard": {
+    "migration": {
+      "title": "Prueba el nuevo Sthenos",
+      "description": "La nueva app guarda tus datos en tu cuenta, así que ya no necesitas respaldos.",
+      "cta": "Migrar a la nueva app",
+      "preparing": "Preparando tus datos...",
+      "failed": "No se pudo preparar el enlace de migración"
+    },
     "lastTest": "Último test",
     "deleteConfirm": "¿Eliminar esta prueba de ejercicio?",
     "deleteSuccess": "Prueba eliminada.",

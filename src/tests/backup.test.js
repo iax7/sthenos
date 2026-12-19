@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { decodeBackup, encodeBackup, fetchBackup, hashBackup } from '@/services/backup'
+import {
+  decodeBackup,
+  dpasteCode,
+  encodeBackup,
+  fetchBackup,
+  hashBackup,
+  newAppImportUrl,
+  uploadBackup,
+} from '@/services/backup'
 
 const backup = { name: 'Taylor', gender: 'F', dob: '1994-03-15', tests: [] }
 
@@ -18,6 +26,50 @@ describe('backup encoding', () => {
   it('round-trips non-latin1 text through base64', () => {
     const text = JSON.stringify({ name: 'Ñandú', note: 'fuerza' })
     expect(decodeBackup(encodeBackup(text))).toBe(text)
+  })
+})
+
+describe('new app import links', () => {
+  it('extracts the code from dpaste URLs and builds the import link', () => {
+    expect(dpasteCode('https://dpaste.com/ABC123')).toBe('ABC123')
+    expect(dpasteCode('https://dpaste.com/ABC123.txt')).toBe('ABC123')
+    expect(dpasteCode('https://example.com/ABC123')).toBeNull()
+    expect(newAppImportUrl('https://new.example/', 'https://dpaste.com/ABC123')).toBe(
+      'https://new.example/#/import/ABC123',
+    )
+    expect(newAppImportUrl('', 'https://dpaste.com/ABC123')).toBeNull()
+  })
+})
+
+describe('uploadBackup', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('uploads the base64 payload and returns the paste URL', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        text: async () => 'https://dpaste.com/XYZ123\n',
+      }),
+    )
+    const result = await uploadBackup(JSON.stringify(backup))
+    expect(result).toEqual({ ok: true, url: 'https://dpaste.com/XYZ123' })
+    const options = fetch.mock.calls[0][1]
+    const content = new URLSearchParams(options.body).get('content')
+    expect(JSON.parse(decodeBackup(content))).toEqual(backup)
+  })
+
+  it('reports HTTP failures', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 500, statusText: 'Server Error' }),
+    )
+    const result = await uploadBackup(JSON.stringify(backup))
+    expect(result).toMatchObject({ ok: false, status: 500 })
   })
 })
 

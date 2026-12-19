@@ -65,6 +65,7 @@
   --color-success-ink: oklch(44.8% 0.119 151.328); /* green-800 */
 
   --color-warning: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-warning-contrast: #451a03; /* amber-950, readable on amber in both themes */
 
   --color-info: oklch(51.1% 0.262 276.966); /* indigo-600 */
   --color-info-soft: oklch(96.2% 0.018 272.314); /* indigo-50 */
@@ -143,6 +144,7 @@ html.dark {
   --color-success-ink: #86efac;
 
   --color-warning: #fbbf24;
+  --color-warning-contrast: #451a03;
 
   --color-info: #a5b4fc;
   --color-info-soft: #1e1b4b;

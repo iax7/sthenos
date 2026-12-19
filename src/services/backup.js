@@ -1,6 +1,85 @@
 // Backup transport: encode a Backup for a remote paste and fetch one back.
 // Base64 in transit is light obfuscation against indexing, not security.
 
+const NEW_APP_IMPORT_PATH = '/#/import/'
+
+/**
+ * Extract the dpaste code from a paste URL.
+ * @param {string} rawUrl
+ * @returns {string|null}
+ */
+export function dpasteCode(rawUrl) {
+  try {
+    const url = new URL(rawUrl)
+    if (!/dpaste\.com$/i.test(url.hostname)) return null
+    const parts = url.pathname.split('/').filter(Boolean)
+    if (parts.length !== 1) return null
+    const code = parts[0].replace(/\.txt$/i, '')
+    return /^[A-Za-z0-9]{1,64}$/.test(code) ? code : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Build the new app import link for an existing dpaste export.
+ * @param {string} baseUrl
+ * @param {string} pasteUrl
+ * @returns {string|null}
+ */
+export function newAppImportUrl(baseUrl, pasteUrl) {
+  const base = (baseUrl || '').trim().replace(/\/+$/, '')
+  const code = dpasteCode(pasteUrl)
+  if (!base || !code) return null
+  return `${base}${NEW_APP_IMPORT_PATH}${code}`
+}
+
+/**
+ * Stable payload form for upload cache lookups (updatedAt changes on every save).
+ * @param {string} json
+ * @returns {string}
+ */
+export function backupHashSource(json) {
+  const data = JSON.parse(json)
+  delete data.updatedAt
+  return JSON.stringify(data)
+}
+
+/**
+ * Upload a Backup to the online paste service.
+ * @param {string} json
+ * @returns {Promise<{ok: true, url: string} | {ok: false, error: string, status?: number, statusText?: string}>}
+ */
+export async function uploadBackup(json) {
+  try {
+    const resp = await fetch('https://dpaste.com/api/v2/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': 'Sthenos-App/1.0',
+      },
+      body: new URLSearchParams({
+        content: encodeBackup(json),
+        syntax: 'text',
+        expiry_days: '365',
+      }),
+    })
+    if (!resp.ok) {
+      return {
+        ok: false,
+        error: `HTTP ${resp.status} ${resp.statusText}`,
+        status: resp.status,
+        statusText: resp.statusText,
+      }
+    }
+    const url = (await resp.text()).trim()
+    if (!url) return { ok: false, error: 'Empty response' }
+    return { ok: true, url }
+  } catch (err) {
+    return { ok: false, error: err.message || 'Upload failed' }
+  }
+}
+
 /**
  * Encode a string to UTF-8 safe base64.
  * @param {string} str - Plain text to encode

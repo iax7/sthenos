@@ -22,7 +22,7 @@ import { useTheme } from '@/composables/useTheme.js'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { generateLLMPrompt } from '@/services/promptGenerator.js'
-import { encodeBackup, fetchBackup, hashBackup } from '@/services/backup.js'
+import { backupHashSource, fetchBackup, hashBackup, uploadBackup } from '@/services/backup.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import AppCard from '@/components/ui/AppCard.vue'
@@ -96,14 +96,6 @@ function refreshExportedAt() {
 
 watch(url, refreshExportedAt)
 refreshExportedAt()
-
-// updatedAt moves on every save and import, even when the data is identical,
-// so the cache fingerprint must ignore it or unchanged backups re-upload.
-function hashSource(json) {
-  const data = JSON.parse(json)
-  delete data.updatedAt
-  return JSON.stringify(data)
-}
 
 async function copyLLMPrompt() {
   if (!hasTests.value) {
@@ -181,37 +173,22 @@ async function backupOnline(json = exportProfile()) {
   try {
     uploading.value = true
 
-    const encodedContent = encodeBackup(json)
-
-    // Online paste service API (currently: dpaste.com) - supports CORS natively
-    const resp = await fetch('https://dpaste.com/api/v2/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'Sthenos-App/1.0',
-      },
-      body: new URLSearchParams({
-        content: encodedContent,
-        syntax: 'text', // Changed from 'json' since content is base64
-        expiry_days: '365',
-      }),
-    })
-
-    if (!resp.ok) {
-      pushToast(t('settings.uploadFailed') + ` ${resp.status} ${resp.statusText}`, 'error')
+    const result = await uploadBackup(json)
+    if (!result.ok) {
+      const detail = result.status
+        ? ` ${result.status} ${result.statusText}`
+        : result.error
+          ? ` ${result.error}`
+          : ''
+      pushToast(t('settings.uploadFailed') + detail, 'error')
       return null
     }
 
-    const pasteUrl = (await resp.text()).trim()
-    if (!pasteUrl) {
-      pushToast(t('settings.uploadFailed'), 'error')
-      return null
-    }
-
+    const pasteUrl = result.url
     url.value = pasteUrl
     try {
       saveLastImportUrl(pasteUrl)
-      saveImportCache(pasteUrl, await hashBackup(hashSource(json)))
+      saveImportCache(pasteUrl, await hashBackup(backupHashSource(json)))
     } catch {
       // ignore
     }
@@ -234,7 +211,7 @@ async function generateTransferQr() {
   generatingQr.value = true
   try {
     const json = exportProfile()
-    const hash = await hashBackup(hashSource(json))
+    const hash = await hashBackup(backupHashSource(json))
     const cache = getImportCache()
     const cached = hash && cache?.hash === hash && Date.now() - (cache.at || 0) < PASTE_TTL_MS
 
