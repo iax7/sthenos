@@ -68,14 +68,7 @@
     "generateButton": "Generate QR",
     "generating": "Generating...",
     "qrFailed": "Could not generate the QR code",
-    "warning": "Anyone who scans this code can read your data.",
-    "scanButton": "Scan QR",
-    "scanHint": "New device? Transfer a backup from Settings with a file or URL.",
-    "scannerTitle": "Scan the QR code",
-    "scannerHint": "Point the camera at the code shown on the other device.",
-    "scannerLoadError": "Could not load the QR reader",
-    "cameraError": "Could not open the camera. Check the permission and try again.",
-    "invalidCode": "That code is not a Sthenos transfer code"
+    "warning": "Anyone who scans this code can read your data."
   },
   "nav": {
     "title": "Performance Tests",
@@ -87,7 +80,7 @@
     "profileImported": "Profile Imported",
     "importFailed": "Error importing file",
     "invalidJson": "Invalid JSON file",
-    "clearConfirm": "Delete all your data?",
+    "clearConfirm": "Delete your account?",
     "localDataCleared": "Local data cleared",
     "fetchUrl": "Fetch data",
     "settings": "Settings",
@@ -139,8 +132,9 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "dangerZoneTitle": "Danger Zone",
-    "clearDataDescription": "Permanently delete all local profile and test data. This action cannot be undone.",
-    "clearDataButton": "Clear all data"
+    "clearDataDescription": "Permanently delete your account, profile, and test data. This action cannot be undone.",
+    "clearDataButton": "Delete account",
+    "accountDeleted": "Account deleted"
   },
   "exercise": {
     "edit": "Edit",

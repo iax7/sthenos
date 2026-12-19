@@ -2,7 +2,6 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { backend } from '@/utils/backend.js'
 import {
-  clearRemoteProfile,
   deleteRemoteTest,
   fetchRemoteProfile,
   fetchRemoteTests,
@@ -15,6 +14,7 @@ import {
 const PROFILE_STORAGE_KEY = 'user_profile_v1'
 const TESTS_STORAGE_KEY = 'user_tests_v1'
 const URL_STORAGE_KEY = 'profile_import_url'
+const PENDING_IMPORT_STORAGE_KEY = 'profile_import_pending_v1'
 const CACHE_STORAGE_KEY = 'profile_import_cache_v1'
 const MIGRATION_STORAGE_KEY = 'supabase_migrated_v1'
 const VALID_SEXES = ['M', 'F']
@@ -124,6 +124,9 @@ export const useProfileStore = defineStore('userStore', () => {
   const tests = ref([])
   const session = ref(null)
   const initialized = ref(false)
+  const pendingImportUrl = ref(
+    typeof window !== 'undefined' ? localStorage.getItem(PENDING_IMPORT_STORAGE_KEY) : null,
+  )
 
   const hasProfile = computed(() => profile.value !== null && !!profile.value.name)
   const isAuthenticated = computed(() => !!session.value?.user)
@@ -318,15 +321,32 @@ export const useProfileStore = defineStore('userStore', () => {
     return saved
   }
 
-  async function clearProfile() {
-    const userId = requireUserId()
-    for (const test of tests.value) {
-      await deleteRemoteTest(userId, test.id)
+  async function deleteAccount() {
+    const url = import.meta.env.VITE_DELETE_ACCOUNT_URL
+    if (!url) throw new Error('Account deletion is not configured.')
+    const { data, error } = await backend.auth.token()
+    if (error) throw error
+    const token = data?.token
+    if (!token) throw new Error('Authentication required.')
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      throw new Error(body?.error || 'Could not delete account.')
     }
-    await clearRemoteProfile(userId)
+
     profile.value = null
     tests.value = []
     clearLocalData()
+    try {
+      await backend.auth.signOut()
+    } catch {
+      // The Account is already gone; clear the local session even if sign-out fails.
+    }
+    session.value = null
   }
 
   function resolveTest(identifier) {
@@ -448,6 +468,35 @@ export const useProfileStore = defineStore('userStore', () => {
       localStorage.removeItem(URL_STORAGE_KEY)
       localStorage.removeItem(CACHE_STORAGE_KEY)
     }
+    clearPendingImportUrl()
+  }
+
+  /**
+   * Store a URL captured from an import link so Home can offer the import
+   * once an Account is signed in.
+   * @param {string} url
+   */
+  function savePendingImportUrl(url) {
+    const trimmed = (url || '').trim()
+    if (!trimmed) return
+    saveLastImportUrl(trimmed)
+    if (typeof window !== 'undefined') localStorage.setItem(PENDING_IMPORT_STORAGE_KEY, trimmed)
+    pendingImportUrl.value = trimmed
+  }
+
+  function clearPendingImportUrl() {
+    if (typeof window !== 'undefined') localStorage.removeItem(PENDING_IMPORT_STORAGE_KEY)
+    pendingImportUrl.value = null
+  }
+
+  /**
+   * Read and clear the pending import so it is handled only once.
+   * @returns {string|null}
+   */
+  function consumePendingImportUrl() {
+    const url = pendingImportUrl.value
+    clearPendingImportUrl()
+    return url
   }
 
   /**
@@ -475,6 +524,7 @@ export const useProfileStore = defineStore('userStore', () => {
     session,
     initialized,
     offline,
+    pendingImportUrl,
     hasProfile,
     isAuthenticated,
     initialize,
@@ -487,7 +537,7 @@ export const useProfileStore = defineStore('userStore', () => {
     resetPassword,
     loadProfile,
     saveProfile,
-    clearProfile,
+    deleteAccount,
     appendTest,
     updateTest,
     deleteTest,
@@ -498,6 +548,9 @@ export const useProfileStore = defineStore('userStore', () => {
     saveLastImportUrl,
     getLastImportUrl,
     clearLastImportUrl,
+    savePendingImportUrl,
+    clearPendingImportUrl,
+    consumePendingImportUrl,
     saveImportCache,
     getImportCache,
   }

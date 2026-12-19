@@ -53,11 +53,12 @@ const {
   saveLastImportUrl,
   getLastImportUrl,
   clearLastImportUrl,
+  clearPendingImportUrl,
   saveImportCache,
   getImportCache,
   importProfile,
   loadProfile,
-  clearProfile,
+  deleteAccount,
 } = store
 const { profile, tests } = storeToRefs(store)
 const { pushToast } = useToasts()
@@ -176,6 +177,7 @@ async function onImportConfirmed() {
       if (source === 'url') {
         const rawUrl = (url.value || '').trim()
         saveLastImportUrl(rawUrl)
+        clearPendingImportUrl()
         try {
           await loadProfile()
         } catch (e) {
@@ -196,9 +198,9 @@ async function onImportConfirmed() {
 
 async function onClearConfirmed() {
   try {
-    await clearProfile()
-    pushToast(t('nav.localDataCleared'), 'success')
-    router.push('/profile')
+    await deleteAccount()
+    pushToast(t('settings.accountDeleted'), 'success')
+    router.replace({ name: 'auth' })
   } catch (error) {
     pushToast(error?.message || t('nav.importFailed'), 'error')
   }

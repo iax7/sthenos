@@ -19,7 +19,6 @@ const serviceMocks = vi.hoisted(() => ({
   updateRemoteTest: vi.fn(),
   deleteRemoteTest: vi.fn(),
   upsertRemoteTestByDate: vi.fn(),
-  clearRemoteProfile: vi.fn(),
 }))
 
 vi.mock('@/utils/backend.js', () => ({ backend: { auth: authMocks } }))

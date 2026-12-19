@@ -5,34 +5,25 @@ import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
 import { useProfileStore, ageAtDate, todayISO } from '@/stores/useProfileStore.js'
 import { useRouter } from 'vue-router'
-import { canScanQr, transferUrlFromQr } from '@/services/transfer.js'
-import { fetchBackup } from '@/services/backup.js'
 import AppCard from '@/components/ui/AppCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
 import SexToggle from '@/components/ui/SexToggle.vue'
-import ImportConfirmModal from '@/components/ImportConfirmModal.vue'
-import QrScannerOverlay from '@/components/QrScannerOverlay.vue'
-import { UserCircleIcon, QrCodeIcon } from '@heroicons/vue/24/outline'
+import { UserCircleIcon } from '@heroicons/vue/24/outline'
 
 const { t } = useI18n()
 const { pushToast } = useToasts()
 const router = useRouter()
 const store = useProfileStore()
 const { profile } = storeToRefs(store)
-const { saveProfile, importProfile, saveLastImportUrl } = store
+const { saveProfile } = store
 
 // Reactive state
 const name = ref('')
 const sex = ref('')
 const email = ref('')
 const dob = ref('')
-const canScan = canScanQr()
-const scanning = ref(false)
-const pendingImport = ref(null)
-const pendingImportUrl = ref(null)
-const importModalOpen = ref(false)
 
 // Initialize from store
 if (profile.value) {
@@ -73,42 +64,6 @@ async function save() {
 function cancel() {
   router.back()
 }
-
-/**
- * A transfer code only carries the address of a Backup, which is then fetched
- * and confirmed like any other import — nothing is replaced until the user says so.
- */
-async function onScanned(text) {
-  const url = transferUrlFromQr(text)
-  if (!url) {
-    pushToast(t('transfer.invalidCode'), 'error')
-    return
-  }
-  const result = await fetchBackup(url)
-  if (!result.ok) {
-    pushToast(t('nav.importFailed'), 'error')
-    return
-  }
-  pendingImport.value = result.data
-  pendingImportUrl.value = url
-  importModalOpen.value = true
-}
-
-async function onImportConfirmed() {
-  const data = pendingImport.value
-  const source = pendingImportUrl.value
-  pendingImport.value = null
-  pendingImportUrl.value = null
-  if (!data) return
-  const result = await importProfile(data)
-  if (!result.ok) {
-    pushToast(result.error || t('nav.importFailed'), 'error')
-    return
-  }
-  if (source) saveLastImportUrl(source)
-  pushToast(t('nav.profileImported'), 'success')
-  router.push('/')
-}
 </script>
 
 <template>
@@ -118,14 +73,6 @@ async function onImportConfirmed() {
         <UserCircleIcon class="size-8 text-accent-text" />
         <h1 class="text-3xl font-bold text-ink-strong">{{ t('profile.title') }}</h1>
       </div>
-    </div>
-
-    <div v-if="!profile?.name" class="mb-4">
-      <BaseButton v-if="canScan" class="w-full" type="button" @click="scanning = true">
-        <QrCodeIcon class="mr-1 size-5" />
-        {{ t('transfer.scanButton') }}
-      </BaseButton>
-      <p class="mt-2 text-center text-xs text-ink-subtle">{{ t('transfer.scanHint') }}</p>
     </div>
 
     <AppCard>
@@ -179,17 +126,5 @@ async function onImportConfirmed() {
         </div>
       </form>
     </AppCard>
-
-    <QrScannerOverlay
-      v-model:open="scanning"
-      @detected="onScanned"
-      @error="(message) => pushToast(message, 'error')"
-    />
-
-    <ImportConfirmModal
-      v-model:open="importModalOpen"
-      :data="pendingImport"
-      @confirm="onImportConfirmed"
-    />
   </ViewContainer>
 </template>

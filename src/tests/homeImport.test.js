@@ -5,9 +5,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import { useProfileStore } from '@/stores/useProfileStore'
-import ProfileView from '@/views/ProfileView.vue'
+import HomeView from '@/views/HomeView.vue'
 import ImportConfirmModal from '@/components/ImportConfirmModal.vue'
-import QrScannerOverlay from '@/components/QrScannerOverlay.vue'
 import { fetchBackup } from '@/services/backup'
 
 const authMocks = vi.hoisted(() => ({
@@ -31,30 +30,29 @@ const serviceMocks = vi.hoisted(() => ({
 
 vi.mock('@/utils/backend.js', () => ({ backend: { auth: authMocks } }))
 vi.mock('@/services/backendProfileService.js', () => serviceMocks)
-
 vi.mock('@/services/backup.js', async (importOriginal) => ({
   ...(await importOriginal()),
   fetchBackup: vi.fn(),
 }))
 
-const scannedUrl = 'https://dpaste.com/ABC123'
+const importUrl = 'https://dpaste.com/ABC123'
 const remoteBackup = {
-  name: 'Remote Athlete',
+  name: 'Legacy Athlete',
   gender: 'F',
   dob: '1990-01-01',
   tests: [{ date: '2025-01-02', cooper: 2000 }],
 }
 
-describe('ProfileView transfer', () => {
+describe('HomeView pending import', () => {
   let pinia
   let store
 
   beforeEach(() => {
     localStorage.clear()
-    remote.profile = null
+    remote.profile = { name: 'Existing', sex: 'M', dob: '1985-01-01', email: '' }
     remote.tests = []
     authMocks.getSession.mockResolvedValue({
-      data: { session: { user: { id: 'u1' } } },
+      data: { session: { user: { id: 'u1', email: 'u1@test.com' } } },
       error: null,
     })
     pinia = createPinia()
@@ -68,39 +66,53 @@ describe('ProfileView transfer', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/', component: { template: '<div />' } },
-        { path: '/profile', component: ProfileView },
+        { path: '/', component: HomeView },
+        { path: '/tests', component: { template: '<div />' } },
+        { path: '/profile', component: { template: '<div />' } },
+        { path: '/exercise/:id/edit', component: { template: '<div />' } },
       ],
     })
-    router.push('/profile')
+    router.push('/')
     await router.isReady()
-
     const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
-    return mount(ProfileView, { global: { plugins: [pinia, router, i18n] } })
+    return mount(HomeView, {
+      global: { plugins: [pinia, router, i18n], stubs: { HomeChart: true } },
+    })
   }
 
-  it('remembers the URL of a Backup imported by scanning', async () => {
+  it('fetches a pending import once and imports after confirmation', async () => {
+    store.savePendingImportUrl(importUrl)
     const wrapper = await mountView()
-
-    wrapper.findComponent(QrScannerOverlay).vm.$emit('detected', scannedUrl)
-    await flushPromises()
-    expect(fetchBackup).toHaveBeenCalledWith(scannedUrl)
-
-    wrapper.findComponent(ImportConfirmModal).vm.$emit('confirm')
     await flushPromises()
 
-    expect(store.profile.name).toBe('Remote Athlete')
-    expect(store.getLastImportUrl()).toBe(scannedUrl)
+    expect(fetchBackup).toHaveBeenCalledWith(importUrl)
+    const modal = wrapper.findComponent(ImportConfirmModal)
+    expect(modal.props('open')).toBe(true)
+    expect(modal.props('data')).toEqual(remoteBackup)
+
+    modal.vm.$emit('confirm')
+    await flushPromises()
+
+    expect(store.profile.name).toBe('Legacy Athlete')
+    expect(store.tests).toHaveLength(1)
   })
 
-  it('rejects a code that is not a URL and keeps the data untouched', async () => {
-    const wrapper = await mountView()
-
-    wrapper.findComponent(QrScannerOverlay).vm.$emit('detected', 'just some text')
+  it('does not fetch anything without a pending import', async () => {
+    store.saveLastImportUrl(importUrl)
+    await mountView()
     await flushPromises()
 
     expect(fetchBackup).not.toHaveBeenCalled()
-    expect(wrapper.findComponent(ImportConfirmModal).props('open')).toBe(false)
-    expect(store.hasProfile).toBe(false)
+  })
+
+  it('picks up a pending import saved while Home is already open', async () => {
+    const wrapper = await mountView()
+    await flushPromises()
+
+    store.savePendingImportUrl(importUrl)
+    await flushPromises()
+
+    expect(fetchBackup).toHaveBeenCalledWith(importUrl)
+    expect(wrapper.findComponent(ImportConfirmModal).props('open')).toBe(true)
   })
 })

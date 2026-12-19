@@ -19,6 +19,6 @@ export default defineConfig({
       VITE_AMPLIFY_BACKEND_PUBLISHABLE_KEY: 'hpk_v1.local',
     },
     setupFiles: ['src/tests/setup.js'],
-    exclude: ['tests/e2e/**', 'node_modules/**', '.opencode/**'],
+    exclude: ['tests/e2e/**', '**/node_modules/**', '.opencode/**'],
   },
 })

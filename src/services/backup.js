@@ -39,6 +39,18 @@ export function decodeBackup(base64Str) {
 }
 
 /**
+ * Build the dpaste URL for a paste code carried by an import link.
+ * Returns null when the code is not a single alphanumeric path segment.
+ * @param {string} code
+ * @returns {string|null}
+ */
+export function dpasteUrlFromCode(code) {
+  const raw = typeof code === 'string' ? code.trim() : ''
+  if (!/^[A-Za-z0-9]{1,64}$/.test(raw)) return null
+  return `https://dpaste.com/${raw}`
+}
+
+/**
  * Convert a paste page URL to its raw text form when the provider needs it.
  * @param {string} rawUrl
  * @returns {string}
@@ -76,7 +88,7 @@ export async function hashBackup(json) {
 export async function fetchBackup(rawUrl) {
   let response
   try {
-    response = await fetch(toRawUrl((rawUrl || '').trim()))
+    response = await fetch(toRawUrl((rawUrl || '').trim()), { referrerPolicy: 'no-referrer' })
   } catch {
     return { ok: false, error: 'Network error' }
   }

@@ -68,14 +68,7 @@
     "generateButton": "Generar QR",
     "generating": "Generando...",
     "qrFailed": "No se pudo generar el código QR",
-    "warning": "Cualquiera que escanee este código puede leer tus datos.",
-    "scanButton": "Escanear QR",
-    "scanHint": "¿Dispositivo nuevo? Transfiere un respaldo desde Ajustes con un archivo o URL.",
-    "scannerTitle": "Escanea el código QR",
-    "scannerHint": "Apunta la cámara al código que se muestra en el otro dispositivo.",
-    "scannerLoadError": "No se pudo cargar el lector de QR",
-    "cameraError": "No se pudo abrir la cámara. Revisa el permiso y vuelve a intentarlo.",
-    "invalidCode": "Ese código no es un código de transferencia de Sthenos"
+    "warning": "Cualquiera que escanee este código puede leer tus datos."
   },
   "nav": {
     "title": "Pruebas de Rendimiento",
@@ -87,7 +80,7 @@
     "profileImported": "Perfil importado",
     "importFailed": "Error al importar",
     "invalidJson": "Archivo JSON inválido",
-    "clearConfirm": "¿Borrar todos tus datos?",
+    "clearConfirm": "¿Eliminar tu cuenta?",
     "localDataCleared": "Datos locales borrados",
     "fetchUrl": "Obtener datos desde enlace",
     "settings": "Ajustes",
@@ -139,8 +132,9 @@
     "themeLight": "Claro",
     "themeDark": "Oscuro",
     "dangerZoneTitle": "Zona de Peligro",
-    "clearDataDescription": "Elimina permanentemente todos los datos locales de perfil y pruebas. Esta acción no se puede deshacer.",
-    "clearDataButton": "Borrar todos los datos"
+    "clearDataDescription": "Elimina permanentemente tu cuenta, tu perfil y tus pruebas. Esta acción no se puede deshacer.",
+    "clearDataButton": "Eliminar cuenta",
+    "accountDeleted": "Cuenta eliminada"
   },
   "exercise": {
     "edit": "Editar",

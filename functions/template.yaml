@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  BackendUrl:
+    Type: String
+  PublishableKey:
+    Type: String
+  BranchArn:
+    Type: String
+
+Resources:
+  DeleteAccount:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: delete-account/
+      Handler: index.handler
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      Timeout: 15
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          AMPLIFY_BACKEND_PUBLISHABLE_KEY: !Ref PublishableKey
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref BranchArn
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - https://iax7.github.io
+            - http://localhost:5173
+          AllowHeaders: [authorization, content-type]
+          AllowMethods: [POST]
+
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt DeleteAccountUrl.FunctionUrl
+  FunctionName:
+    Value: !Ref DeleteAccount

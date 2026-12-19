@@ -2,8 +2,20 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import HomeView from '@/views/HomeView.vue'
 import { useProfileStore } from '@/stores/useProfileStore.js'
+import { dpasteUrlFromCode } from '@/services/backup.js'
 
 const routes = [
+  {
+    path: '/import/:code',
+    name: 'import',
+    component: { render: () => null },
+    meta: { public: true, noProfile: true },
+    beforeEnter: (to) => {
+      const url = dpasteUrlFromCode(to.params.code)
+      if (url) useProfileStore().savePendingImportUrl(url)
+      return { path: '/' }
+    },
+  },
   {
     path: '/auth',
     name: 'auth',

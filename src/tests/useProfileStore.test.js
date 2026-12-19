@@ -9,6 +9,7 @@ const authMocks = vi.hoisted(() => ({
   signOut: vi.fn(),
   requestPasswordReset: vi.fn(),
   resetPassword: vi.fn(),
+  token: vi.fn(),
 }))
 
 const serviceMocks = vi.hoisted(() => ({
@@ -19,7 +20,6 @@ const serviceMocks = vi.hoisted(() => ({
   updateRemoteTest: vi.fn(),
   deleteRemoteTest: vi.fn(),
   upsertRemoteTestByDate: vi.fn(),
-  clearRemoteProfile: vi.fn(),
 }))
 
 vi.mock('@/utils/backend.js', () => ({
@@ -31,6 +31,7 @@ vi.mock('@/utils/backend.js', () => ({
       signOut: authMocks.signOut,
       requestPasswordReset: authMocks.requestPasswordReset,
       resetPassword: authMocks.resetPassword,
+      token: authMocks.token,
     },
   },
 }))
@@ -43,7 +44,6 @@ vi.mock('@/services/backendProfileService.js', () => ({
   updateRemoteTest: serviceMocks.updateRemoteTest,
   deleteRemoteTest: serviceMocks.deleteRemoteTest,
   upsertRemoteTestByDate: serviceMocks.upsertRemoteTestByDate,
-  clearRemoteProfile: serviceMocks.clearRemoteProfile,
 }))
 
 describe('useProfileStore (Amplify)', () => {
@@ -58,6 +58,7 @@ describe('useProfileStore (Amplify)', () => {
     authMocks.signOut.mockResolvedValue({ error: null })
     authMocks.requestPasswordReset.mockResolvedValue({ error: null })
     authMocks.resetPassword.mockResolvedValue({ error: null })
+    authMocks.token.mockResolvedValue({ data: { token: 'user-jwt' }, error: null })
 
     serviceMocks.fetchRemoteProfile.mockResolvedValue(null)
     serviceMocks.fetchRemoteTests.mockResolvedValue([])
@@ -75,7 +76,6 @@ describe('useProfileStore (Amplify)', () => {
       id: 'sync',
       ...test,
     }))
-    serviceMocks.clearRemoteProfile.mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -164,6 +164,39 @@ describe('useProfileStore (Amplify)', () => {
     expect(store.tests).toEqual([])
   })
 
+  it('deletes the account through the function and clears the session', async () => {
+    vi.stubEnv('VITE_DELETE_ACCOUNT_URL', 'https://fn.example/delete-account')
+    authMocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'u1' } } },
+      error: null,
+    })
+    serviceMocks.fetchRemoteProfile.mockResolvedValue({
+      name: 'Ana',
+      sex: 'F',
+      dob: '1995-01-01',
+      email: '',
+    })
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue({ ok: true, json: async () => ({ success: true }) })
+    localStorage.setItem('user_profile_v1', JSON.stringify({ name: 'Local' }))
+
+    const store = useProfileStore()
+    await store.initialize()
+    await store.deleteAccount()
+
+    expect(fetchSpy).toHaveBeenCalledWith('https://fn.example/delete-account', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer user-jwt' },
+    })
+    expect(authMocks.signOut).toHaveBeenCalled()
+    expect(store.isAuthenticated).toBe(false)
+    expect(store.profile).toBeNull()
+    expect(store.tests).toEqual([])
+    expect(localStorage.getItem('user_profile_v1')).toBeNull()
+    fetchSpy.mockRestore()
+  })
+
   it('rejects invalid profile import structure', async () => {
     authMocks.getSession.mockResolvedValue({
       data: { session: { user: { id: 'u1' } } },
@@ -180,6 +213,26 @@ describe('useProfileStore (Amplify)', () => {
     store.saveLastImportUrl('  https://example.com/profile.json ')
     expect(store.getLastImportUrl()).toBe('https://example.com/profile.json')
     store.clearLastImportUrl()
+    expect(store.getLastImportUrl()).toBeNull()
+  })
+
+  it('stores a pending import URL and consumes it once', () => {
+    const store = useProfileStore()
+    store.savePendingImportUrl('  https://dpaste.com/ABC123 ')
+
+    expect(store.getLastImportUrl()).toBe('https://dpaste.com/ABC123')
+    expect(store.consumePendingImportUrl()).toBe('https://dpaste.com/ABC123')
+    expect(store.consumePendingImportUrl()).toBeNull()
+    expect(store.getLastImportUrl()).toBe('https://dpaste.com/ABC123')
+  })
+
+  it('clears a pending import when the saved URL is cleared', () => {
+    const store = useProfileStore()
+    store.savePendingImportUrl('https://dpaste.com/ABC123')
+
+    store.clearLastImportUrl()
+
+    expect(store.consumePendingImportUrl()).toBeNull()
     expect(store.getLastImportUrl()).toBeNull()
   })
 

@@ -72,11 +72,6 @@ export async function upsertRemoteProfile(userId, profile) {
   return mapProfileRowToModel(data)
 }
 
-export async function clearRemoteProfile(userId) {
-  const { error } = await backend.from('profiles').delete().eq('user_id', userId)
-  if (error) throw error
-}
-
 export async function fetchRemoteTests(userId) {
   const { data, error } = await backend
     .from('tests')

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { decodeBackup, encodeBackup, fetchBackup, hashBackup } from '@/services/backup'
+import {
+  decodeBackup,
+  dpasteUrlFromCode,
+  encodeBackup,
+  fetchBackup,
+  hashBackup,
+} from '@/services/backup'
 
 const backup = { name: 'Taylor', gender: 'F', dob: '1994-03-15', tests: [] }
 
@@ -18,6 +24,18 @@ describe('backup encoding', () => {
   it('round-trips non-latin1 text through base64', () => {
     const text = JSON.stringify({ name: 'Ñandú', note: 'fuerza' })
     expect(decodeBackup(encodeBackup(text))).toBe(text)
+  })
+})
+
+describe('dpasteUrlFromCode', () => {
+  it('builds a dpaste URL from an alphanumeric code', () => {
+    expect(dpasteUrlFromCode(' ABCDEFG123 ')).toBe('https://dpaste.com/ABCDEFG123')
+  })
+
+  it('rejects invalid codes', () => {
+    expect(dpasteUrlFromCode('ABC/../../x')).toBeNull()
+    expect(dpasteUrlFromCode('abc def')).toBeNull()
+    expect(dpasteUrlFromCode('')).toBeNull()
   })
 })
 
@@ -50,7 +68,9 @@ describe('fetchBackup', () => {
   it('requests the raw text form of a dpaste page', async () => {
     const fetchMock = mockFetch(JSON.stringify(backup))
     await fetchBackup('https://dpaste.com/ABC123')
-    expect(fetchMock).toHaveBeenCalledWith('https://dpaste.com/ABC123.txt')
+    expect(fetchMock).toHaveBeenCalledWith('https://dpaste.com/ABC123.txt', {
+      referrerPolicy: 'no-referrer',
+    })
   })
 
   it('fails on HTTP errors', async () => {

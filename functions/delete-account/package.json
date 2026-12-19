@@ -1,0 +1,9 @@
+{
+  "name": "delete-account",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0"
+  }
+}

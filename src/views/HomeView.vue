@@ -1,21 +1,58 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { useI18n } from 'vue-i18n'
+import { useToasts } from '@/composables/useToasts.js'
 import HomeChart from '@/components/HomeChart.vue'
 import HomeHeader from '@/components/HomeHeader.vue'
 import DashboardSummary from '@/components/DashboardSummary.vue'
+import ImportConfirmModal from '@/components/ImportConfirmModal.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import { getTestScore } from '@/services/exercises.js'
 import { calculateDashboardSummary } from '@/services/exerciseCollectionService.js'
+import { fetchBackup } from '@/services/backup.js'
 import { ChevronRightIcon, PencilIcon } from '@heroicons/vue/24/outline'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const store = useProfileStore()
-const { profile, tests } = storeToRefs(store)
+const { profile, tests, pendingImportUrl } = storeToRefs(store)
+const { pushToast } = useToasts()
+const { t, locale } = useI18n()
+
+const importModalOpen = ref(false)
+const pendingImportData = ref(null)
+
+watch(
+  pendingImportUrl,
+  async (pending) => {
+    if (!pending) return
+    const url = store.consumePendingImportUrl()
+    if (!url) return
+    const result = await fetchBackup(url)
+    if (!result.ok) {
+      pushToast(t('nav.importFailed'), 'error')
+      return
+    }
+    pendingImportData.value = result.data
+    importModalOpen.value = true
+  },
+  { immediate: true },
+)
+
+async function onImportConfirmed() {
+  const data = pendingImportData.value
+  pendingImportData.value = null
+  if (!data) return
+  const result = await store.importProfile(data)
+  if (!result.ok) {
+    pushToast(result.error || t('nav.importFailed'), 'error')
+    return
+  }
+  pushToast(t('nav.profileImported'), 'success')
+}
 
 const dashboardSummary = computed(() => calculateDashboardSummary(tests.value, profile.value))
 
@@ -32,7 +69,6 @@ function editLastTest(e) {
     })
   }
 }
-const { t, locale } = useI18n()
 
 const lastTest = computed(() => {
   if (!tests.value?.length) return null
@@ -113,5 +149,10 @@ const lastTest = computed(() => {
       </div>
     </router-link>
     <HomeChart v-if="tests.length > 0" />
+    <ImportConfirmModal
+      v-model:open="importModalOpen"
+      :data="pendingImportData"
+      @confirm="onImportConfirmed"
+    />
   </ViewContainer>
 </template>
