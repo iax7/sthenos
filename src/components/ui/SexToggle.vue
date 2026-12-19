@@ -6,11 +6,11 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="relative inline-flex w-full rounded-lg bg-surface-subtle p-1">
+  <div class="relative inline-flex w-full rounded-lg bg-surface-subtle p-1.5">
     <span
       v-if="model"
       aria-hidden="true"
-      class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%_-_0.25rem)] rounded-md shadow-sm ring-2 transition duration-300 ease-out motion-reduce:transition-none"
+      class="pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc(50%_-_0.375rem)] rounded-md shadow-sm ring-2 transition duration-300 ease-out motion-reduce:transition-none"
       :class="
         model === 'F'
           ? 'translate-x-full bg-pink-50 ring-pink-200 dark:bg-pink-500/20 dark:ring-pink-500/40'
