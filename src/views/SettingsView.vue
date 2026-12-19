@@ -14,7 +14,7 @@
  *
  * DO NOT remove base64 encoding from online backups - it's intentional privacy protection.
  */
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
@@ -68,6 +68,30 @@ const themeOptions = [
   { value: 'light', labelKey: 'settings.themeLight' },
   { value: 'dark', labelKey: 'settings.themeDark' },
 ]
+
+const themeTrack = ref(null)
+const themePill = ref(null)
+const pillReady = ref(false)
+const activeThemeIndex = computed(() =>
+  themeOptions.findIndex((option) => option.value === theme.value),
+)
+
+function placeThemePill() {
+  const button = themeTrack.value?.querySelectorAll('button')[activeThemeIndex.value]
+  if (!themePill.value || !button) return
+  themePill.value.style.width = `${button.offsetWidth}px`
+  themePill.value.style.transform = `translateX(${button.offsetLeft}px)`
+}
+
+watch(activeThemeIndex, placeThemePill, { flush: 'post' })
+
+onMounted(() => {
+  placeThemePill()
+  pillReady.value = true
+  window.addEventListener('resize', placeThemePill)
+})
+
+onBeforeUnmount(() => window.removeEventListener('resize', placeThemePill))
 
 // A pasted backup expires after 365 days; stop reusing it a month before.
 const PASTE_TTL_MS = 300 * 24 * 60 * 60 * 1000
@@ -362,21 +386,28 @@ function handleFileChange(e) {
       </h3>
       <p class="text-sm text-ink-muted">{{ t('settings.themeDescription') }}</p>
       <div
+        ref="themeTrack"
         role="group"
         :aria-label="t('settings.themeTitle')"
-        class="mt-3 inline-flex rounded-lg bg-surface-subtle p-1"
+        class="relative mt-3 inline-flex rounded-lg bg-surface-subtle p-1"
       >
+        <span
+          ref="themePill"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-1 left-0 rounded-md bg-surface shadow-sm dark:bg-surface-strong"
+          :class="
+            pillReady
+              ? 'transition-[transform,width] duration-300 ease-out motion-reduce:transition-none'
+              : ''
+          "
+        />
         <button
           v-for="option in themeOptions"
           :key="option.value"
           type="button"
           :aria-pressed="theme === option.value"
-          class="rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-150 hover:text-ink active:scale-95"
-          :class="
-            theme === option.value
-              ? 'bg-surface text-ink-strong shadow-sm dark:bg-surface-strong'
-              : 'text-ink-muted hover:text-ink'
-          "
+          class="relative z-10 rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 hover:text-ink active:scale-95"
+          :class="theme === option.value ? 'text-ink-strong' : 'text-ink-muted hover:text-ink'"
           @click="setTheme(option.value)"
         >
           {{ t(option.labelKey) }}

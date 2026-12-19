@@ -6,19 +6,29 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="inline-flex w-full rounded-lg bg-surface-subtle p-1">
-    <label class="flex-1 cursor-pointer">
+  <div class="relative inline-flex w-full rounded-lg bg-surface-subtle p-1">
+    <span
+      v-if="model"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%_-_0.25rem)] rounded-md shadow-sm ring-2 transition duration-300 ease-out motion-reduce:transition-none"
+      :class="
+        model === 'F'
+          ? 'translate-x-full bg-pink-50 ring-pink-200 dark:bg-pink-500/20 dark:ring-pink-500/40'
+          : 'translate-x-0 bg-accent-soft ring-accent-line'
+      "
+    />
+    <label class="relative z-10 flex-1 cursor-pointer">
       <input type="radio" class="peer sr-only" value="M" v-model="model" required />
       <span
-        class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-subtle transition-all peer-checked:bg-accent-soft peer-checked:text-accent-text peer-checked:shadow-sm peer-checked:ring-2 peer-checked:ring-accent-line hover:text-accent-text"
+        class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-subtle transition-colors peer-checked:text-accent-text hover:text-accent-text"
       >
         {{ t('profile.male') }}
       </span>
     </label>
-    <label class="flex-1 cursor-pointer">
+    <label class="relative z-10 flex-1 cursor-pointer">
       <input type="radio" class="peer sr-only" value="F" v-model="model" required />
       <span
-        class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-subtle transition-all peer-checked:bg-pink-50 peer-checked:text-pink-600 peer-checked:shadow-sm peer-checked:ring-2 peer-checked:ring-pink-200 hover:text-pink-600 dark:peer-checked:bg-pink-500/20 dark:peer-checked:text-pink-300 dark:peer-checked:ring-pink-500/40"
+        class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-subtle transition-colors peer-checked:text-pink-600 hover:text-pink-600 dark:peer-checked:text-pink-300"
       >
         {{ t('profile.female') }}
       </span>
