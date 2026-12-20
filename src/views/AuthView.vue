@@ -9,6 +9,7 @@ import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
 import SexToggle from '@/components/ui/SexToggle.vue'
+import { ArrowPathIcon } from '@heroicons/vue/24/outline'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -253,6 +254,7 @@ async function submit() {
         </div>
 
         <BaseButton type="submit" class="w-full" :disabled="!canSubmit">
+          <ArrowPathIcon v-if="loading" class="mr-2 size-5 animate-spin" aria-hidden="true" />
           {{
             loading
               ? t('auth.loading')

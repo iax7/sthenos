@@ -2,6 +2,7 @@
 import { computed, ref, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ageAtDate, todayISO } from '@/stores/useProfileStore.js'
+import AppMenu from '@/components/AppMenu.vue'
 
 async function sha256hex(str) {
   const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
@@ -67,7 +68,7 @@ watchEffect((onCleanup) => {
 </script>
 
 <template>
-  <div class="flex items-center gap-4">
+  <div class="relative z-50 flex items-center gap-4">
     <div
       :class="[
         'flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-xl font-bold text-white shadow-lg',
@@ -92,13 +93,8 @@ watchEffect((onCleanup) => {
         }}<template v-if="currentAge !== null">
           · {{ t('profile.age') }}: {{ currentAge }}</template
         >
-        ·
-        <router-link
-          to="/profile"
-          class="cursor-pointer text-sm text-accent-text underline-offset-4 select-none hover:text-accent-strong hover:underline"
-          >{{ t('profile.edit') }}</router-link
-        >
       </p>
     </div>
+    <AppMenu />
   </div>
 </template>

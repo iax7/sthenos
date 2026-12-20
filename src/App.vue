@@ -1,10 +1,9 @@
 <script setup>
 import { onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppNavbar from '@/components/AppNavbar.vue'
-import AppFooter from '@/components/ui/AppFooter.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
 import ReloadPrompt from '@/components/ReloadPrompt.vue'
+import InstallPrompt from '@/components/InstallPrompt.vue'
 import OfflineBanner from '@/components/ui/OfflineBanner.vue'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 
@@ -31,7 +30,6 @@ watch(
 
 <template>
   <div class="flex min-h-screen w-full flex-col">
-    <AppNavbar />
     <main class="flex flex-1 flex-col gap-4 px-4 pt-4 pb-6 md:items-center">
       <OfflineBanner />
       <router-view v-slot="{ Component, route }">
@@ -40,8 +38,8 @@ watch(
         </Transition>
       </router-view>
     </main>
-    <AppFooter />
     <ToastContainer />
+    <InstallPrompt />
     <ReloadPrompt />
   </div>
 </template>

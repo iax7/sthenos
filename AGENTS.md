@@ -35,8 +35,8 @@ Canonical guidance for any coding agent working in this repo (Copilot, Claude Co
   - `HomeHeader.vue`: Dashboard header with profile summary.
   - `CooperLevelDot.vue`: Visual indicator for Cooper test fitness level.
   - `ExerciseForm.vue`: Shared form fields for exercise entries.
-  - `AppNavbar.vue`, `AppVersion.vue`, `ReloadPrompt.vue`: Shell components.
-  - UI primitives in `components/ui/`: `BaseButton`, `BaseInput`, `AppCard`, `AppFooter`, `ExerciseMetricInput`, `ToastContainer`, `ViewContainer`, `ConfirmModal`.
+  - `AppMenu.vue`, `AppVersion.vue`, `InstallPrompt.vue`, `ReloadPrompt.vue`: Shell components.
+  - UI primitives in `components/ui/`: `BaseButton`, `BaseInput`, `AppCard`, `ExerciseMetricInput`, `ToastContainer`, `ViewContainer`, `ConfirmModal`.
 - **Services** (`src/services/`) — the scoring pipeline, layered bottom-up:
   - `exerciseVersions.js`: Version multipliers per exercise (e.g. pullup `n` = 0.7) plus `COOPER_MULTIPLIERS` / `COOPER_MAX_SCORE`.
   - `cooper.js`: `toMeters(laps)` (320 m per lap) and `evaluateCooper(meters, age, genderKey)` → fitness level 1–5, from age/gender range tables.

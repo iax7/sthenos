@@ -19,6 +19,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
 import { useTheme } from '@/composables/useTheme.js'
+import { usePwaInstall } from '@/composables/usePwaInstall.js'
 import { storeToRefs } from 'pinia'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import { generateLLMPrompt } from '@/services/promptGenerator.js'
@@ -32,9 +33,12 @@ import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import ImportConfirmModal from '@/components/ImportConfirmModal.vue'
 import {
   ArrowLeftIcon,
+  ArrowUpRightIcon,
   ArrowDownTrayIcon,
   ArrowUpTrayIcon,
+  CodeBracketIcon,
   DocumentIcon,
+  HeartIcon,
   LinkIcon,
   CloudArrowUpIcon,
   ClipboardDocumentIcon,
@@ -42,6 +46,8 @@ import {
   TrashIcon,
   SparklesIcon,
   MoonIcon,
+  ComputerDesktopIcon,
+  SunIcon,
 } from '@heroicons/vue/24/outline'
 
 const router = useRouter()
@@ -63,11 +69,17 @@ const {
 const { profile, tests } = storeToRefs(store)
 const { pushToast } = useToasts()
 const { theme, setTheme } = useTheme()
+const {
+  isInstalled: pwaInstalled,
+  isIOS: pwaIsIOS,
+  canPrompt: pwaCanPrompt,
+  install: installPwa,
+} = usePwaInstall()
 
 const themeOptions = [
-  { value: 'system', labelKey: 'settings.themeSystem' },
-  { value: 'light', labelKey: 'settings.themeLight' },
-  { value: 'dark', labelKey: 'settings.themeDark' },
+  { value: 'system', labelKey: 'settings.themeSystem', icon: ComputerDesktopIcon },
+  { value: 'light', labelKey: 'settings.themeLight', icon: SunIcon },
+  { value: 'dark', labelKey: 'settings.themeDark', icon: MoonIcon },
 ]
 
 const themeTrack = ref(null)
@@ -408,13 +420,35 @@ function handleFileChange(e) {
           :key="option.value"
           type="button"
           :aria-pressed="theme === option.value"
-          class="relative z-10 rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 hover:text-ink active:scale-95"
+          class="relative z-10 flex items-center gap-1.5 rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 hover:text-ink active:scale-95"
           :class="theme === option.value ? 'text-ink-strong' : 'text-ink-muted hover:text-ink'"
           @click="setTheme(option.value)"
         >
+          <component :is="option.icon" class="size-4" />
           {{ t(option.labelKey) }}
         </button>
       </div>
+    </AppCard>
+
+    <AppCard>
+      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
+        <ArrowDownTrayIcon class="size-5 text-ink-muted" />
+        {{ t('pwa.installTitle') }}
+      </h3>
+      <p v-if="pwaInstalled" class="text-sm text-ink-muted">{{ t('pwa.installed') }}</p>
+      <template v-else-if="pwaIsIOS">
+        <p class="text-sm text-ink-muted">{{ t('pwa.iosHint') }}</p>
+      </template>
+      <template v-else-if="pwaCanPrompt">
+        <p class="text-sm text-ink-muted">{{ t('pwa.cardDescription') }}</p>
+        <div class="mt-3 flex items-center">
+          <BaseButton @click="installPwa">
+            <ArrowDownTrayIcon class="mr-1 size-5" />
+            {{ t('pwa.install') }}
+          </BaseButton>
+        </div>
+      </template>
+      <p v-else class="text-sm text-ink-muted">{{ t('pwa.unavailable') }}</p>
     </AppCard>
 
     <AppCard v-if="legacyBackupEnabled">
@@ -459,27 +493,32 @@ function handleFileChange(e) {
         {{ t('settings.backupTitle') }}
       </h3>
 
-      <div class="flex items-center justify-between">
-        <h3 class="flex items-center gap-2 text-xl font-semibold">
-          <LinkIcon class="size-5 text-ink-muted" />
-          {{ t('settings.pasteUrl') }}
-        </h3>
-        <BaseButton variant="secondary" @click.prevent="clearSaved">
-          <TrashIcon class="mr-1 size-5" />
-          {{ t('settings.clearSaved') }}
-        </BaseButton>
-      </div>
+      <h3 class="flex items-center gap-2 text-xl font-semibold">
+        <LinkIcon class="size-5 text-ink-muted" />
+        {{ t('settings.pasteUrl') }}
+      </h3>
       <div class="relative">
-        <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-10" />
-        <button
-          v-if="url"
-          type="button"
-          class="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-ink-subtle transition-[color,transform] duration-150 hover:text-accent-strong active:scale-90"
-          @click="copyUrl"
-          :title="t('settings.copyUrl')"
-        >
-          <ClipboardDocumentIcon class="size-5" />
-        </button>
+        <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-20" />
+        <div class="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
+          <button
+            v-if="url"
+            type="button"
+            class="p-1.5 text-ink-subtle transition-[color,transform] duration-150 hover:text-accent-strong active:scale-90"
+            @click="copyUrl"
+            :title="t('settings.copyUrl')"
+          >
+            <ClipboardDocumentIcon class="size-5" />
+          </button>
+          <span v-if="url" class="mx-0.5 h-5 w-px bg-line" aria-hidden="true" />
+          <button
+            type="button"
+            class="p-1.5 text-ink-subtle transition-[color,transform] duration-150 hover:text-danger active:scale-90"
+            @click="clearSaved"
+            :title="t('settings.clearSaved')"
+          >
+            <TrashIcon class="size-5" />
+          </button>
+        </div>
       </div>
       <p v-if="exportedAt" class="-mt-2 text-xs text-ink-subtle">
         {{ t('settings.exportedAt', { date: new Date(exportedAt).toLocaleString(locale) }) }}
@@ -544,6 +583,45 @@ function handleFileChange(e) {
           <TrashIcon class="mr-1 size-5" />
           {{ t('settings.clearDataButton') }}
         </BaseButton>
+      </div>
+    </AppCard>
+
+    <AppCard>
+      <div class="divide-y divide-line">
+        <a
+          href="https://github.com/iax7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+        >
+          <HeartIcon class="size-5 shrink-0 text-accent-text" />
+          <span class="flex min-w-0 flex-col">
+            <span class="text-xs tracking-wide text-ink-subtle uppercase">
+              {{ t('settings.madeWithLove') }}
+            </span>
+            <span class="font-semibold text-ink">IAX7</span>
+          </span>
+          <ArrowUpRightIcon
+            class="ml-auto size-4 shrink-0 text-ink-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </a>
+        <a
+          href="https://github.com/iax7/sthenos"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+        >
+          <CodeBracketIcon class="size-5 shrink-0 text-accent-text" />
+          <span class="flex min-w-0 flex-col">
+            <span class="text-xs tracking-wide text-ink-subtle uppercase">
+              {{ t('settings.sourceCode') }}
+            </span>
+            <span class="font-semibold text-ink">IAX7/sthenos</span>
+          </span>
+          <ArrowUpRightIcon
+            class="ml-auto size-4 shrink-0 text-ink-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </a>
       </div>
     </AppCard>
 

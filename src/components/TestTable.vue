@@ -28,11 +28,14 @@ function parseDateParts(dateStr) {
 }
 
 const groupedByYear = computed(() => {
-  const mapped = props.tests.slice().map((r) => {
-    const totalScore = getTestScore(r, profile.value)
-    const parts = parseDateParts(r.date)
-    return { ...r, _score: totalScore, _id: r.id, _parts: parts }
-  })
+  const mapped = props.tests
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .map((r) => {
+      const totalScore = getTestScore(r, profile.value)
+      const parts = parseDateParts(r.date)
+      return { ...r, _score: totalScore, _id: r.id, _parts: parts }
+    })
 
   // Group keeping original order, new year label before first entry of each year
   const groups = []

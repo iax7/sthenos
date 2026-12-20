@@ -56,7 +56,6 @@
     "dob": "Date of Birth",
     "email": "Email",
     "emailPlaceholder": "your{'@'}email.com",
-    "edit": "Edit Profile",
     "saveSuccess": "Profile created",
     "updateSuccess": "Profile updated",
     "dobTooOld": "Age cannot exceed 120 years.",
@@ -84,9 +83,18 @@
     "localDataCleared": "Local data cleared",
     "fetchUrl": "Fetch data",
     "settings": "Settings",
-    "info": "Information",
     "tests": "Tests",
     "entries": "entries"
+  },
+  "pwa": {
+    "installTitle": "Install app",
+    "install": "Install",
+    "installHint": "Use it offline, no browser needed.",
+    "iosHint": "Tap Share → Add to Home Screen.",
+    "cardDescription": "Install Sthenos on this device for quick access and offline use.",
+    "installed": "Sthenos is already installed on this device.",
+    "unavailable": "Installation is not available in this browser.",
+    "dismiss": "Dismiss"
   },
   "settings": {
     "title": "Settings",
@@ -134,7 +142,9 @@
     "dangerZoneTitle": "Danger Zone",
     "clearDataDescription": "Permanently delete your account, profile, and test data. This action cannot be undone.",
     "clearDataButton": "Delete account",
-    "accountDeleted": "Account deleted"
+    "accountDeleted": "Account deleted",
+    "madeWithLove": "Made with love by",
+    "sourceCode": "Source code"
   },
   "exercise": {
     "edit": "Edit",
@@ -188,6 +198,7 @@
     "vg": "VG"
   },
   "dashboard": {
+    "howPoints": "How are points calculated?",
     "lastTest": "Last test",
     "deleteConfirm": "Delete this exercise test?",
     "deleteSuccess": "Test deleted.",

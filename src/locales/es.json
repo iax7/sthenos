@@ -56,7 +56,6 @@
     "dob": "Fecha de Nacimiento",
     "email": "Correo electrónico",
     "emailPlaceholder": "tu{'@'}correo.com",
-    "edit": "Editar perfil",
     "saveSuccess": "Perfil creado",
     "updateSuccess": "Perfil actualizado",
     "dobTooOld": "La edad no puede ser mayor de 120 años.",
@@ -84,9 +83,18 @@
     "localDataCleared": "Datos locales borrados",
     "fetchUrl": "Obtener datos desde enlace",
     "settings": "Ajustes",
-    "info": "Información",
     "tests": "Pruebas",
     "entries": "entradas"
+  },
+  "pwa": {
+    "installTitle": "Instalar app",
+    "install": "Instalar",
+    "installHint": "Úsala sin conexión, sin navegador.",
+    "iosHint": "Toca Compartir → Añadir a pantalla de inicio.",
+    "cardDescription": "Instala Sthenos en este dispositivo para acceso rápido y uso sin conexión.",
+    "installed": "Sthenos ya está instalada en este dispositivo.",
+    "unavailable": "La instalación no está disponible en este navegador.",
+    "dismiss": "Descartar"
   },
   "settings": {
     "title": "Ajustes",
@@ -134,7 +142,9 @@
     "dangerZoneTitle": "Zona de Peligro",
     "clearDataDescription": "Elimina permanentemente tu cuenta, tu perfil y tus pruebas. Esta acción no se puede deshacer.",
     "clearDataButton": "Eliminar cuenta",
-    "accountDeleted": "Cuenta eliminada"
+    "accountDeleted": "Cuenta eliminada",
+    "madeWithLove": "Hecho con amor por",
+    "sourceCode": "Código fuente"
   },
   "exercise": {
     "edit": "Editar",
@@ -188,6 +198,7 @@
     "vg": "MB"
   },
   "dashboard": {
+    "howPoints": "¿Cómo se calculan los puntos?",
     "lastTest": "Último test",
     "deleteConfirm": "¿Eliminar esta prueba de ejercicio?",
     "deleteSuccess": "Prueba eliminada.",

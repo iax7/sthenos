@@ -13,7 +13,7 @@ import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import { getTestScore } from '@/services/exercises.js'
 import { calculateDashboardSummary } from '@/services/exerciseCollectionService.js'
 import { fetchBackup } from '@/services/backup.js'
-import { ChevronRightIcon, PencilIcon } from '@heroicons/vue/24/outline'
+import { ChevronRightIcon, InformationCircleIcon, PencilIcon } from '@heroicons/vue/24/outline'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -96,8 +96,16 @@ const lastTest = computed(() => {
     <HomeHeader :profile="profile" />
     <DashboardSummary :summary="dashboardSummary" />
     <router-link
+      to="/info"
+      class="mt-4 flex items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm text-ink-subtle transition-colors duration-150 hover:border-line-strong hover:text-ink"
+    >
+      <InformationCircleIcon class="size-4 shrink-0 text-accent-text" />
+      <span>{{ t('dashboard.howPoints') }}</span>
+      <ChevronRightIcon class="ml-auto size-4 shrink-0 text-ink-faint" />
+    </router-link>
+    <router-link
       to="/tests"
-      class="group mt-4 flex flex-col rounded-lg border border-line bg-surface px-4 py-4 shadow-sm transition-[transform,box-shadow,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-muted hover:shadow-md active:translate-y-0 active:scale-[0.995]"
+      class="group mt-2 flex flex-col rounded-lg border border-line bg-surface px-4 py-4 shadow-sm transition-[transform,box-shadow,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-muted hover:shadow-md active:translate-y-0 active:scale-[0.995]"
     >
       <div class="flex items-center justify-between">
         <span class="text-lg font-semibold text-ink">{{ t('dashboard.table.title') }}</span>
