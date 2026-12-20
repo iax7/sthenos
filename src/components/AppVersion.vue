@@ -1,6 +1,9 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const commitSha = __COMMIT_SHA__
-const buildTime = new Date(__BUILD_TIME__)
+const buildDate = new Date(__BUILD_TIME__)
   .toLocaleString('sv-SE', {
     year: 'numeric',
     month: '2-digit',
@@ -13,10 +16,14 @@ const buildTime = new Date(__BUILD_TIME__)
 </script>
 
 <template>
-  <div class="border-t border-line py-4 text-center" data-testid="app-version">
-    <p class="font-mono text-xs text-ink-faint">v{{ buildTime }}</p>
-    <p class="font-mono text-xs text-ink-faint">
-      {{ commitSha }}
-    </p>
-  </div>
+  <dl class="space-y-3 border-t border-line pt-3 text-sm" data-testid="app-version">
+    <div class="flex items-baseline justify-between gap-4">
+      <dt class="text-ink-subtle">{{ t('settings.build') }}</dt>
+      <dd class="font-mono text-ink">{{ buildDate }}</dd>
+    </div>
+    <div class="flex items-baseline justify-between gap-4">
+      <dt class="text-ink-subtle">{{ t('settings.commit') }}</dt>
+      <dd class="font-mono text-ink">{{ commitSha }}</dd>
+    </div>
+  </dl>
 </template>

@@ -97,7 +97,7 @@ const lastTest = computed(() => {
     <DashboardSummary :summary="dashboardSummary" />
     <router-link
       to="/info"
-      class="mt-4 flex items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-sm text-ink-subtle transition-colors duration-150 hover:border-line-strong hover:text-ink"
+      class="mt-4 flex items-center gap-2 rounded-2xl border border-line bg-surface-muted px-3 py-2 text-sm text-ink-subtle transition-colors duration-150 hover:border-line-strong hover:text-ink"
     >
       <InformationCircleIcon class="size-4 shrink-0 text-accent-text" />
       <span>{{ t('dashboard.howPoints') }}</span>
@@ -105,7 +105,7 @@ const lastTest = computed(() => {
     </router-link>
     <router-link
       to="/tests"
-      class="group mt-2 flex flex-col rounded-lg border border-line bg-surface px-4 py-4 shadow-sm transition-[transform,box-shadow,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-muted hover:shadow-md active:translate-y-0 active:scale-[0.995]"
+      class="group mt-2 flex flex-col rounded-2xl border border-line bg-surface px-4 py-4 shadow-sm transition-[transform,box-shadow,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-muted hover:shadow-md active:translate-y-0 active:scale-[0.995]"
     >
       <div class="flex items-center justify-between">
         <span class="text-lg font-semibold text-ink">{{ t('dashboard.table.title') }}</span>

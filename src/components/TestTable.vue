@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
 import { useProfileStore } from '@/stores/useProfileStore.js'
-import { PlusIcon, PencilIcon, TrashIcon, ChevronRightIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon, PencilIcon, ChevronRightIcon } from '@heroicons/vue/24/outline'
 import { getTestScore } from '@/services/exercises.js'
 
 const props = defineProps({
@@ -70,7 +70,7 @@ const groupedByYear = computed(() => {
     <TransitionGroup
       tag="div"
       name="layout"
-      class="divide-y divide-line-faint overflow-hidden rounded-lg bg-surface shadow-lg"
+      class="divide-y divide-line-faint overflow-hidden rounded-2xl bg-surface shadow-lg"
     >
       <div
         v-if="groupedByYear.length === 0"
@@ -85,7 +85,7 @@ const groupedByYear = computed(() => {
         :key="item.key"
         :class="
           item.type === 'year'
-            ? 'border-b border-line-faint px-4 py-1.5 text-center text-xs font-bold tracking-widest text-ink-faint uppercase'
+            ? 'border-b border-line-faint bg-surface-muted px-4 py-1.5 text-center text-xs font-semibold tracking-widest text-ink-subtle uppercase'
             : 'group flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-surface-muted active:bg-surface-subtle'
         "
         @click="item.type === 'row' && $emit('view', item.data._id)"
@@ -126,21 +126,6 @@ const groupedByYear = computed(() => {
               @click="$emit('edit', item.data._id)"
             >
               <PencilIcon class="size-5" />
-            </BaseButton>
-            <BaseButton
-              variant="icon"
-              class="text-red-400 hover:border-danger-line hover:bg-danger-soft hover:text-danger"
-              :aria-label="t('dashboard.table.actions.delete')"
-              @click="
-                $emit('delete', {
-                  id: item.data._id,
-                  score: item.data._score,
-                  date: item.data.date,
-                  parts: item.data._parts,
-                })
-              "
-            >
-              <TrashIcon class="size-5" />
             </BaseButton>
           </div>
 

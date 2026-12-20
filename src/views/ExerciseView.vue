@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useProfileStore, ageAtDate } from '@/stores/useProfileStore.js'
+import { useToasts } from '@/composables/useToasts.js'
 import { toKilometers, toMeters, evaluateCooper } from '@/services/cooper'
 import {
   calculatePoints,
@@ -17,8 +18,10 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import AppCard from '@/components/ui/AppCard.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue'
+import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import {
   PencilIcon,
+  TrashIcon,
   ArrowLeftIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -32,6 +35,9 @@ const { t } = useI18n()
 const router = useRouter()
 const store = useProfileStore()
 const { profile, tests } = storeToRefs(store)
+const { deleteTest } = store
+const { pushToast } = useToasts()
+const deleteModalOpen = ref(false)
 
 const testIndex = computed(() => tests.value.findIndex((entry) => entry.id === String(props.id)))
 const test = computed(() => (testIndex.value >= 0 ? tests.value[testIndex.value] : null))
@@ -92,6 +98,21 @@ function goBack() {
 function editTest() {
   if (!test.value?.id) return
   router.replace({ name: 'exercise-edit', params: { id: test.value.id }, query: { from: 'view' } })
+}
+
+async function confirmDelete() {
+  if (!test.value?.id) return
+  try {
+    const ok = await deleteTest(test.value.id)
+    if (!ok) {
+      pushToast(t('dashboard.deleteFailure'), 'error')
+      return
+    }
+    pushToast(t('dashboard.deleteSuccess'), 'success')
+    router.replace({ name: 'tests' })
+  } catch {
+    pushToast(t('dashboard.deleteFailure'), 'error')
+  }
 }
 
 const isFirstTest = computed(() => testIndex.value === 0)
@@ -162,27 +183,26 @@ const exercisesScore = computed(() => {
           >{{ testIndex + 1 }}/{{ testCount }}</span
         >
       </span>
-      <div class="flex items-center gap-2">
-        <BaseButton
-          variant="secondary"
-          type="button"
-          @click="goBack"
-          aria-label="Back to dashboard"
-        >
-          <ArrowLeftIcon class="mr-1 size-5" />
-          {{ t('app.back') }}
-        </BaseButton>
-        <BaseButton
-          v-if="exerciseData"
-          variant="primary"
-          type="button"
-          @click="editTest"
-          aria-label="Edit exercise"
-        >
-          <PencilIcon class="mr-1 size-5" />
-          {{ t('dashboard.table.actions.edit') }}
-        </BaseButton>
-      </div>
+      <BaseButton variant="secondary" type="button" @click="goBack" aria-label="Back to dashboard">
+        <ArrowLeftIcon class="mr-1 size-5" />
+        {{ t('app.back') }}
+      </BaseButton>
+    </div>
+
+    <div v-if="exerciseData" class="mb-4 flex items-center justify-end gap-2">
+      <BaseButton variant="primary" type="button" @click="editTest" aria-label="Edit exercise">
+        <PencilIcon class="mr-1 size-5" />
+        {{ t('dashboard.table.actions.edit') }}
+      </BaseButton>
+      <BaseButton
+        variant="danger"
+        type="button"
+        :aria-label="t('dashboard.table.actions.delete')"
+        @click="deleteModalOpen = true"
+      >
+        <TrashIcon class="mr-1 size-5" />
+        {{ t('dashboard.table.actions.delete') }}
+      </BaseButton>
     </div>
 
     <AppCard v-if="!exerciseData" class="p-6 text-center">
@@ -343,5 +363,15 @@ const exercisesScore = computed(() => {
         </div>
       </AppCard>
     </div>
+
+    <ConfirmModal
+      v-model:open="deleteModalOpen"
+      :title="t('dashboard.deleteConfirm')"
+      :message="exerciseData ? `${formatPrettyDate(exerciseData.date)} · ${totalScore} pts` : ''"
+      :confirm-label="t('app.delete')"
+      @confirm="confirmDelete"
+    >
+      <template #cancel-label>{{ t('app.cancel') }}</template>
+    </ConfirmModal>
   </ViewContainer>
 </template>

@@ -36,15 +36,14 @@ import {
   ArrowUpRightIcon,
   ArrowDownTrayIcon,
   ArrowUpTrayIcon,
-  CodeBracketIcon,
   DocumentIcon,
-  HeartIcon,
-  LinkIcon,
+  InformationCircleIcon,
   CloudArrowUpIcon,
   ClipboardDocumentIcon,
   QrCodeIcon,
   TrashIcon,
   SparklesIcon,
+  SwatchIcon,
   MoonIcon,
   ComputerDesktopIcon,
   SunIcon,
@@ -394,21 +393,42 @@ function handleFileChange(e) {
     </div>
 
     <AppCard>
-      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
-        <MoonIcon class="size-5 text-ink-muted" />
+      <h2 class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+        <ArrowDownTrayIcon class="size-5" />
+        {{ t('pwa.installTitle') }}
+      </h2>
+      <p v-if="pwaInstalled" class="text-sm text-ink-muted">{{ t('pwa.installed') }}</p>
+      <template v-else-if="pwaIsIOS">
+        <p class="text-sm text-ink-muted">{{ t('pwa.iosHint') }}</p>
+      </template>
+      <template v-else-if="pwaCanPrompt">
+        <p class="text-sm text-ink-muted">{{ t('pwa.cardDescription') }}</p>
+        <div class="mt-3 flex items-center">
+          <BaseButton @click="installPwa">
+            <ArrowDownTrayIcon class="mr-1 size-5" />
+            {{ t('pwa.install') }}
+          </BaseButton>
+        </div>
+      </template>
+      <p v-else class="text-sm text-ink-muted">{{ t('pwa.unavailable') }}</p>
+    </AppCard>
+
+    <AppCard>
+      <h2 class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+        <SwatchIcon class="size-5" />
         {{ t('settings.themeTitle') }}
-      </h3>
+      </h2>
       <p class="text-sm text-ink-muted">{{ t('settings.themeDescription') }}</p>
       <div
         ref="themeTrack"
         role="group"
         :aria-label="t('settings.themeTitle')"
-        class="relative mt-3 inline-flex rounded-lg bg-surface-subtle p-1"
+        class="relative inline-flex rounded-lg bg-surface-subtle p-1"
       >
         <span
           ref="themePill"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-y-1 left-0 rounded-md bg-surface shadow-sm dark:bg-surface-strong"
+          class="pointer-events-none absolute inset-y-1 left-0 rounded-md bg-surface shadow-sm dark:bg-surface-hover"
           :class="
             pillReady
               ? 'transition-[transform,width] duration-300 ease-out motion-reduce:transition-none'
@@ -430,32 +450,11 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard>
-      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
-        <ArrowDownTrayIcon class="size-5 text-ink-muted" />
-        {{ t('pwa.installTitle') }}
-      </h3>
-      <p v-if="pwaInstalled" class="text-sm text-ink-muted">{{ t('pwa.installed') }}</p>
-      <template v-else-if="pwaIsIOS">
-        <p class="text-sm text-ink-muted">{{ t('pwa.iosHint') }}</p>
-      </template>
-      <template v-else-if="pwaCanPrompt">
-        <p class="text-sm text-ink-muted">{{ t('pwa.cardDescription') }}</p>
-        <div class="mt-3 flex items-center">
-          <BaseButton @click="installPwa">
-            <ArrowDownTrayIcon class="mr-1 size-5" />
-            {{ t('pwa.install') }}
-          </BaseButton>
-        </div>
-      </template>
-      <p v-else class="text-sm text-ink-muted">{{ t('pwa.unavailable') }}</p>
-    </AppCard>
-
     <AppCard v-if="legacyBackupEnabled">
-      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
-        <QrCodeIcon class="size-5 text-ink-muted" />
+      <h2 class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+        <QrCodeIcon class="size-5" />
         {{ t('transfer.title') }}
-      </h3>
+      </h2>
       <p class="text-sm text-ink-muted">{{ t('transfer.description') }}</p>
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile || generatingQr" @click.prevent="generateTransferQr">
@@ -488,15 +487,11 @@ function handleFileChange(e) {
     </AppCard>
 
     <AppCard>
-      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
-        <CloudArrowUpIcon class="size-6 text-ink-muted" />
+      <h2 class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+        <CloudArrowUpIcon class="size-5" />
         {{ t('settings.backupTitle') }}
-      </h3>
+      </h2>
 
-      <h3 class="flex items-center gap-2 text-xl font-semibold">
-        <LinkIcon class="size-5 text-ink-muted" />
-        {{ t('settings.pasteUrl') }}
-      </h3>
       <div class="relative">
         <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-20" />
         <div class="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
@@ -532,10 +527,10 @@ function handleFileChange(e) {
     </AppCard>
 
     <AppCard v-if="legacyBackupEnabled">
-      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
-        <DocumentIcon class="size-5 text-ink-muted" />
+      <h2 class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+        <DocumentIcon class="size-5" />
         {{ t('settings.fileActionsTitle') }}
-      </h3>
+      </h2>
       <p class="text-sm text-ink-muted">{{ t('settings.fileActionsDescription') }}</p>
       <div class="flex items-center gap-2">
         <BaseButton :disabled="!hasProfile" @click.prevent="downloadProfile">
@@ -560,10 +555,10 @@ function handleFileChange(e) {
     />
 
     <AppCard>
-      <h3 class="mb-2 flex items-center gap-2 text-xl font-semibold">
-        <SparklesIcon class="size-6 text-ink-muted" />
+      <h2 class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+        <SparklesIcon class="size-5" />
         {{ t('settings.llmPromptTitle') }}
-      </h3>
+      </h2>
       <p class="text-sm text-ink-muted">{{ t('settings.llmPromptDescription') }}</p>
       <div class="mt-3 flex items-center">
         <BaseButton :disabled="!hasProfile || !hasTests" @click.prevent="copyLLMPrompt">
@@ -573,10 +568,74 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard class="border-danger-line-strong">
-      <h3 class="mb-2 text-xl font-semibold text-danger">
+    <AppCard>
+      <h2 class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+        <InformationCircleIcon class="size-5" />
+        {{ t('settings.about') }}
+      </h2>
+      <div class="border-t border-line pt-1">
+        <a
+          href="https://github.com/iax7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center gap-3 py-2.5 text-ink-soft transition hover:text-accent-text"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="size-4 shrink-0 text-orange-500 dark:text-orange-300"
+            aria-hidden="true"
+          >
+            <path
+              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"
+            />
+          </svg>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="text-[11px] font-medium tracking-wider text-ink-subtle uppercase">
+              {{ t('settings.madeWithLove') }}
+            </span>
+            <span class="font-semibold">iax7</span>
+          </span>
+          <ArrowUpRightIcon
+            class="size-4 shrink-0 text-ink-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </a>
+        <div class="h-px bg-line" aria-hidden="true"></div>
+        <a
+          href="https://github.com/iax7/sthenos"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-center gap-3 py-2.5 text-ink-soft transition hover:text-accent-text"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="size-4 shrink-0 text-ink-subtle"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.02 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5z"
+            />
+          </svg>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="text-[11px] font-medium tracking-wider text-ink-subtle uppercase">
+              {{ t('settings.sourceCode') }}
+            </span>
+            <span class="font-semibold">iax7/sthenos</span>
+          </span>
+          <ArrowUpRightIcon
+            class="size-4 shrink-0 text-ink-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </a>
+        <AppVersion />
+      </div>
+    </AppCard>
+
+    <AppCard tone="danger">
+      <h2 class="flex items-center gap-2 text-sm font-medium text-danger">
+        <TrashIcon class="size-5" />
         {{ t('settings.dangerZoneTitle') }}
-      </h3>
+      </h2>
       <p class="text-sm text-ink-muted">{{ t('settings.clearDataDescription') }}</p>
       <div class="mt-3 flex justify-center">
         <BaseButton variant="danger" :disabled="!hasProfile" @click.prevent="confirmClear">
@@ -585,47 +644,6 @@ function handleFileChange(e) {
         </BaseButton>
       </div>
     </AppCard>
-
-    <AppCard>
-      <div class="divide-y divide-line">
-        <a
-          href="https://github.com/iax7"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="group flex items-center gap-3 py-3 first:pt-0 last:pb-0"
-        >
-          <HeartIcon class="size-5 shrink-0 text-accent-text" />
-          <span class="flex min-w-0 flex-col">
-            <span class="text-xs tracking-wide text-ink-subtle uppercase">
-              {{ t('settings.madeWithLove') }}
-            </span>
-            <span class="font-semibold text-ink">IAX7</span>
-          </span>
-          <ArrowUpRightIcon
-            class="ml-auto size-4 shrink-0 text-ink-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-        </a>
-        <a
-          href="https://github.com/iax7/sthenos"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="group flex items-center gap-3 py-3 first:pt-0 last:pb-0"
-        >
-          <CodeBracketIcon class="size-5 shrink-0 text-accent-text" />
-          <span class="flex min-w-0 flex-col">
-            <span class="text-xs tracking-wide text-ink-subtle uppercase">
-              {{ t('settings.sourceCode') }}
-            </span>
-            <span class="font-semibold text-ink">IAX7/sthenos</span>
-          </span>
-          <ArrowUpRightIcon
-            class="ml-auto size-4 shrink-0 text-ink-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-        </a>
-      </div>
-    </AppCard>
-
-    <AppVersion />
 
     <ConfirmModal
       v-model:open="clearModalOpen"

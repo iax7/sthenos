@@ -101,7 +101,7 @@
     "description": "Backup your profile online and save the returned URL below for easy import later.",
     "expirationWarning": "⚠️ Online backups expire after 1 year (365 days)",
     "backupButton": "Send",
-    "backupTitle": "Online Backup",
+    "backupTitle": "Backup restore",
     "uploading": "Uploading...",
     "uploadSuccess": "Backup uploaded",
     "uploadFailed": "Upload failed",
@@ -143,6 +143,9 @@
     "clearDataDescription": "Permanently delete your account, profile, and test data. This action cannot be undone.",
     "clearDataButton": "Delete account",
     "accountDeleted": "Account deleted",
+    "about": "About",
+    "build": "Build",
+    "commit": "Commit",
     "madeWithLove": "Made with love by",
     "sourceCode": "Source code"
   },
