@@ -101,7 +101,7 @@ pnpm install
 pnpm dev
 ```
 
-The app runs at <http://localhost:5173/sthenos/> (Vite `base` matches the GitHub
+The app runs at <http://localhost:5190/sthenos/> (Vite `base` matches the GitHub
 Pages path). Unauthenticated users are redirected to `/auth`.
 
 ## Environment variables

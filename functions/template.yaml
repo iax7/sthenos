@@ -32,7 +32,7 @@ Resources:
         Cors:
           AllowOrigins:
             - https://iax7.github.io
-            - http://localhost:5173
+            - http://localhost:5190
           AllowHeaders: [authorization, content-type]
           AllowMethods: [POST]
 

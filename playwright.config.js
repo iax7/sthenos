@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:5173/sthenos',
+    baseURL: 'http://localhost:5190/sthenos',
     trace: 'on-first-retry',
   },
 
@@ -25,7 +25,7 @@ export default defineConfig({
 
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5173',
+    url: 'http://localhost:5190',
     reuseExistingServer: !process.env.CI,
   },
 })

@@ -13,6 +13,11 @@ import { visualizer } from 'rollup-plugin-visualizer'
 export default defineConfig({
   // GitHub Pages serves the app under /sthenos/; Amplify Hosting serves it at the root.
   base: process.env.VITE_BASE_PATH || '/sthenos/',
+  server: {
+    // Dedicated port so the origin matches backend trustedOrigins; fail instead of shifting.
+    port: 5190,
+    strictPort: true,
+  },
   plugins: [
     vue(),
     vueDevTools(),
