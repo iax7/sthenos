@@ -2,7 +2,6 @@
 import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppNavbar from '@/components/AppNavbar.vue'
-import AppFooter from '@/components/ui/AppFooter.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
 import ReloadPrompt from '@/components/ReloadPrompt.vue'
 
@@ -28,7 +27,6 @@ watch(
         </Transition>
       </router-view>
     </main>
-    <AppFooter />
     <ToastContainer />
     <ReloadPrompt />
   </div>

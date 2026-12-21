@@ -99,6 +99,11 @@
     "themeSystem": "Sistema",
     "themeLight": "Claro",
     "themeDark": "Oscuro",
+    "about": "Acerca de",
+    "build": "Compilación",
+    "commit": "Commit",
+    "madeWithLove": "Hecho con amor por",
+    "sourceCode": "Código fuente",
     "dangerZoneTitle": "Zona de Peligro",
     "clearDataDescription": "Elimina permanentemente todos los datos locales de perfil y pruebas. Esta acción no se puede deshacer.",
     "clearDataButton": "Borrar todos los datos"

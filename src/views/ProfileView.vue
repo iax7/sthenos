@@ -10,6 +10,7 @@ import { fetchBackup } from '@/services/backup.js'
 import AppCard from '@/components/ui/AppCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import GenderToggle from '@/components/ui/GenderToggle.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
 import ImportConfirmModal from '@/components/ImportConfirmModal.vue'
 import QrScannerOverlay from '@/components/QrScannerOverlay.vue'
@@ -148,24 +149,7 @@ function onImportConfirmed() {
           <label class="mb-2 block text-sm font-medium text-ink-soft">
             {{ t('profile.gender') }}
           </label>
-          <div class="inline-flex w-full rounded-lg bg-surface-subtle p-1">
-            <label class="flex-1 cursor-pointer">
-              <input type="radio" class="peer sr-only" value="M" v-model="gender" required />
-              <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all duration-150 peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong active:scale-[0.98] dark:peer-checked:bg-surface-strong"
-              >
-                {{ t('profile.male') }}
-              </span>
-            </label>
-            <label class="flex-1 cursor-pointer">
-              <input type="radio" class="peer sr-only" value="F" v-model="gender" required />
-              <span
-                class="block rounded-md px-4 py-2.5 text-center text-sm font-medium text-ink-muted transition-all duration-150 peer-checked:bg-surface peer-checked:text-ink-strong peer-checked:shadow-sm hover:text-ink-strong active:scale-[0.98] dark:peer-checked:bg-surface-strong"
-              >
-                {{ t('profile.female') }}
-              </span>
-            </label>
-          </div>
+          <GenderToggle v-model="gender" />
         </div>
 
         <!-- Date of Birth -->

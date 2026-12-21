@@ -99,6 +99,11 @@
     "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark",
+    "about": "About",
+    "build": "Build",
+    "commit": "Commit",
+    "madeWithLove": "Made with love by",
+    "sourceCode": "Source code",
     "dangerZoneTitle": "Danger Zone",
     "clearDataDescription": "Permanently delete all local profile and test data. This action cannot be undone.",
     "clearDataButton": "Clear all data"
