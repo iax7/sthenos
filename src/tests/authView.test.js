@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import AuthView from '@/views/AuthView.vue'
+import { useProfileStore } from '@/stores/useProfileStore.js'
 import { useToasts } from '@/composables/useToasts.js'
 
 const authMocks = vi.hoisted(() => ({
@@ -24,8 +25,11 @@ const serviceMocks = vi.hoisted(() => ({
   upsertRemoteTestByDate: vi.fn(),
 }))
 
+const backupMocks = vi.hoisted(() => ({ fetchBackup: vi.fn() }))
+
 vi.mock('@/utils/backend.js', () => ({ backend: { auth: authMocks } }))
 vi.mock('@/services/backendProfileService.js', () => serviceMocks)
+vi.mock('@/services/backup.js', () => backupMocks)
 
 describe('AuthView', () => {
   let pinia
@@ -33,12 +37,13 @@ describe('AuthView', () => {
   beforeEach(() => {
     authMocks.getSession.mockResolvedValue({ data: { session: null }, error: null })
     authMocks.signIn.email.mockReset()
+    backupMocks.fetchBackup.mockReset()
     useToasts().toasts.value = []
     pinia = createPinia()
     setActivePinia(pinia)
   })
 
-  async function mountView() {
+  async function mountView(path = '/auth') {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -47,7 +52,7 @@ describe('AuthView', () => {
         { path: '/auth/forgot', name: 'auth-forgot', component: AuthView },
       ],
     })
-    await router.push('/auth')
+    await router.push(path)
     await router.isReady()
     const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
     return mount(AuthView, { global: { plugins: [pinia, router, i18n] } })
@@ -97,6 +102,34 @@ describe('AuthView', () => {
 
     await wrapper.find('input[type="password"]').setValue('12345678')
     expect(submit.attributes('disabled')).toBeUndefined()
+  })
+
+  it('prefills sign-up fields from a pending import backup', async () => {
+    backupMocks.fetchBackup.mockResolvedValue({
+      ok: true,
+      data: {
+        name: 'Legacy Athlete',
+        gender: 'F',
+        dob: '1990-01-01',
+        email: 'legacy@example.com',
+        tests: [],
+      },
+    })
+    const store = useProfileStore()
+    store.savePendingImportUrl('https://dpaste.com/ABC123')
+
+    const wrapper = await mountView('/auth/new')
+    await vi.waitFor(() =>
+      expect(wrapper.find(`input[placeholder="${en.profile.namePlaceholder}"]`).element.value).toBe(
+        'Legacy Athlete',
+      ),
+    )
+
+    expect(backupMocks.fetchBackup).toHaveBeenCalledWith('https://dpaste.com/ABC123')
+    expect(wrapper.find('input[type="radio"][value="F"]').element.checked).toBe(true)
+    expect(wrapper.find('input[type="date"]').element.value).toBe('1990-01-01')
+    expect(wrapper.find('input[type="email"]').element.value).toBe('legacy@example.com')
+    expect(store.pendingImportUrl).toBe('https://dpaste.com/ABC123')
   })
 
   it('explains that an existing email should use the reset flow', async () => {

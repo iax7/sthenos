@@ -1,12 +1,16 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
+import { fetchBackup } from '@/services/backup.js'
 import {
   useProfileStore,
   ageAtDate,
   todayISO,
+  migrateProfile,
+  normalizeProfile,
   MIN_PASSWORD_LENGTH,
 } from '@/stores/useProfileStore.js'
 import AppCard from '@/components/ui/AppCard.vue'
@@ -21,6 +25,7 @@ const router = useRouter()
 const { t } = useI18n()
 const { pushToast } = useToasts()
 const store = useProfileStore()
+const { pendingImportUrl } = storeToRefs(store)
 
 const email = ref('')
 const password = ref('')
@@ -41,6 +46,21 @@ if (legacyProfile?.name) {
 
 const isSignUp = computed(() => route.name === 'auth-signup')
 const isForgot = computed(() => route.name === 'auth-forgot')
+
+watch(
+  [isSignUp, pendingImportUrl],
+  async ([signUp, url]) => {
+    if (!signUp || !url) return
+    const result = await fetchBackup(url)
+    if (!result.ok) return
+    const imported = normalizeProfile(migrateProfile(result.data))
+    if (!name.value && imported.name) name.value = imported.name
+    if (!sex.value && imported.sex) sex.value = imported.sex
+    if (!dob.value && imported.dob) dob.value = imported.dob
+    if (!email.value && imported.email) email.value = imported.email
+  },
+  { immediate: true },
+)
 
 const MIN_AGE = 11
 const MAX_AGE = 120
