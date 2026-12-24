@@ -9,6 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "sh -c 'e=\"${AMPLIFY_ENV:-preview}\"; aws amplifygen3 var set COMMIT_SHA \"$(git rev-parse --short=8 HEAD)\" --env \"$e\" && aws amplifygen3 deploy --env \"$e\" --yes'",
+    "deploy:preview": "AMPLIFY_ENV=preview pnpm deploy",
+    "deploy:prod": "AMPLIFY_ENV=production pnpm deploy",
     "lint": "oxlint --fix --deny-warnings",
     "format": "oxfmt src/",
     "test": "vitest",
