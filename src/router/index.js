@@ -11,9 +11,10 @@ const routes = [
     component: { render: () => null },
     meta: { public: true, noProfile: true },
     beforeEnter: (to) => {
+      const store = useProfileStore()
       const url = dpasteUrlFromCode(to.params.code)
-      if (url) useProfileStore().savePendingImportUrl(url)
-      return { path: '/' }
+      if (url) store.savePendingImportUrl(url)
+      return store.isAuthenticated ? { path: '/' } : { name: 'auth-signup' }
     },
   },
   {
