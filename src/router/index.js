@@ -23,6 +23,18 @@ const routes = [
     meta: { public: true, noProfile: true },
   },
   {
+    path: '/auth/new',
+    name: 'auth-signup',
+    component: () => import('@/views/AuthView.vue'),
+    meta: { public: true, noProfile: true },
+  },
+  {
+    path: '/auth/forgot',
+    name: 'auth-forgot',
+    component: () => import('@/views/AuthView.vue'),
+    meta: { public: true, noProfile: true },
+  },
+  {
     path: '/reset-password',
     name: 'reset-password',
     component: () => import('@/views/ResetPasswordView.vue'),
@@ -89,7 +101,7 @@ router.beforeEach(async (to) => {
       return { name: 'auth' }
     }
 
-    if (to.name === 'auth' && isAuthenticated.value) {
+    if (to.path.startsWith('/auth') && isAuthenticated.value) {
       return hasProfile ? { name: 'home' } : { name: 'profile' }
     }
 

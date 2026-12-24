@@ -631,7 +631,8 @@ function handleFileChange(e) {
       </div>
     </AppCard>
 
-    <AppCard tone="danger">
+    <!-- Hidden until account deletion has a server-side endpoint again. -->
+    <AppCard v-if="false" tone="danger">
       <h2 class="flex items-center gap-2 text-sm font-medium text-danger">
         <TrashIcon class="size-5" />
         {{ t('settings.dangerZoneTitle') }}

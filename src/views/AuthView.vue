@@ -1,16 +1,22 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
-import { useProfileStore, ageAtDate, todayISO } from '@/stores/useProfileStore.js'
+import {
+  useProfileStore,
+  ageAtDate,
+  todayISO,
+  MIN_PASSWORD_LENGTH,
+} from '@/stores/useProfileStore.js'
 import AppCard from '@/components/ui/AppCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
 import SexToggle from '@/components/ui/SexToggle.vue'
-import { ArrowPathIcon } from '@heroicons/vue/24/outline'
+import { ArrowPathIcon, EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline'
 
+const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const { pushToast } = useToasts()
@@ -22,7 +28,8 @@ const name = ref('')
 const sex = ref('')
 const dob = ref('')
 const loading = ref(false)
-const mode = ref('signin') // signin | signup
+const showPasswordChecks = ref(false)
+const showPassword = ref(false)
 
 // Pre-fill from the store's migrated local profile, if any.
 const legacyProfile = store.getLegacyProfile()
@@ -32,8 +39,8 @@ if (legacyProfile?.name) {
   dob.value = legacyProfile.dob
 }
 
-const isSignUp = computed(() => mode.value === 'signup')
-const isForgot = computed(() => mode.value === 'forgot')
+const isSignUp = computed(() => route.name === 'auth-signup')
+const isForgot = computed(() => route.name === 'auth-forgot')
 
 const MIN_AGE = 11
 const MAX_AGE = 120
@@ -51,7 +58,7 @@ const canSubmit = computed(() => {
   if (loading.value) return false
   if (!email.value.trim()) return false
   if (isForgot.value) return true
-  if (password.value.length < 6) return false
+  if (password.value.length < MIN_PASSWORD_LENGTH) return false
   if (isSignUp.value) {
     return (
       name.value.trim() && (sex.value === 'M' || sex.value === 'F') && dob.value && !dobError.value
@@ -64,7 +71,7 @@ const passwordStrength = computed(() => {
   const pw = password.value
   if (!pw) return { score: 0, label: '', color: '' }
   let score = 1
-  if (pw.length >= 6) score++
+  if (pw.length >= MIN_PASSWORD_LENGTH) score++
   if (pw.length >= 10) score++
   if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++
   if (/\d/.test(pw)) score++
@@ -86,7 +93,7 @@ const passwordStrength = computed(() => {
 const passwordChecks = computed(() => {
   const pw = password.value
   return [
-    { met: pw.length >= 6, label: t('auth.checkMinLength') },
+    { met: pw.length >= MIN_PASSWORD_LENGTH, label: t('auth.checkMinLength') },
     { met: pw.length >= 10, label: t('auth.checkLongLength') },
     { met: /[a-z]/.test(pw) && /[A-Z]/.test(pw), label: t('auth.checkMixedCase') },
     { met: /\d/.test(pw), label: t('auth.checkNumber') },
@@ -99,6 +106,9 @@ function resolveAuthErrorMessage(error) {
   if (message.toLowerCase().includes('failed to fetch')) {
     return t('auth.networkFailure')
   }
+  if (error?.code === 'user_already_exists' || message.toLowerCase().includes('already exists')) {
+    return t('auth.emailTaken')
+  }
   return message || t('auth.failure')
 }
 
@@ -109,7 +119,7 @@ async function submit() {
     if (isForgot.value) {
       await store.requestPasswordReset(email.value.trim())
       pushToast(t('auth.resetEmailSent'), 'success')
-      mode.value = 'signin'
+      await router.replace({ name: 'auth' })
       return
     }
 
@@ -196,21 +206,34 @@ async function submit() {
           <label class="mb-1 block text-sm font-medium text-ink-soft">{{
             t('auth.password')
           }}</label>
-          <BaseInput
-            v-model="password"
-            type="password"
-            autocomplete="current-password"
-            :placeholder="t('auth.passwordHint')"
-          />
+          <div class="relative">
+            <BaseInput
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              :placeholder="t('auth.passwordHint')"
+              class="pr-10"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted transition-colors hover:text-ink-strong focus:text-accent-focus focus:outline-none"
+              :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
+              :title="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
+              @click="showPassword = !showPassword"
+            >
+              <EyeSlashIcon v-if="showPassword" class="size-5" aria-hidden="true" />
+              <EyeIcon v-else class="size-5" aria-hidden="true" />
+            </button>
+          </div>
           <button
             v-if="!isSignUp"
             type="button"
             class="mt-1 text-xs font-medium text-accent-text hover:text-accent-strong"
-            @click="mode = 'forgot'"
+            @click="router.push({ name: 'auth-forgot' })"
           >
             {{ t('auth.forgotAction') }}
           </button>
-          <div v-if="isSignUp && password" class="mt-1.5 space-y-1.5">
+          <div v-if="isSignUp && password" class="mt-1.5">
             <div class="flex items-center gap-2">
               <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-strong">
                 <div
@@ -222,34 +245,52 @@ async function submit() {
               <span class="shrink-0 text-xs font-medium text-ink-subtle">{{
                 passwordStrength.label
               }}</span>
-            </div>
-            <ul class="grid grid-cols-2 gap-x-2 gap-y-0.5">
-              <li
-                v-for="check in passwordChecks"
-                :key="check.label"
-                class="flex items-center gap-1 text-xs"
-                :class="check.met ? 'text-success-bright' : 'text-ink-faint'"
+              <button
+                type="button"
+                class="flex size-4 shrink-0 items-center justify-center rounded-full border border-line text-[10px] font-semibold text-ink-muted hover:text-ink-strong"
+                :aria-expanded="showPasswordChecks"
+                :aria-label="t('auth.passwordRequirements')"
+                :title="t('auth.passwordRequirements')"
+                @click="showPasswordChecks = !showPasswordChecks"
               >
-                <svg class="size-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                  <path
-                    v-if="check.met"
-                    fill-rule="evenodd"
-                    d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
-                    clip-rule="evenodd"
-                  />
-                  <circle
-                    v-else
-                    cx="10"
-                    cy="10"
-                    r="5.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  />
-                </svg>
-                {{ check.label }}
-              </li>
-            </ul>
+                ?
+              </button>
+            </div>
+            <div
+              class="grid transition-[grid-template-rows] duration-200 ease-out"
+              :class="showPasswordChecks ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+              :aria-hidden="!showPasswordChecks"
+            >
+              <div class="min-h-0 overflow-hidden">
+                <ul class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1.5">
+                  <li
+                    v-for="check in passwordChecks"
+                    :key="check.label"
+                    class="flex items-center gap-1 text-xs"
+                    :class="check.met ? 'text-success-bright' : 'text-ink-faint'"
+                  >
+                    <svg class="size-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                      <path
+                        v-if="check.met"
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                        clip-rule="evenodd"
+                      />
+                      <circle
+                        v-else
+                        cx="10"
+                        cy="10"
+                        r="5.5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      />
+                    </svg>
+                    {{ check.label }}
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -272,7 +313,7 @@ async function submit() {
           <button
             type="button"
             class="font-semibold text-accent-text hover:text-accent-strong"
-            @click="mode = 'signin'"
+            @click="router.push({ name: 'auth' })"
           >
             {{ t('auth.backToSignIn') }}
           </button>
@@ -282,7 +323,7 @@ async function submit() {
           <button
             type="button"
             class="ml-1 font-semibold text-accent-text hover:text-accent-strong"
-            @click="mode = isSignUp ? 'signin' : 'signup'"
+            @click="router.push({ name: isSignUp ? 'auth' : 'auth-signup' })"
           >
             {{ isSignUp ? t('auth.signInAction') : t('auth.signUpAction') }}
           </button>

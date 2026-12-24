@@ -19,6 +19,9 @@ const CACHE_STORAGE_KEY = 'profile_import_cache_v1'
 const MIGRATION_STORAGE_KEY = 'supabase_migrated_v1'
 const VALID_SEXES = ['M', 'F']
 
+// Matches the backend's default emailAndPassword.minPasswordLength.
+export const MIN_PASSWORD_LENGTH = 8
+
 export function createTestMetric(reps, version) {
   const repetitions = Number(reps) || 0
   const ver = (version || '').trim()

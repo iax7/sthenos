@@ -111,14 +111,9 @@ The app needs the backend URL and its publishable key. Amplify injects them into
 ```bash
 VITE_AMPLIFY_BACKEND_URL=...
 VITE_AMPLIFY_BACKEND_PUBLISHABLE_KEY=...
-VITE_DELETE_ACCOUNT_URL=...
 ```
 
-`VITE_DELETE_ACCOUNT_URL` is the Function URL of the `functions/delete-account` Lambda
-(deployed per environment with `functions/template.yaml`). It receives the user's JWT,
-validates it, and deletes the Account with backend admin access.
-
-Both are safe to publish: the key only grants `anon`, and row-level security scopes every row to its owner. Get the values from the deployment:
+They are safe to publish: the key only grants `anon`, and row-level security scopes every row to its owner. Get the values from the deployment:
 
 ```bash
 aws amplifygen3 backend info --env <env> --output json   # BackendUrl, PublishableKey

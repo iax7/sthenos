@@ -52,10 +52,98 @@
           .setAttribute('content', dark ? '#0b1120' : '#f3f4f6')
       } catch (e) {}
     </script>
+    <!-- First-paint loader; colors mirror the page/line/accent/ink tokens in main.css. -->
+    <style>
+      .app-loader {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #f3f4f6;
+        color: #1f2937;
+      }
+      html.dark .app-loader {
+        background: #0b1120;
+        color: #e2e8f0;
+      }
+      .app-loader-spinner {
+        position: relative;
+        display: grid;
+        width: 4.5rem;
+        height: 4.5rem;
+        place-items: center;
+      }
+      .app-loader-ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        animation: app-loader-spin 0.9s linear infinite;
+      }
+      .app-loader-track,
+      .app-loader-arc {
+        fill: none;
+        stroke-width: 4;
+      }
+      .app-loader-track {
+        stroke: #d1d5db;
+      }
+      .app-loader-arc {
+        stroke: #2563eb;
+        stroke-linecap: round;
+        stroke-dasharray: 46 130;
+      }
+      html.dark .app-loader-track {
+        stroke: #2b3a52;
+      }
+      html.dark .app-loader-arc {
+        stroke: #60a5fa;
+      }
+      .app-loader-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+        animation: app-loader-pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes app-loader-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes app-loader-pulse {
+        50% {
+          opacity: 0.6;
+          transform: scale(0.85);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .app-loader-ring,
+        .app-loader-icon {
+          animation: none;
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="app-loader" role="status" aria-label="Loading">
+        <div class="app-loader-spinner">
+          <svg class="app-loader-ring" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="app-loader-track" cx="32" cy="32" r="28" />
+            <circle class="app-loader-arc" cx="32" cy="32" r="28" />
+          </svg>
+          <svg class="app-loader-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <g fill="currentColor">
+              <rect x="5.5" y="10.5" width="13" height="3" rx="1" />
+              <rect x="3.5" y="7" width="2.5" height="10" rx="1" />
+              <rect x="18" y="7" width="2.5" height="10" rx="1" />
+              <rect x="1" y="8.5" width="2" height="7" rx="1" />
+              <rect x="21" y="8.5" width="2" height="7" rx="1" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

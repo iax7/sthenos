@@ -3,12 +3,12 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
-import { useProfileStore } from '@/stores/useProfileStore.js'
+import { useProfileStore, MIN_PASSWORD_LENGTH } from '@/stores/useProfileStore.js'
 import AppCard from '@/components/ui/AppCard.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ViewContainer from '@/components/ui/ViewContainer.vue'
-import { ArrowPathIcon } from '@heroicons/vue/24/outline'
+import { ArrowPathIcon, EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline'
 
 const route = useRoute()
 const router = useRouter()
@@ -23,10 +23,11 @@ const token = String(route.query.token || search.get('token') || '')
 const linkError = String(route.query.error || search.get('error') || '')
 
 const password = ref('')
+const showPassword = ref(false)
 const loading = ref(false)
 
 const tokenValid = computed(() => !!token && !linkError)
-const canSubmit = computed(() => !loading.value && password.value.length >= 6)
+const canSubmit = computed(() => !loading.value && password.value.length >= MIN_PASSWORD_LENGTH)
 
 function clearResetQuery() {
   if (!window.location.search) return
@@ -71,12 +72,25 @@ async function submit() {
           <label class="mb-1 block text-sm font-medium text-ink-soft">{{
             t('auth.newPassword')
           }}</label>
-          <BaseInput
-            v-model="password"
-            type="password"
-            autocomplete="new-password"
-            :placeholder="t('auth.passwordHint')"
-          />
+          <div class="relative">
+            <BaseInput
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="new-password"
+              :placeholder="t('auth.passwordHint')"
+              class="pr-10"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted transition-colors hover:text-ink-strong focus:text-accent-focus focus:outline-none"
+              :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
+              :title="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
+              @click="showPassword = !showPassword"
+            >
+              <EyeSlashIcon v-if="showPassword" class="size-5" aria-hidden="true" />
+              <EyeIcon v-else class="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <BaseButton type="submit" class="w-full" :disabled="!canSubmit">
