@@ -149,8 +149,8 @@ To deploy to Amplify, use the script so the commit hash is sent to the build
 (Amplify's source upload excludes `.git`):
 
 ```sh
-pnpm deploy:preview
-pnpm deploy:prod
+pnpm deploy        # preview
+pnpm deploy:prod   # production
 ```
 
 ## Test and lint

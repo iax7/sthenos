@@ -123,7 +123,7 @@ pnpm playwright test tests/e2e/chart.spec.js --project=chromium
 - **Theming:** Never write `bg-gray-*` / `text-gray-*` / `border-gray-*` / `bg-white`. Use the semantic tokens from `src/assets/main.css` (`page`, `surface*`, `line*`, `ink*`, `tooltip*`, and the `danger` / `success` / `warning` / `info` families); their dark values are defined once in `html.dark`. Use `dark:` variants only for one-off hues that have no token (e.g. `text-blue-600 dark:text-blue-400`). Canvas colors cannot read classes — use the `--chart-*` variables through `chartPalette()` from `src/services/chartColors.js`.
 - **Mutations:** Go through store actions; never assign to store state from a component.
 - **Icons:** Use `@heroicons/vue/24/outline` (e.g., `import { ArrowLeftIcon } from '@heroicons/vue/24/outline'`).
-- **Build-time globals:** `__BUILD_TIME__` and `__COMMIT_SHA__` are injected by `vite.config.js` (the latter from `COMMIT_SHA` or `git rev-parse`, falling back to `'unknown'`; `pnpm deploy:preview` / `pnpm deploy:prod` set `COMMIT_SHA` on Amplify before deploying).
+- **Build-time globals:** `__BUILD_TIME__` and `__COMMIT_SHA__` are injected by `vite.config.js` (the latter from `COMMIT_SHA` or `git rev-parse`, falling back to `'unknown'`; `pnpm deploy` / `pnpm deploy:prod` set `COMMIT_SHA` on Amplify before deploying).
 
 ## Code Style
 
