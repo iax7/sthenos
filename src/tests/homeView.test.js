@@ -20,7 +20,6 @@ describe('HomeView migration card', () => {
 
   beforeEach(() => {
     vi.stubEnv('VITE_NEW_APP_URL', NEW_APP_URL)
-    localStorage.removeItem('show_migration_card')
     window.history.replaceState(null, '', '/')
     pinia = createPinia()
     setActivePinia(pinia)
@@ -55,28 +54,14 @@ describe('HomeView migration card', () => {
     return mount(HomeView, { global: { plugins: [pinia, router, i18n] } })
   }
 
-  it('hides the card by default even when the env URL is set', async () => {
-    const wrapper = await mountView()
-    expect(wrapper.find('[data-testid="migration-card"]').exists()).toBe(false)
-  })
-
-  it('shows the card and callout with the localStorage flag', async () => {
-    localStorage.setItem('show_migration_card', '1')
+  it('shows the card and callout by default', async () => {
     const wrapper = await mountView()
     const card = wrapper.find('[data-testid="migration-card"]')
     expect(card.exists()).toBe(true)
     expect(card.text()).toContain(en.dashboard.migration.cta)
   })
 
-  it('shows the card with the migration query flag even when the env URL is empty', async () => {
-    vi.stubEnv('VITE_NEW_APP_URL', '')
-    window.history.replaceState(null, '', '/?migration=1')
-    const wrapper = await mountView()
-    expect(wrapper.find('[data-testid="migration-card"]').exists()).toBe(true)
-  })
-
   it('creates an export when missing and opens the new app import link', async () => {
-    localStorage.setItem('show_migration_card', '1')
     const wrapper = await mountView()
     await wrapper.find('[data-testid="migration-card"] button').trigger('click')
     await vi.waitFor(() => expect(wrapper.vm.migrating).toBe(false))
@@ -88,7 +73,6 @@ describe('HomeView migration card', () => {
   })
 
   it('reuses a cached export for unchanged data', async () => {
-    localStorage.setItem('show_migration_card', '1')
     const json = store.exportProfile()
     store.saveImportCache('https://dpaste.com/CACHED', await hashBackup(backupHashSource(json)))
     const wrapper = await mountView()

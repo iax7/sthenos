@@ -27,21 +27,7 @@ const { profile, tests } = storeToRefs(store)
 const { pushToast } = useToasts()
 const { exportProfile, getImportCache, saveImportCache, saveLastImportUrl } = store
 
-const MIGRATION_FLAG_KEY = 'show_migration_card'
-
-function migrationCardEnabled() {
-  try {
-    if (localStorage.getItem(MIGRATION_FLAG_KEY) === '1') return true
-  } catch {
-    // ignore storage failures
-  }
-  const search = new URLSearchParams(window.location.search)
-  const hashQuery = window.location.hash.split('?')[1] || ''
-  return search.get('migration') === '1' || new URLSearchParams(hashQuery).get('migration') === '1'
-}
-
 const newAppBaseUrl = (import.meta.env.VITE_NEW_APP_URL || '').trim()
-const showMigrationCard = migrationCardEnabled()
 const migrating = ref(false)
 
 async function migrateToNewApp() {
@@ -125,7 +111,6 @@ const lastTest = computed(() => {
   <ViewContainer>
     <HomeHeader :profile="profile" />
     <div
-      v-if="showMigrationCard"
       data-testid="migration-card"
       class="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-4 shadow-sm"
     >
