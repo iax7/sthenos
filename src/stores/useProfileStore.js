@@ -229,7 +229,6 @@ export const useProfileStore = defineStore('userStore', () => {
   }
 
   async function retry() {
-    offline.value = false
     initialized.value = false
     await initialize()
   }

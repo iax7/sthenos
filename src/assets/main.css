@@ -67,6 +67,9 @@
   --color-success-ink: oklch(44.8% 0.119 151.328); /* green-800 */
 
   --color-warning: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-warning-soft: oklch(98.7% 0.022 95.277); /* amber-50 */
+  --color-warning-line: oklch(87.9% 0.169 91.605); /* amber-300 */
+  --color-warning-ink: oklch(47.3% 0.137 46.966); /* amber-800 */
 
   --color-info: oklch(51.1% 0.262 276.966); /* indigo-600 */
   --color-info-soft: oklch(96.2% 0.018 272.314); /* indigo-50 */
@@ -147,6 +150,9 @@ html.dark {
   --color-success-ink: #86efac;
 
   --color-warning: #fbbf24;
+  --color-warning-soft: #451a03;
+  --color-warning-line: #78350f;
+  --color-warning-ink: #fcd34d;
 
   --color-info: #a5b4fc;
   --color-info-soft: #1e1b4b;

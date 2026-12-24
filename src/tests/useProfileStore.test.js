@@ -289,6 +289,15 @@ describe('useProfileStore (Amplify)', () => {
     expect(store.initialized).toBe(true)
   })
 
+  it('keeps the store offline when retry fails', async () => {
+    authMocks.getSession.mockRejectedValue(new Error('Network Error'))
+
+    const store = useProfileStore()
+    await expect(store.initialize()).rejects.toThrow('Network Error')
+    await expect(store.retry()).rejects.toThrow('Network Error')
+    expect(store.offline).toBe(true)
+  })
+
   it('marks the store offline when a session refresh fails to load remote data', async () => {
     const store = useProfileStore()
     await store.initialize()

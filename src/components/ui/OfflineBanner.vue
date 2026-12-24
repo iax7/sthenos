@@ -1,25 +1,57 @@
 <script setup>
+import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { useProfileStore } from '@/stores/useProfileStore.js'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const store = useProfileStore()
 const { offline } = storeToRefs(store)
+const retrying = ref(false)
 
 async function retryConnection() {
-  await store.retry()
+  retrying.value = true
+  try {
+    await store.retry()
+    if (route.name === 'auth' && store.isAuthenticated) {
+      router.replace(store.hasProfile ? '/' : '/profile')
+    }
+  } catch {
+    // initialize() already flags the store offline; keep the banner up.
+  } finally {
+    retrying.value = false
+  }
 }
 </script>
 
 <template>
   <div
     v-if="offline"
-    class="sticky top-16 z-40 mx-auto flex w-full max-w-2xl items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm shadow-sm"
+    class="sticky top-16 z-40 mx-auto flex w-full max-w-2xl items-center justify-between gap-3 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm shadow-sm"
   >
-    <span class="text-amber-800">{{ t('auth.offline') }}</span>
-    <BaseButton variant="secondary" type="button" @click="retryConnection">
+    <span class="flex items-center gap-2 text-warning-ink">
+      <svg
+        class="h-5 w-5 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z"
+        />
+        <path d="M3 3l18 18" />
+      </svg>
+      {{ t('auth.offline') }}
+    </span>
+    <BaseButton variant="secondary" type="button" :disabled="retrying" @click="retryConnection">
       {{ t('auth.retry') }}
     </BaseButton>
   </div>
