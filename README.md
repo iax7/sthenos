@@ -145,6 +145,14 @@ pnpm preview   # serve the production build locally
 Pushes to `master` deploy `dist/` to GitHub Pages via
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
+To deploy to Amplify, use the script so the commit hash is sent to the build
+(Amplify's source upload excludes `.git`):
+
+```sh
+pnpm deploy                               # preview
+AMPLIFY_ENV=production pnpm deploy        # production
+```
+
 ## Test and lint
 
 ```sh
