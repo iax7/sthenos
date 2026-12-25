@@ -1,7 +1,8 @@
 // One-off rescue for clients still registered to a removed sw-<commit>.js URL:
 // fetch this update, drop cached shells, unregister, then reload when supported.
 // Every step is best-effort so a failure cannot abort activation and keep the
-// old Workbox worker alive.
+// old Workbox worker alive. Keep this file over 1 KB so CloudFront serves the
+// compressed variant that replaces any stale brotli entry at this URL.
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting())
 })
