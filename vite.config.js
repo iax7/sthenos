@@ -74,7 +74,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        globIgnores: ['v1/**'],
+        globIgnores: ['v1/**', 'sw.js'],
         navigateFallback: 'index.html',
       },
     }),
