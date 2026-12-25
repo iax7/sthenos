@@ -317,17 +317,16 @@ function clearSaved() {
   pushToast(t('settings.urlCleared'), 'success')
 }
 
-async function copyUrl() {
-  const urlText = (url.value || '').trim()
-  if (!urlText) {
-    pushToast(t('settings.noUrl'), 'error')
-    return
-  }
+async function pasteUrl() {
   try {
-    await navigator.clipboard.writeText(urlText)
-    pushToast(t('settings.urlCopied'), 'success')
+    const text = (await navigator.clipboard.readText()).trim()
+    if (!text) {
+      pushToast(t('settings.noUrl'), 'error')
+      return
+    }
+    url.value = text
   } catch {
-    pushToast(t('settings.copyFailed'), 'error')
+    pushToast(t('settings.pasteFailed'), 'error')
   }
 }
 
@@ -496,15 +495,14 @@ function handleFileChange(e) {
         <BaseInput v-model="url" type="text" placeholder="https://dpaste.com/XXXXX" class="pr-20" />
         <div class="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
           <button
-            v-if="url"
             type="button"
             class="p-1.5 text-ink-subtle transition-[color,transform] duration-150 hover:text-accent-strong active:scale-90"
-            @click="copyUrl"
-            :title="t('settings.copyUrl')"
+            @click="pasteUrl"
+            :title="t('settings.pasteUrl')"
           >
             <ClipboardDocumentIcon class="size-5" />
           </button>
-          <span v-if="url" class="mx-0.5 h-5 w-px bg-line" aria-hidden="true" />
+          <span class="mx-0.5 h-5 w-px bg-line" aria-hidden="true" />
           <button
             type="button"
             class="p-1.5 text-ink-subtle transition-[color,transform] duration-150 hover:text-danger active:scale-90"

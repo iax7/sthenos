@@ -95,6 +95,20 @@ describe('SettingsView backup uploads', () => {
     expect(findButton(wrapper, en.settings.backupButton)).toBeUndefined()
   })
 
+  it('pastes the clipboard content into the URL field', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { readText: vi.fn().mockResolvedValue('  https://dpaste.com/ABC123  ') },
+    })
+    const wrapper = await mountView()
+
+    await wrapper.find(`button[title="${en.settings.pasteUrl}"]`).trigger('click')
+
+    await vi.waitFor(() =>
+      expect(wrapper.find('input').element.value).toBe('https://dpaste.com/ABC123'),
+    )
+  })
+
   it('reuses the paste when only updatedAt changed', async () => {
     const wrapper = await mountView()
     const qrButton = findButton(wrapper, en.transfer.generateButton)
