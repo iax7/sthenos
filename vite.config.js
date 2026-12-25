@@ -9,6 +9,16 @@ import { VitePWA } from 'vite-plugin-pwa'
 import tailwindcss from '@tailwindcss/vite'
 import { visualizer } from 'rollup-plugin-visualizer'
 
+const commitSha =
+  process.env.COMMIT_SHA ||
+  (() => {
+    try {
+      return execSync('git rev-parse --short=8 HEAD').toString().trim()
+    } catch {
+      return 'unknown'
+    }
+  })()
+
 // https://vite.dev/config/
 export default defineConfig({
   // GitHub Pages serves the app under /sthenos/; Amplify Hosting serves it at the root.
@@ -24,6 +34,9 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Versioned filenames so Amplify's CDN never serves a stale worker or manifest.
+      filename: `sw-${commitSha}.js`,
+      manifestFilename: `manifest-${commitSha}.webmanifest`,
       includeAssets: ['favicon-new.ico', 'favicon-96x96-new.png', 'apple-touch-icon-new.png'],
       manifest: {
         name: 'Sthenos',
@@ -78,15 +91,6 @@ export default defineConfig({
       process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? '',
     ),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
-    __COMMIT_SHA__: JSON.stringify(
-      process.env.COMMIT_SHA ||
-        (() => {
-          try {
-            return execSync('git rev-parse --short=8 HEAD').toString().trim()
-          } catch {
-            return 'unknown'
-          }
-        })(),
-    ),
+    __COMMIT_SHA__: JSON.stringify(commitSha),
   },
 })
