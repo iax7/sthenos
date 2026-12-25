@@ -1,5 +1,6 @@
-// Legacy cleanup worker: replaces the old /sw.js registration so stale app
-// shells cached by previous deployments are dropped.
+// One-off cleanup worker for clients stuck on old versioned sw-<commit>.js
+// registrations: those URLs 404 after a deploy, so the browser can never fetch
+// an update. Precache-served shells keep running until the worker unregisters.
 self.addEventListener('install', () => self.skipWaiting())
 
 self.addEventListener('activate', (event) => {

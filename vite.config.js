@@ -34,9 +34,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      // Versioned filenames so Amplify's CDN never serves a stale worker or manifest.
-      filename: `sw-${commitSha}.js`,
-      manifestFilename: `manifest-${commitSha}.webmanifest`,
+      // Keep the default stable sw.js URL: a commit-versioned filename 404s
+      // after the next deploy, so the browser can never fetch an update.
       includeAssets: ['favicon-new.ico', 'favicon-96x96-new.png', 'apple-touch-icon-new.png'],
       manifest: {
         name: 'Sthenos',
@@ -74,7 +73,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        globIgnores: ['v1/**', 'sw.js'],
+        globIgnores: ['v1/**', 'sw.js', 'sw-*.js'],
         navigateFallback: 'index.html',
       },
     }),
