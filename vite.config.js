@@ -24,7 +24,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'favicon-96x96.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon-new.ico', 'favicon-96x96-new.png', 'apple-touch-icon-new.png'],
       manifest: {
         name: 'Sthenos',
         short_name: 'Sthenos',
@@ -34,25 +34,25 @@ export default defineConfig({
         description: 'Evalúa tu rendimiento físico y progreso.',
         icons: [
           {
-            src: 'icon-192.png',
+            src: 'icon-new-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icon.png',
+            src: 'icon-new.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icon-maskable-192.png',
+            src: 'icon-new-maskable-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: 'icon-maskable-512.png',
+            src: 'icon-new-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

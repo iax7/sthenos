@@ -66,14 +66,15 @@ async function onSignOut() {
   <div v-if="isAuthenticated" ref="root" class="relative z-50 ml-auto shrink-0" @click.stop>
     <BaseButton
       variant="icon"
+      class="size-11 sm:size-9"
       @click="toggleMenu"
       aria-haspopup="true"
       :aria-expanded="menuOpen"
       title="Menu"
     >
       <span class="sr-only">Open menu</span>
-      <XMarkIcon v-if="menuOpen" class="size-6" />
-      <Bars3Icon v-else class="size-6" />
+      <XMarkIcon v-if="menuOpen" class="size-7 sm:size-6" />
+      <Bars3Icon v-else class="size-7 sm:size-6" />
     </BaseButton>
     <Transition
       enter-active-class="transition duration-150 ease-out"
@@ -85,43 +86,43 @@ async function onSignOut() {
     >
       <div
         v-if="menuOpen"
-        class="absolute top-full right-0 mt-2 w-52 origin-top-right rounded-lg border border-line bg-surface py-1 shadow-lg"
+        class="absolute top-full right-0 mt-2 w-60 origin-top-right rounded-xl border border-line bg-surface py-1.5 shadow-lg sm:w-52 sm:rounded-lg sm:py-1"
       >
         <RouterLink
           :to="{ name: 'home' }"
-          class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+          class="flex items-center gap-3 px-4 py-3 text-base font-medium transition-colors duration-150 hover:bg-surface-subtle sm:gap-2 sm:px-3 sm:py-2 sm:text-sm sm:font-normal [&.router-link-exact-active]:bg-surface-strong"
           @click="closeMenu"
         >
-          <HomeIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.home') }}</span>
+          <HomeIcon class="size-6 shrink-0 sm:size-5" /><span>{{ t('nav.home') }}</span>
         </RouterLink>
         <RouterLink
           :to="{ name: 'profile' }"
-          class="flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+          class="flex items-center gap-3 px-4 py-3 text-base font-medium hover:bg-surface-subtle sm:gap-2 sm:px-3 sm:py-2 sm:text-sm sm:font-normal [&.router-link-exact-active]:bg-surface-strong"
           @click="closeMenu"
         >
-          <UserCircleIcon class="h-5 w-5 shrink-0" /><span>{{ t('profile.title') }}</span>
+          <UserCircleIcon class="size-6 shrink-0 sm:size-5" /><span>{{ t('profile.title') }}</span>
         </RouterLink>
         <RouterLink
           :to="{ name: 'tests' }"
-          class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+          class="flex items-center gap-3 px-4 py-3 text-base font-medium transition-colors duration-150 hover:bg-surface-subtle sm:gap-2 sm:px-3 sm:py-2 sm:text-sm sm:font-normal [&.router-link-exact-active]:bg-surface-strong"
           @click="closeMenu"
         >
-          <RectangleStackIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.tests') }}</span>
+          <RectangleStackIcon class="size-6 shrink-0 sm:size-5" /><span>{{ t('nav.tests') }}</span>
         </RouterLink>
         <RouterLink
           :to="{ name: 'settings' }"
-          class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 hover:bg-surface-subtle [&.router-link-exact-active]:bg-surface-strong"
+          class="flex items-center gap-3 px-4 py-3 text-base font-medium transition-colors duration-150 hover:bg-surface-subtle sm:gap-2 sm:px-3 sm:py-2 sm:text-sm sm:font-normal [&.router-link-exact-active]:bg-surface-strong"
           @click="closeMenu"
         >
-          <CogIcon class="h-5 w-5 shrink-0" /><span>{{ t('nav.settings') }}</span>
+          <CogIcon class="size-6 shrink-0 sm:size-5" /><span>{{ t('nav.settings') }}</span>
         </RouterLink>
         <hr class="my-1 border-line" />
         <button
           type="button"
-          class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-surface-subtle"
+          class="flex w-full items-center gap-3 px-4 py-3 text-left text-base font-medium hover:bg-surface-subtle sm:gap-2 sm:px-3 sm:py-2 sm:text-sm sm:font-normal"
           @click="onSignOut"
         >
-          <ArrowRightStartOnRectangleIcon class="h-5 w-5 shrink-0" /><span>{{
+          <ArrowRightStartOnRectangleIcon class="size-6 shrink-0 sm:size-5" /><span>{{
             t('auth.signOutAction')
           }}</span>
         </button>
