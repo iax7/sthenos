@@ -13,8 +13,8 @@ const { t } = useI18n()
       class="pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc(50%_-_0.375rem)] rounded-md shadow-sm ring-2 transition duration-300 ease-out motion-reduce:transition-none"
       :class="
         model === 'F'
-          ? 'translate-x-full bg-pink-50 ring-pink-200 dark:bg-pink-500/20 dark:ring-pink-500/40'
-          : 'translate-x-0 bg-accent-soft ring-accent-line'
+          ? '[transform:translateX(100%)] bg-pink-50 ring-pink-200 dark:bg-pink-500/20 dark:ring-pink-500/40'
+          : '[transform:translateX(0)] bg-accent-soft ring-accent-line'
       "
     />
     <label class="relative z-10 flex-1 cursor-pointer">

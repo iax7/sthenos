@@ -14,7 +14,7 @@
  *
  * DO NOT remove base64 encoding from online backups - it's intentional privacy protection.
  */
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useToasts } from '@/composables/useToasts.js'
@@ -81,29 +81,9 @@ const themeOptions = [
   { value: 'dark', labelKey: 'settings.themeDark', icon: MoonIcon },
 ]
 
-const themeTrack = ref(null)
-const themePill = ref(null)
-const pillReady = ref(false)
 const activeThemeIndex = computed(() =>
   themeOptions.findIndex((option) => option.value === theme.value),
 )
-
-function placeThemePill() {
-  const button = themeTrack.value?.querySelectorAll('button')[activeThemeIndex.value]
-  if (!themePill.value || !button) return
-  themePill.value.style.width = `${button.offsetWidth}px`
-  themePill.value.style.transform = `translateX(${button.offsetLeft}px)`
-}
-
-watch(activeThemeIndex, placeThemePill, { flush: 'post' })
-
-onMounted(() => {
-  placeThemePill()
-  pillReady.value = true
-  window.addEventListener('resize', placeThemePill)
-})
-
-onBeforeUnmount(() => window.removeEventListener('resize', placeThemePill))
 
 // A pasted backup expires after 365 days; stop reusing it a month before.
 const PASTE_TTL_MS = 300 * 24 * 60 * 60 * 1000
@@ -420,27 +400,21 @@ function handleFileChange(e) {
       </h2>
       <p class="text-sm text-ink-muted">{{ t('settings.themeDescription') }}</p>
       <div
-        ref="themeTrack"
         role="group"
         :aria-label="t('settings.themeTitle')"
-        class="relative inline-flex rounded-lg bg-surface-subtle p-1"
+        class="relative grid grid-cols-3 rounded-lg bg-surface-subtle p-1"
       >
         <span
-          ref="themePill"
           aria-hidden="true"
-          class="pointer-events-none absolute inset-y-1 left-0 rounded-md bg-surface shadow-sm dark:bg-surface-hover"
-          :class="
-            pillReady
-              ? 'transition-[transform,width] duration-300 ease-out motion-reduce:transition-none'
-              : ''
-          "
+          class="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%_-_0.5rem)/3)] rounded-md bg-surface shadow-sm transition-transform duration-300 ease-out motion-reduce:transition-none dark:bg-surface-hover"
+          :style="{ transform: `translateX(${activeThemeIndex * 100}%)` }"
         />
         <button
           v-for="option in themeOptions"
           :key="option.value"
           type="button"
           :aria-pressed="theme === option.value"
-          class="relative z-10 flex items-center gap-1.5 rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 hover:text-ink active:scale-95"
+          class="relative z-10 flex items-center justify-center gap-1.5 rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 hover:text-ink active:scale-95"
           :class="theme === option.value ? 'text-ink-strong' : 'text-ink-muted hover:text-ink'"
           @click="setTheme(option.value)"
         >
