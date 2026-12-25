@@ -94,7 +94,7 @@
     "installTitle": "Install app",
     "install": "Install",
     "installHint": "Use it offline, no browser needed.",
-    "iosHint": "Tap Share → Add to Home Screen.",
+    "iosHint": "In Safari, tap Share (or ☰ → Share) → View More → Add to Home Screen.",
     "cardDescription": "Install Sthenos on this device for quick access and offline use.",
     "installed": "Sthenos is already installed on this device.",
     "unavailable": "Installation is not available in this browser.",

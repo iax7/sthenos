@@ -94,7 +94,7 @@
     "installTitle": "Instalar app",
     "install": "Instalar",
     "installHint": "Úsala sin conexión, sin navegador.",
-    "iosHint": "Toca Compartir → Añadir a pantalla de inicio.",
+    "iosHint": "En Safari, toca Compartir (o ☰ → Compartir) → Ver más → Agregar a Inicio.",
     "cardDescription": "Instala Sthenos en este dispositivo para acceso rápido y uso sin conexión.",
     "installed": "Sthenos ya está instalada en este dispositivo.",
     "unavailable": "La instalación no está disponible en este navegador.",
